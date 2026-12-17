@@ -38,6 +38,9 @@ importers:
       '@font/api':
         specifier: workspace:*
         version: link:../../packages/api
+      '@font/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       '@tanstack/react-query':
         specifier: ^5.90.10
         version: 5.90.10(react@18.3.1)

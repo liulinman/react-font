@@ -51,6 +51,18 @@ describe("applyWordLevelUpdates", () => {
 });
 
 describe("useWordList", () => {
+  it("keeps only the checked words still present after a list refresh", async () => {
+    requestMock
+      .mockResolvedValueOnce({ list: [{ id: 1 }, { id: 2 }], total: 2, totalPages: 1 })
+      .mockResolvedValueOnce({ list: [{ id: 2 }, { id: 3 }], total: 2, totalPages: 1 });
+
+    const { result } = renderHook(() => useWordList());
+    await waitFor(() => expect(result.current.wordList).toHaveLength(2));
+    act(() => result.current.setSelectedIds([1, 2]));
+    await act(async () => { await result.current.refresh(); });
+    await waitFor(() => expect(result.current.selectedIds).toEqual([2]));
+  });
+
   it("ignores an older response that finishes after the current page", async () => {
     const firstPage = deferred<WordListResponse>();
     const secondPage = deferred<WordListResponse>();

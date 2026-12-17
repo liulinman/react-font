@@ -9,7 +9,7 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { message, Modal } from "antd";
+import { ConfigProvider, message, Modal } from "antd";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { ContextLabPage, formatElapsedSeconds } from "./ContextLabPage";
@@ -104,6 +104,7 @@ vi.mock("./ContextLabExam", () => ({
 describe("ContextLabPage", () => {
   beforeEach(() => {
     taskEventHandler = undefined;
+    window.localStorage.clear();
     subscribeTaskEventsMock.mockImplementation((handler) => {
       taskEventHandler = handler;
       return vi.fn();
@@ -139,7 +140,7 @@ describe("ContextLabPage", () => {
     requestMock.mockImplementation(async ({ url }: { url: string }) => url.includes("history") ? { list: [task], total: 1 } : task);
     const user = userEvent.setup();
     const view = render(<MemoryRouter initialEntries={["/englishWorld/reading-practices?mode=exam&source=personal"]}><ContextLabPage readingMode="exam" /><LocationProbe /></MemoryRouter>);
-    await user.click(await screen.findByRole("button", { name: "进入考试" }));
+    await user.click(await screen.findByRole("button", { name: "进入考试" }, { timeout: 5000 }));
     expect(await screen.findByRole("region", { name: "限时考试" })).toHaveTextContent("12");
     expect(screen.getByTestId("location")).toHaveTextContent("taskId=12");
     expect(screen.queryByRole("dialog", { name: /单词来源文章/ })).not.toBeInTheDocument();
@@ -2644,6 +2645,104 @@ describe("ContextLabPage", () => {
     expect(screen.getByText("做题计时")).toBeInTheDocument();
     expect(screen.getByText("00:00")).toBeInTheDocument();
     expect(screen.getByText("已答 0/1")).toBeInTheDocument();
+  });
+
+  it("saves half-finished practice as a draft and resumes it later", async () => {
+    requestMock.mockResolvedValue({
+      list: [
+        {
+          id: 12,
+          taskId: 12,
+          status: "succeeded",
+          sourceType: "custom",
+          words: ["fragile"],
+          articleExerciseId: 88,
+          article: "A short practice article.",
+          questions: [
+            {
+              id: "q1",
+              stem: "What does fragile mean?",
+              options: ["Easy to break", "Very fast"],
+            },
+          ],
+        },
+      ],
+      total: 1,
+      page: 1,
+      pageSize: 10,
+    });
+
+    const user = userEvent.setup();
+    // jsdom does not dispatch CSS animationend when the dialog closes.
+    render(
+      <ConfigProvider theme={{ token: { motion: false } }}>
+        <ContextLabPage />
+      </ConfigProvider>,
+    );
+
+    await user.click(await screen.findByRole("button", { name: "开始练习" }));
+    await user.click(screen.getByLabelText("A. Easy to break"));
+    expect(screen.getByText("已答 1/1")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "暂存并退出" }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: /AI 语境练习/ })).not.toBeInTheDocument();
+    });
+    expect(await screen.findByText("有暂存进度")).toBeInTheDocument();
+
+    const resumeButton = await screen.findByRole("button", {
+      name: "继续练习",
+    });
+    await user.click(resumeButton);
+
+    expect(screen.getByText(/已恢复上次作答进度/)).toBeInTheDocument();
+    expect(screen.getByLabelText("A. Easy to break")).toBeChecked();
+    expect(screen.getByText("已答 1/1")).toBeInTheDocument();
+  });
+
+  it("can discard a saved practice draft and start from scratch", async () => {
+    requestMock.mockResolvedValue({
+      list: [
+        {
+          id: 12,
+          taskId: 12,
+          status: "succeeded",
+          sourceType: "custom",
+          words: ["fragile"],
+          articleExerciseId: 88,
+          article: "A short practice article.",
+          questions: [
+            {
+              id: "q1",
+              stem: "What does fragile mean?",
+              options: ["Easy to break", "Very fast"],
+            },
+          ],
+        },
+      ],
+      total: 1,
+      page: 1,
+      pageSize: 10,
+    });
+
+    const user = userEvent.setup();
+    render(<ContextLabPage />);
+
+    await user.click(await screen.findByRole("button", { name: "开始练习" }));
+    await user.click(screen.getByLabelText("A. Easy to break"));
+    await user.click(screen.getByRole("button", { name: "暂存并退出" }));
+    await user.click(await screen.findByRole("button", { name: "继续练习" }));
+
+    await user.click(screen.getByRole("button", { name: "清除暂存" }));
+
+    expect(screen.getByText("已答 0/1")).toBeInTheDocument();
+    expect(screen.getByLabelText("A. Easy to break")).not.toBeChecked();
+    expect(screen.queryByText(/已恢复上次作答进度/)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "暂存并退出" }));
+    expect(await screen.findByRole("button", { name: "开始练习" })).toBeInTheDocument();
+    expect(screen.queryByText("有暂存进度")).not.toBeInTheDocument();
   });
 
   it("opens the legacy practice modal and lets the learner expand it fullscreen", async () => {

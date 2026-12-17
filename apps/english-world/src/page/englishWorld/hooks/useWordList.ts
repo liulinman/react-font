@@ -37,6 +37,7 @@ export function applyWordLevelUpdates(
 
 export function useWordList(initialPageSize = 10) {
   const [wordList, setWordList] = useState<WordList[]>([]);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [loading, setLoading] = useState(false);
   const [totalNum, setTotalNum] = useState(0);
   const [queryState, setQueryState] = useState<WordQueryState>({
@@ -47,7 +48,7 @@ export function useWordList(initialPageSize = 10) {
   });
   const requestSequenceRef = useRef(0);
   const pageCacheRef = useRef(new Map<string, { data: ListData; expires: number }>());
-  const successfulFiltersRef = useRef<Record<string, unknown>>({});
+  const [successfulFilters, setSuccessfulFilters] = useState<Record<string, unknown>>({});
   const { page, pageSize, filters, revision } = queryState;
 
   useEffect(() => {
@@ -72,7 +73,7 @@ export function useWordList(initialPageSize = 10) {
         if (!active || requestSequence !== requestSequenceRef.current) return;
 
         const lastPage = Math.max(1, Math.ceil(res.total / pageSize));
-        successfulFiltersRef.current = filters;
+        setSuccessfulFilters(filters);
         setTotalNum(res.total);
         if (page > lastPage) {
           setQueryState((current) =>
@@ -89,10 +90,16 @@ export function useWordList(initialPageSize = 10) {
           const oldest = pageCacheRef.current.keys().next().value;
           if (oldest !== undefined) pageCacheRef.current.delete(oldest);
         }
+        // 新增、删除、编辑和翻页都可能让已选词条离开当前页。
+        const visibleIds = new Set(res.list.map((word) => word.id));
+        setSelectedIds((ids) =>
+          ids.every((id) => visibleIds.has(id)) ? ids : ids.filter((id) => visibleIds.has(id)),
+        );
         setWordList(res.list);
       } catch (error) {
         if (!active || requestSequence !== requestSequenceRef.current) return;
         console.error("加载数据失败:", error);
+        setSelectedIds([]);
         setWordList([]);
         setTotalNum(0);
       } finally {
@@ -158,12 +165,14 @@ export function useWordList(initialPageSize = 10) {
 
   return {
     wordList,
+    selectedIds,
+    setSelectedIds,
     loading,
     page,
     pageSize,
     totalNum,
     getCurrentFilters,
-    getLastSuccessfulFilters: () => successfulFiltersRef.current,
+    getLastSuccessfulFilters: () => successfulFilters,
     search,
     reset,
     refresh,

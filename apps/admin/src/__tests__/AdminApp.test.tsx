@@ -87,7 +87,7 @@ describe("AdminApp", () => {
       if (request.url === "/admin/notifications/12/withdraw") {
         return Promise.resolve({ id: 12, status: "withdrawn" });
       }
-      return Promise.resolve({});
+      return Promise.resolve({ list: [], total: 0 });
     });
   });
 
@@ -133,6 +133,50 @@ describe("AdminApp", () => {
     expect(screen.getByRole("tab", { name: "交付产线" })).toHaveAttribute("aria-selected", "true");
     await userEvent.click(screen.getByRole("tab", { name: "需求全文" }));
     expect(screen.getByTitle("产品需求阅读器")).toHaveAttribute("src", "/api/admin/prd/");
+  });
+
+  it("falls back to user management for old assignment links and offers no teacher controls", async () => {
+    window.history.replaceState(null, "", "/admin/?section=practices");
+    requestMock.mockResolvedValueOnce({ username: "admin" });
+    const user = userEvent.setup();
+    render(<AdminApp />);
+
+    expect(await screen.findByRole("heading", { name: "用户管理", level: 1 })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /阅读练习/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /雅思听力材料/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /AI 服务管理/ })).toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "更多操作：alice" }));
+    expect(await screen.findByRole("menuitem", { name: "永久删除" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: /教师/ })).not.toBeInTheDocument();
+    expect(requestMock.mock.calls.some(([request]) =>
+      /^\/admin\/(classrooms|reading-practices)/.test(request.url),
+    )).toBe(false);
+  });
+
+  it("still allows running a normal scheduled notification after confirmation", async () => {
+    window.history.replaceState(null, "", "/admin/?section=schedules");
+    requestMock.mockImplementation(async ({ url }: { url: string }) => {
+      if (url === "/admin/me") return { username: "admin" };
+      if (url === "/admin/notification-schedules") return {
+        total: 1,
+        list: [{ id: 4, name: "每日提醒", category: "announcement", cadence: "daily", aiMode: "off" }],
+      };
+      return { list: [], total: 0 };
+    });
+    const user = userEvent.setup();
+    render(<AdminApp />);
+    expect(await screen.findByText("每日提醒")).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: /每日提醒.*普通公告/ })).toBeInTheDocument();
+    expect(screen.queryByRole("columnheader", { name: "最近生成" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "立即执行" }));
+    const runRequest = expect.objectContaining({
+      url: "/admin/notification-schedules/4/run-now",
+      method: "POST",
+      data: { requestUid: expect.stringMatching(/^schedule-/) },
+    });
+    expect(requestMock).not.toHaveBeenCalledWith(runRequest);
+    await user.click(screen.getByRole("button", { name: "确认立即执行" }));
+    expect(requestMock).toHaveBeenCalledWith(runRequest);
   });
 
   const completeSecondConfirmation = async (

@@ -12,7 +12,7 @@ describe("Reading workspace usability", () => {
     for (const path of ["notifications/events", "context-lab/task-events"]) cy.intercept("GET", `**/${path}`, { statusCode: 200, headers: { "content-type": "text/event-stream" }, body: "" });
     cy.intercept("POST", "**/context-lab/history", { code: 200, data: { list: [task], total: 1 } });
     cy.intercept("POST", "**/context-lab/detail", { code: 200, data: task });
-    cy.intercept("GET", "**/api/reading-practices?*", { code: 200, data: { list: [], total: 0 } });
+    cy.intercept("**/api/reading-practices*").as("assigned");
     cy.intercept("POST", "**/english/filterWordList", { code: 200, data: { list: [], total: 0, totalPages: 0 } }).as("words");
   });
   it("uses a neutral theme and submits search on Enter with preserved collapsed filters", () => {
@@ -35,13 +35,12 @@ describe("Reading workspace usability", () => {
     cy.viewport(1440, 900);
     cy.visit("/englishWorld/context-lab");
     cy.location("pathname").should("eq", "/englishWorld/reading-practices");
-    cy.contains('.english-world-reading-menu [role="menuitem"]', "老师发的题").click();
-    cy.contains("h1", "老师发的题").should("be.visible");
-    cy.contains("button", "已移除").should("be.visible");
-    cy.contains('.english-world-reading-menu [role="menuitem"]', "自己出的题").click();
-    cy.contains("h1", "自己出的题").should("be.visible");
+    cy.contains("老师发的题").should("not.exist");
+    cy.contains("h1", "自主练习").should("be.visible");
+    cy.contains("h2", "自己出题").should("be.visible");
+    cy.get("@assigned.all").should("have.length", 0);
     cy.reload();
-    cy.contains('.english-world-reading-menu .ant-menu-item-selected', "自己出的题").should("be.visible");
+    cy.contains('.english-world-reading-menu .ant-menu-item-selected', "自主练习").should("be.visible");
     cy.contains('.english-world-reading-menu [role="menuitem"]', "雅思考试").click();
     cy.contains("button", "进入考试").should("be.visible");
     cy.screenshot("reading-workspace-desktop", { capture: "viewport" });
@@ -58,7 +57,7 @@ describe("Reading workspace usability", () => {
     cy.viewport(390, 844);
     cy.visit("/mobile/reading-practices");
     cy.get('[role="tab"]').contains("自主练习").should("have.attr", "aria-selected", "true");
-    cy.get('[role="tab"]').contains("自己出题").click();
+    cy.contains("收到的练习").should("not.exist");
     cy.contains("h2", "自己出题").should("be.visible");
     cy.get("body").then($body => expect($body[0].scrollWidth).to.be.at.most(390));
     cy.screenshot("reading-workspace-narrow", { capture: "viewport" });

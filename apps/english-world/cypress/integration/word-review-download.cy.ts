@@ -11,7 +11,8 @@ function addWord(englishWord: string, englishChinese: string, extra = {}) {
 }
 
 function openDownload() {
-  cy.contains('button', '下载单词').click();
+  cy.get('button[aria-label="更多工具"]').click();
+  cy.contains('[role="menuitem"]', '下载单词').click();
   return cy.get('[role="dialog"]').should('be.visible');
 }
 
@@ -40,7 +41,7 @@ describe('Vocabulary review downloads', () => {
     cy.visit('/englishWorld/words');
     cy.get('input[placeholder="搜索单词或短语"]').type('review');
     cy.get('.english-world-filter-form button[type=submit]').click();
-    cy.contains('.ant-pagination-total-text', '共 13 条数据');
+    cy.contains('.ant-pagination-total-text', '共 13 条');
     cy.contains('.ant-segmented-item', '卡片').click();
     cy.contains('button', '批量管理').click();
     cy.get('input[aria-label="选择 reviewl"]').check();

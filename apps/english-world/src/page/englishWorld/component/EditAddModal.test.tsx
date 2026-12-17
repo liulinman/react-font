@@ -137,6 +137,7 @@ describe("EditAddModal AI completion", () => {
 
     expect(requestMock).toHaveBeenCalledWith({
       url: "/word-agent/query",
+      config: { suppressErrorMessage: true },
       method: "POST",
       data: { word: "confront" },
       __responseType: undefined,
@@ -206,6 +207,7 @@ describe("EditAddModal AI completion", () => {
 
     expect(requestMock).toHaveBeenCalledWith({
       url: "/word-agent/query",
+      config: { suppressErrorMessage: true },
       method: "POST",
       data: { word: "illustrate" },
       __responseType: undefined,

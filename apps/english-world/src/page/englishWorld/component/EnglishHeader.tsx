@@ -44,7 +44,9 @@ const navItems: MenuProps["items"] = [
         icon: <ReadOutlined />,
         label: "阅读练习",
         className: "english-world-reading-menu",
-        children: Object.entries(READING_NAV).map(([key, { label }]) => ({ key, label })),
+        children: Object.entries(READING_NAV).flatMap(([key, item]) =>
+          item ? [{ key, label: item.label }] : [],
+        ),
       },
       { key: "ieltsListening", icon: <SoundOutlined />, label: "雅思听力" },
       { key: "aiListening", icon: <ReadOutlined />, label: "场景听力" },

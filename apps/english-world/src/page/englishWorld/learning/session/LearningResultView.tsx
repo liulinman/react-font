@@ -1,15 +1,8 @@
+import { Link } from "react-router-dom";
 import type {
   LearningSessionDetailV1,
 } from "../contracts/learning-session";
-import type { LearningMode } from "../contracts/activity-contract";
-
-const MODE_LABELS: Record<LearningMode, string> = {
-  root_family: "词根词族",
-  micro_scene: "微场景",
-  confusion: "易混辨析",
-  listening: "听音记忆",
-  output: "主动输出",
-};
+import { MODE_LABELS } from "../shared/modeLabels";
 
 function formatElapsed(seconds: number) {
   const minutes = Math.floor(seconds / 60);
@@ -30,6 +23,15 @@ function formatReviewAt(value: string) {
   }).format(date);
 }
 
+function ResultHeader() {
+  return (
+    <header className="learning-session-header">
+      <h1>学习结果</h1>
+      <Link className="learning-return" to="/englishWorld/words">返回词库</Link>
+    </header>
+  );
+}
+
 export function LearningResultView({ snapshot }: { snapshot: LearningSessionDetailV1 }) {
   const result = snapshot.result;
   if (!result) {
@@ -45,7 +47,7 @@ export function LearningResultView({ snapshot }: { snapshot: LearningSessionDeta
 
     return (
       <section aria-label="学习结果" className="learning-result-view">
-        <h1>学习结果</h1>
+        <ResultHeader />
         <section aria-label="作答结果">
           <h2>作答结果</h2>
           <p>{snapshot.submittedResults.length} 次作答</p>
@@ -64,7 +66,7 @@ export function LearningResultView({ snapshot }: { snapshot: LearningSessionDeta
 
   return (
     <section aria-label="学习结果" className="learning-result-view">
-      <h1>学习结果</h1>
+      <ResultHeader />
       <p>已完成 {result.completedWords} 个词</p>
       <p>用时 {formatElapsed(result.elapsedSeconds)}</p>
       <div className="learning-result-metrics">

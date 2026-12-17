@@ -1,6 +1,7 @@
 import { listeningWordPrefill } from "@/ieltsListening/wordHandoff";
 import { WordBookCreate } from "./wordBook/WordBookCreate";
 import { WordReviewDownload } from "./wordReview/WordReviewDownload";
+import zhCN from "antd/locale/zh_CN";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Button,
@@ -37,7 +38,6 @@ import {
 import { WordList } from "@/server/word/word.type";
 import { WordDictionary } from "./component/WordDictionary";
 import { EnglishStats } from "./component/EnglishStats";
-import { EnglishWorldPageHeader } from "./component/EnglishWorldPageHeader";
 import { LearningCockpitPage } from "./cockpit/LearningCockpitPage";
 import { MemoryMapPage } from "./memoryMap/MemoryMapPage";
 import { ContextLabPage } from "./contextLab/ContextLabPage";
@@ -59,17 +59,22 @@ import {
 import {
   AppstoreOutlined,
   BarsOutlined,
-  DownOutlined,
   DownloadOutlined,
   ExperimentOutlined,
+  DownOutlined,
+  FilterOutlined,
+  SearchOutlined,
+  ReloadOutlined,
+  BookOutlined,
   FullscreenExitOutlined,
   FullscreenOutlined,
   MoreOutlined,
   PlayCircleOutlined,
   PlusOutlined,
   NodeIndexOutlined,
+  ReadOutlined,
+  SettingOutlined,
   TranslationOutlined,
-  UpOutlined,
 } from "@ant-design/icons";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useWordList } from "./hooks/useWordList";
@@ -88,6 +93,12 @@ import {
 import { BritishPronunciationButton } from "./component/BritishPronunciationButton";
 import { WordLevelQuickEdit } from "./component/WordLevelQuickEdit";
 import { WordCardNote } from "./component/WordNoteDisplay";
+import { WordTable, WORD_TABLE_COLUMN_LABELS, WORD_TABLE_COLUMN_ORDER } from "./component/WordTable";
+import type { WordTableColumnKey } from "./utils/wordTableColumnsPreference";
+import {
+  wordTableColumnsPreference,
+  WORD_TABLE_DEFAULT_COLUMNS,
+} from "./utils/wordTableColumnsPreference";
 import { EnglishWorldLayout } from "./layout/EnglishWorldLayout";
 import {
   type WordLibraryView,
@@ -158,10 +169,13 @@ const EnglishWorld: React.FC = () => {
   const [libraryView, setLibraryView] = useState<WordLibraryView>(
     wordLibraryViewPreference.read,
   );
+  const [tableColumns, setTableColumns] = useState<WordTableColumnKey[]>(
+    () => wordTableColumnsPreference.read(),
+  );
   const showWordCards = narrowWordLibrary || libraryView === "card";
+  const showDictionary = !showWordCards && libraryView === "dictionary";
   const [cardBatchEnabled, setCardBatchMode] = useState(false);
   const cardBatchMode = showWordCards && cardBatchEnabled;
-  const [selectedCardIds, setSelectedCardIds] = useState<number[]>([]);
   const [useCurrentFilterScope, setUseCurrentFilterScope] = useState(false);
   const [learningScope, setLearningScope] = useState<LearningWordScope | null>(
     null,
@@ -215,6 +229,8 @@ const EnglishWorld: React.FC = () => {
     new URLSearchParams(location.search).get("englishWord")?.trim() ?? "";
   const {
     wordList,
+    selectedIds: selectedCardIds,
+    setSelectedIds: setSelectedCardIds,
     loading,
     page,
     pageSize,
@@ -227,6 +243,11 @@ const EnglishWorld: React.FC = () => {
     changePage,
     updateWordLevels,
   } = useWordList(10);
+
+  const scopeVersion = useRef(0);
+  useLayoutEffect(() => {
+    scopeVersion.current += 1;
+  }, [useCurrentFilterScope, wordList, location.key]);
 
   useEffect(() => {
     if (location.pathname !== "/englishWorld") {
@@ -324,6 +345,63 @@ const EnglishWorld: React.FC = () => {
     },
   ];
 
+  // 已生效筛选的回显：无需展开「更多筛选」即可看到并移除当前条件
+  const activeFilterTags = (() => {
+    const values = getLastSuccessfulFilters();
+    const tags: { key: string; label: string; content: string }[] = [];
+    if (values.englishWord) {
+      tags.push({
+        key: "englishWord",
+        label: "英文",
+        content: String(values.englishWord),
+      });
+    }
+    if (values.englishChinese) {
+      tags.push({
+        key: "englishChinese",
+        label: "中文",
+        content: String(values.englishChinese),
+      });
+    }
+    if (values.englishType !== undefined && values.englishType !== null) {
+      tags.push({
+        key: "englishType",
+        label: "类型",
+        content: getTypeLabel(values.englishType as number).label,
+      });
+    }
+    if (values.englishPhonetic) {
+      tags.push({
+        key: "englishPhonetic",
+        label: "音标",
+        content: String(values.englishPhonetic),
+      });
+    }
+    if (values.englishLevel !== undefined && values.englishLevel !== null) {
+      tags.push({
+        key: "englishLevel",
+        label: "掌握程度",
+        content: getLevelLabel(values.englishLevel as number).label,
+      });
+    }
+    if (
+      typeof values.startTime === "string" &&
+      typeof values.endTime === "string"
+    ) {
+      tags.push({
+        key: "time",
+        label: "时间",
+        content: `${values.startTime.slice(0, 10)} ~ ${values.endTime.slice(0, 10)}`,
+      });
+    }
+    return tags;
+  })();
+
+  const handleRemoveFilterTag = (key: string) => {
+    form.setFieldValue(key, undefined);
+    void handleSearch();
+  };
+
   // 删除操作
   const handleDelete = async (id: number) => {
     Modal.confirm({
@@ -333,6 +411,7 @@ const EnglishWorld: React.FC = () => {
       onOk: async () => {
         const res = await request<boolean>(wordDel({ id }));
         if (res) {
+          setSelectedCardIds((ids) => ids.filter((wordId) => wordId !== id));
           message.success("删除成功");
           await refresh();
         } else {
@@ -371,12 +450,10 @@ const EnglishWorld: React.FC = () => {
     setSourcePreviewOpen(true);
     setSourcePreviewLoading(true);
     try {
-      const task = await request<ContextLabTask>(
-        {
-          ...contextLabDetail({ taskId: reference.taskId }),
-          config: { suppressErrorMessage: true },
-        },
-      );
+      const task = await request<ContextLabTask>({
+        ...contextLabDetail({ taskId: reference.taskId }),
+        config: { suppressErrorMessage: true },
+      });
       setSourcePreviewTask(task);
     } catch {
       setSourcePreviewError(
@@ -421,15 +498,36 @@ const EnglishWorld: React.FC = () => {
     handleEdit(sourcePreviewRecord);
   };
 
-  // 查询数据
+  // 文字输入防抖，点选的筛选条件直接生效。提交或重置时取消排队的查询。
+  const wordSearchTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+  const [searchPending, setSearchPending] = useState(false);
+  const cancelWordSearchTimer = () => clearTimeout(wordSearchTimerRef.current);
+  useEffect(() => cancelWordSearchTimer, []);
+
   const handleSearch = async () => {
+    cancelWordSearchTimer();
+    setSearchPending(false);
     setSelectedCardIds([]);
     setUseCurrentFilterScope(false);
     await search(normalizeDesktopWordFilters(form.getFieldsValue(true)));
   };
 
-  // 重置表单
+  const scheduleWordSearch = (changed: Record<string, unknown>) => {
+    cancelWordSearchTimer();
+    if (["englishType", "englishLevel", "time"].some((key) => key in changed)) {
+      void handleSearch();
+      return;
+    }
+    setSearchPending(true);
+    setUseCurrentFilterScope(false);
+    wordSearchTimerRef.current = setTimeout(() => void handleSearch(), 400);
+  };
+
   const handleReset = async () => {
+    cancelWordSearchTimer();
+    setSearchPending(false);
     setSelectedCardIds([]);
     setUseCurrentFilterScope(false);
     form.resetFields();
@@ -491,17 +589,43 @@ const EnglishWorld: React.FC = () => {
     setType(type);
   };
 
+  const handleWordSelection = (ids: number[]) => {
+    setUseCurrentFilterScope(false);
+    setSelectedCardIds(ids);
+  };
+
   const handlePageChange = (page: number, pageSize: number) => {
-    setSelectedCardIds([]);
+    handleWordSelection([]);
     changePage(page, pageSize);
-    document.querySelector(".english-world-table-panel")?.scrollIntoView({block:"start"});
+    document
+      .querySelector(".word-dictionary-page")
+      ?.scrollIntoView({ block: "start" });
   };
 
   const handleLibraryViewChange = (view: WordLibraryView) => {
+    setUseCurrentFilterScope(false);
     setLibraryView(view);
     wordLibraryViewPreference.write(view);
     setCardBatchMode(false);
     setSelectedCardIds([]);
+  };
+
+  const handleToggleTableColumn = (
+    key: WordTableColumnKey,
+    visible: boolean,
+  ) => {
+    setTableColumns((current) => {
+      const next = visible
+        ? [...current, key]
+        : current.filter((column) => column !== key);
+      wordTableColumnsPreference.write(next);
+      return next;
+    });
+  };
+
+  const handleResetTableColumns = () => {
+    setTableColumns([...WORD_TABLE_DEFAULT_COLUMNS]);
+    wordTableColumnsPreference.write(WORD_TABLE_DEFAULT_COLUMNS);
   };
 
   const handleToggleCardBatchMode = () => {
@@ -510,6 +634,7 @@ const EnglishWorld: React.FC = () => {
   };
 
   const handleSelectCard = (id: number, checked: boolean) => {
+    setUseCurrentFilterScope(false);
     setSelectedCardIds((current) =>
       checked
         ? Array.from(new Set([...current, id]))
@@ -522,7 +647,7 @@ const EnglishWorld: React.FC = () => {
     wordList.every((word) => selectedCardIds.includes(word.id));
 
   const handleSelectCurrentPage = () => {
-    setSelectedCardIds(
+    handleWordSelection(
       allCurrentPageCardsSelected ? [] : wordList.map((word) => word.id),
     );
   };
@@ -530,6 +655,9 @@ const EnglishWorld: React.FC = () => {
   const selectedCardRecords = wordList.filter((word) =>
     selectedCardIds.includes(word.id),
   );
+
+  const openListening = () =>
+    navigate(`/englishWorld/ai-listening?wordIds=${selectedCardIds.join(",")}`);
 
   const masteryFilterLabel = () => {
     const level = getCurrentFilters().englishLevel;
@@ -556,8 +684,10 @@ const EnglishWorld: React.FC = () => {
       });
       return;
     }
-    if (!useCurrentFilterScope || totalNum <= 0 || resolvingLearningScope) return;
+    if (!useCurrentFilterScope || totalNum <= 0 || resolvingLearningScope)
+      return;
 
+    const version = scopeVersion.current;
     setResolvingLearningScope(true);
     try {
       const result = await request<{
@@ -571,6 +701,7 @@ const EnglishWorld: React.FC = () => {
           pageSize: totalNum,
         }),
       );
+      if (version !== scopeVersion.current) return;
       const wordIds = Array.from(new Set(result.list.map((word) => word.id)));
       if (wordIds.length !== result.total || result.total !== totalNum) {
         message.warning("筛选结果已变化，请重新查询后再开始记忆");
@@ -584,7 +715,8 @@ const EnglishWorld: React.FC = () => {
         masteryFilterLabel: `当前筛选（${masteryFilterLabel()}）`,
       });
     } catch {
-      message.error("读取当前筛选结果失败，请重试");
+      if (version === scopeVersion.current)
+        message.error("读取当前筛选结果失败，请重试");
     } finally {
       setResolvingLearningScope(false);
     }
@@ -674,12 +806,10 @@ const EnglishWorld: React.FC = () => {
     updateWordLevels([{ id: record.id, englishLevel }]);
     setLevelUpdatingIds((current) => [...current, record.id]);
     try {
-      const success = await request<boolean>(
-        {
-          ...wordUpdateLevel({ id: record.id, englishLevel }),
-          config: { suppressErrorMessage: true },
-        },
-      );
+      const success = await request<boolean>({
+        ...wordUpdateLevel({ id: record.id, englishLevel }),
+        config: { suppressErrorMessage: true },
+      });
       if (!success) {
         throw new Error("level update failed");
       }
@@ -723,12 +853,10 @@ const EnglishWorld: React.FC = () => {
 
     const results = await Promise.allSettled(
       selectedRecords.map(async (record) => {
-        const success = await request<boolean>(
-          {
-            ...wordUpdateLevel({ id: record.id, englishLevel }),
-            config: { suppressErrorMessage: true },
-          },
-        );
+        const success = await request<boolean>({
+          ...wordUpdateLevel({ id: record.id, englishLevel }),
+          config: { suppressErrorMessage: true },
+        });
         if (!success) throw new Error("level update failed");
         return record.id;
       }),
@@ -737,6 +865,10 @@ const EnglishWorld: React.FC = () => {
       result.status === "rejected" ? [selectedRecords[index].id] : [],
     );
 
+    const succeeded = new Set(
+      targetIds.filter((id) => !failedIds.includes(id)),
+    );
+    setSelectedCardIds((ids) => ids.filter((id) => !succeeded.has(id)));
     if (failedIds.length > 0) {
       updateWordLevels(
         failedIds.map((id) => ({
@@ -744,14 +876,12 @@ const EnglishWorld: React.FC = () => {
           englishLevel: previousLevels.get(id) ?? 0,
         })),
       );
-      setSelectedCardIds(failedIds);
       message.warning(
         failedIds.length === selectedRecords.length
           ? "批量修改失败，已恢复原状态"
           : `${selectedRecords.length - failedIds.length} 项修改成功，${failedIds.length} 项失败`,
       );
     } else {
-      setSelectedCardIds([]);
       message.success(
         `${selectedRecords.length} 项已设为${getLevelLabel(englishLevel).label}`,
       );
@@ -793,7 +923,10 @@ const EnglishWorld: React.FC = () => {
 
     return segments.map((segment, index) =>
       segment.highlight ? (
-        <mark className="context-lab-article-highlight" key={`${segment.text}-${index}`}>
+        <mark
+          className="context-lab-article-highlight"
+          key={`${segment.text}-${index}`}
+        >
           {segment.text}
         </mark>
       ) : (
@@ -804,7 +937,9 @@ const EnglishWorld: React.FC = () => {
 
   const renderSourcePreviewArticle = () => {
     if (!sourcePreviewTask?.article) return null;
-    const articleContent = parseContextLabArticleContent(sourcePreviewTask.article);
+    const articleContent = parseContextLabArticleContent(
+      sourcePreviewTask.article,
+    );
     const translatedBlocks = sourcePreviewTranslations
       ? buildArticleTranslationBlocks(
           sourcePreviewTask.article,
@@ -847,9 +982,13 @@ const EnglishWorld: React.FC = () => {
                 {renderSourcePreviewText(paragraph)}
               </p>
               {sourcePreviewTranslationVisible &&
-                translatedBlocks[index + translatedParagraphOffset]?.chinese && (
+                translatedBlocks[index + translatedParagraphOffset]
+                  ?.chinese && (
                   <p className="context-lab-article-translation">
-                    {translatedBlocks[index + translatedParagraphOffset].chinese}
+                    {
+                      translatedBlocks[index + translatedParagraphOffset]
+                        .chinese
+                    }
                   </p>
                 )}
             </div>
@@ -907,7 +1046,10 @@ const EnglishWorld: React.FC = () => {
               >
                 {record.englishWord}
               </a>
-              <BritishPronunciationButton wordId={record.id} word={record.englishWord} />
+              <BritishPronunciationButton
+                wordId={record.id}
+                word={record.englishWord}
+              />
             </span>
             <span className="word-phonetic">
               {record.englishPhonetic || "-"}
@@ -1035,238 +1177,502 @@ const EnglishWorld: React.FC = () => {
 
   return (
     <EnglishWorldLayout activeKey={activeNav} onNavClick={handleNavClick}>
-        {activeNav === "cockpit" ? (
-          <LearningCockpitPage />
-        ) : activeNav === "contextLab" ? (
-          <ContextLabPage />
-        ) : activeNav === "memoryMap" ? (
-          <MemoryMapPage />
-        ) : activeNav === "aiWord" ? (
-          <WordAgentTab />
-        ) : activeNav === "stats" ? (
-          <EnglishStats />
-        ) : (
-          <div className="english-world-stack word-dictionary-page">
-            <EnglishWorldPageHeader
-              compact
-              title="词库"
-              actions={
-                <>
-                  <Button
-                    aria-label="AI 查词"
-                    icon={<TranslationOutlined />}
-                    onClick={() => navigate("/englishWorld/ai-word")}
-                  >
-                    AI 查词
-                  </Button>
-                  <Button
-                    aria-label="记忆地图"
-                    icon={<NodeIndexOutlined />}
-                    onClick={() => navigate("/englishWorld/memory-map")}
-                  >
-                    记忆地图
-                  </Button>
+      {activeNav === "cockpit" ? (
+        <LearningCockpitPage />
+      ) : activeNav === "contextLab" ? (
+        <ContextLabPage />
+      ) : activeNav === "memoryMap" ? (
+        <MemoryMapPage />
+      ) : activeNav === "aiWord" ? (
+        <WordAgentTab />
+      ) : activeNav === "stats" ? (
+        <EnglishStats />
+      ) : (
+        <div
+          className={`english-world-stack word-dictionary-page${showDictionary ? " is-dictionary" : ""}`}
+        >
+          <header className="english-world-page-header word-library-heading">
+            <div className="word-library-count">
+              <h1>词库</h1>
+              <span>{totalNum.toLocaleString("zh-CN")} 个词条</span>
+            </div>
+            <div className="english-world-page-actions">
+              <Button
+                type="text"
+                icon={<TranslationOutlined />}
+                aria-label="AI 查词"
+                onClick={() => navigate("/englishWorld/ai-word")}
+              >
+                AI 查词
+              </Button>
+              <Button
+                type="text"
+                icon={<NodeIndexOutlined />}
+                aria-label="记忆地图"
+                onClick={() => navigate("/englishWorld/memory-map")}
+              >
+                记忆地图
+              </Button>
+              <Dropdown
+                trigger={["click"]}
+                menu={{
+                  items: [
+                    {
+                      key: "book",
+                      label: "制作复习手册",
+                      icon: <BookOutlined />,
+                    },
+                    !narrowWordLibrary
+                      ? {
+                          key: "download",
+                          label: "下载单词",
+                          icon: <DownloadOutlined />,
+                          disabled: loading,
+                        }
+                      : null,
+                  ],
+                  onClick: ({ key }) => {
+                    if (key === "book") setBookCreateOpen(true);
+                    if (key === "download")
+                      setReviewSource({
+                        ids: selectedCardIds,
+                        filters: getLastSuccessfulFilters(),
+                      });
+                  },
+                }}
+              >
+                <Button
+                  type="text"
+                  aria-label="更多工具"
+                  icon={<MoreOutlined />}
+                >
+                  更多
+                </Button>
+              </Dropdown>
+              <span className="word-library-divider" aria-hidden />
+              <Tooltip
+                title={
+                  !requestedLearningCount
+                    ? "勾选词条后，可听写或练习其他模式"
+                    : undefined
+                }
+              >
+                <span>
                   <Button
                     aria-label="开始记忆"
                     disabled={
+                      loading ||
+                      searchPending ||
                       learningScopeTooLarge ||
-                      (selectedCardIds.length === 0 &&
-                        !(useCurrentFilterScope && totalNum > 0))
+                      requestedLearningCount === 0
                     }
-                    loading={resolvingLearningScope}
-                    type="primary"
+                    loading={useCurrentFilterScope && resolvingLearningScope}
+                    type={requestedLearningCount ? "primary" : "default"}
                     icon={<PlayCircleOutlined />}
                     onClick={() => void handleStartMemory()}
                   >
                     开始记忆
+                    {requestedLearningCount > 0 && (
+                      <span>（{requestedLearningCount}）</span>
+                    )}
                   </Button>
-                  <Button
-                    onClick={handleAdd}
-                    loading={buttonPending}
-                    icon={<PlusOutlined />}
-                  >
-                    添加单词
-                  </Button>
-                </>
-              }
-            />
-            {learningScopeTooLarge ? (
-              <p role="alert">一次最多 20 个单词，请缩小选择或筛选范围。</p>
-            ) : null}
-            <section className="english-world-filter-panel" aria-label="词库筛选">
+                </span>
+              </Tooltip>
+              <Button
+                onClick={handleAdd}
+                loading={buttonPending}
+                icon={<PlusOutlined />}
+                type={requestedLearningCount ? "default" : "primary"}
+              >
+                添加单词
+              </Button>
+            </div>
+          </header>
+          {learningScopeTooLarge ? (
+            <p className="word-library-limit" role="alert">
+              一次最多 20 个单词，请缩小选择或筛选范围。
+            </p>
+          ) : null}
+          <div className="word-library-body">
+            <section
+              className="english-world-filter-panel"
+              aria-label="词库筛选"
+            >
               <Form
                 form={form}
                 className="english-world-filter-form english-world-filter-form-compact"
                 layout="vertical"
+                onValuesChange={scheduleWordSearch}
                 onFinish={() => void handleSearch()}
                 colon={false}
               >
                 <div className="english-world-filter-grid">
                   <div className="english-world-search-row">
-                    {filterFields.slice(0, 2).map(field => <div key={field.key}>{field.node}</div>)}
+                    {filterFields.slice(0, 2).map((field) => (
+                      <div key={field.key}>{field.node}</div>
+                    ))}
                     <div className="english-world-filter-actions">
-                      <Button type="primary" htmlType="submit" loading={loading}>查询</Button>
-                      <Button onClick={() => void handleReset()}>重置</Button>
-                      <Button type="link" aria-expanded={filtersExpanded} aria-controls="word-extra-filters" onClick={() => setFiltersExpanded(value => !value)}>
-                        {filtersExpanded ? "收起筛选" : "更多筛选"}{filtersExpanded ? <UpOutlined /> : <DownOutlined />}
+                      <Button
+                        htmlType="submit"
+                        type="text"
+                        aria-label="查询"
+                        title="查询"
+                        icon={<SearchOutlined />}
+                        loading={loading}
+                      />
+                      <Button
+                        aria-expanded={filtersExpanded}
+                        aria-controls="word-extra-filters"
+                        icon={<FilterOutlined />}
+                        onClick={() => setFiltersExpanded((value) => !value)}
+                      >
+                        {filtersExpanded ? "收起筛选" : "更多筛选"}
                       </Button>
+                      {(filtersExpanded || activeFilterTags.length > 0) && (
+                        <Button
+                          type="text"
+                          aria-label="重置"
+                          title="重置"
+                          icon={<ReloadOutlined />}
+                          onClick={() => void handleReset()}
+                        />
+                      )}
+                    </div>
+                    <div className="english-world-table-tools">
+                      {!narrowWordLibrary && (
+                        <Segmented<WordLibraryView>
+                          value={libraryView}
+                          onChange={handleLibraryViewChange}
+                          options={[
+                            {
+                              label: "词典",
+                              value: "dictionary",
+                              icon: <ReadOutlined />,
+                            },
+                            {
+                              label: "表格",
+                              value: "table",
+                              icon: <BarsOutlined />,
+                            },
+                            {
+                              label: "卡片",
+                              value: "card",
+                              icon: <AppstoreOutlined />,
+                            },
+                          ]}
+                        />
+                      )}
+                      {libraryView === "table" && !narrowWordLibrary && (
+                        <Dropdown
+                          trigger={["click"]}
+                          menu={{
+                            selectable: true,
+                            multiple: true,
+                            selectedKeys: tableColumns,
+                            items: [
+                              ...WORD_TABLE_COLUMN_ORDER.map((key) => ({
+                                key,
+                                label: WORD_TABLE_COLUMN_LABELS[key],
+                              })),
+                              { type: "divider" as const },
+                              { key: "reset", label: "恢复默认" },
+                            ],
+                            onClick: ({ key, domEvent }) => {
+                              domEvent.stopPropagation();
+                              if (key === "reset") {
+                                handleResetTableColumns();
+                                return;
+                              }
+                              const columnKey = key as WordTableColumnKey;
+                              handleToggleTableColumn(
+                                columnKey,
+                                !tableColumns.includes(columnKey),
+                              );
+                            },
+                          }}
+                        >
+                          <Button
+                            icon={<SettingOutlined />}
+                            aria-label="列设置"
+                          >
+                            列设置
+                          </Button>
+                        </Dropdown>
+                      )}
+                      {showWordCards && (
+                        <Button
+                          type={cardBatchMode ? "primary" : "default"}
+                          onClick={handleToggleCardBatchMode}
+                        >
+                          {cardBatchMode ? "退出批量" : "批量管理"}
+                        </Button>
+                      )}
                     </div>
                   </div>
-                  {filtersExpanded && <div id="word-extra-filters" className="english-world-extra-filters">
-                    {filterFields.slice(2).map(field => <div key={field.key}>{field.node}</div>)}
-                  </div>}
+                  {filtersExpanded && (
+                    <div
+                      id="word-extra-filters"
+                      className="english-world-extra-filters"
+                    >
+                      {filterFields.slice(2).map((field) => (
+                        <div key={field.key}>{field.node}</div>
+                      ))}
+                      <Checkbox
+                        checked={useCurrentFilterScope}
+                        disabled={
+                          loading ||
+                          searchPending ||
+                          totalNum === 0 ||
+                          selectedCardIds.length > 0
+                        }
+                        onChange={(event) =>
+                          setUseCurrentFilterScope(event.target.checked)
+                        }
+                      >
+                        使用当前筛选结果（{totalNum} 个）
+                      </Checkbox>
+                    </div>
+                  )}
                 </div>
               </Form>
+              {(activeFilterTags.length > 0 || useCurrentFilterScope) && (
+                <div
+                  className="english-world-filter-tags"
+                  aria-label="已应用筛选"
+                >
+                  {useCurrentFilterScope && (
+                    <Tag
+                      closable
+                      onClose={() => setUseCurrentFilterScope(false)}
+                    >
+                      练习范围：当前筛选结果
+                    </Tag>
+                  )}
+                  {activeFilterTags.map((tag) => (
+                    <Tag
+                      key={tag.key}
+                      closable
+                      onClose={() => handleRemoveFilterTag(tag.key)}
+                    >
+                      {tag.label}：{tag.content}
+                    </Tag>
+                  ))}
+                </div>
+              )}
             </section>
 
             <section className="english-world-table-panel">
-              <div className="english-world-table-toolbar">
-                <div className="english-world-table-title">
-                  <strong>全部词条</strong>
-                  <span>查看和维护词汇内容与学习状态</span>
-                </div>
-                <div className="english-world-table-tools">
-                  <Button onClick={() => setBookCreateOpen(true)}>制作复习手册</Button>
-                  {!narrowWordLibrary && (
-                    <Button
-                      icon={<DownloadOutlined />}
-                      disabled={loading}
-                      onClick={() => setReviewSource({
-                        ids: selectedCardIds,
-                        filters: getLastSuccessfulFilters(),
-                      })}
-                    >
-                      下载单词
-                    </Button>
-                  )}
-                  <Checkbox
-                    checked={useCurrentFilterScope}
-                    disabled={totalNum === 0 || selectedCardIds.length > 0}
-                    onChange={(event) =>
-                      setUseCurrentFilterScope(event.target.checked)
-                    }
-                  >
-                    使用当前筛选结果（{totalNum} 个）
-                  </Checkbox>
-                  {!narrowWordLibrary && (
-                    <Segmented<WordLibraryView>
-                      value={libraryView}
-                      onChange={handleLibraryViewChange}
-                      options={[
-                        {
-                          label: "列表",
-                          value: "list",
-                          icon: <BarsOutlined />,
-                        },
-                        {
-                          label: "卡片",
-                          value: "card",
-                          icon: <AppstoreOutlined />,
-                        },
-                      ]}
-                    />
-                  )}
-                  {showWordCards && (
-                    <Button
-                      type={cardBatchMode ? "primary" : "default"}
-                      onClick={handleToggleCardBatchMode}
-                    >
-                      {cardBatchMode ? "退出批量" : "批量管理"}
-                    </Button>
-                  )}
-                </div>
-              </div>
-
-                  {(cardBatchMode || selectedCardIds.length > 0) && (
-                    <div className="word-card-batch-toolbar">
-                      <div className="word-card-batch-summary">
-                        <strong>已选 {selectedCardIds.length} 项</strong>
-                        <Button
-                          disabled={batchLevelUpdating || wordList.length === 0}
-                          onClick={handleSelectCurrentPage}
-                        >
-                          {allCurrentPageCardsSelected
-                            ? "取消全选"
-                            : "全选当前页"}
-                        </Button>
-                      </div>
-                      <div className="word-card-batch-actions">
-                      <Button disabled={selectedCardIds.length<1 || selectedCardIds.length>10} onClick={()=>navigate(`/englishWorld/ai-listening?wordIds=${selectedCardIds.join(",")}`)}>场景听力（1～10词）</Button>
-                        <Tooltip
-                          title={
-                            selectedCardRecords.length < 3
-                              ? "至少选择 3 个词"
-                              : undefined
-                          }
-                        >
-                          <span>
-                            <Button
-                              aria-label="生成语境题"
-                              disabled={
-                                selectedCardRecords.length < 3 ||
-                                batchLevelUpdating ||
-                                batchContextCreating
-                              }
-                              icon={<ExperimentOutlined aria-hidden="true" />}
-                              type="primary"
-                              onClick={handleOpenBatchContextLab}
-                            >
-                              生成语境题
-                            </Button>
-                          </span>
-                        </Tooltip>
-                        <span>批量设为</span>
-                        {WORD_LEVEL_VALUES.map((level) => {
-                          const info = getLevelLabel(level);
-                          return (
-                            <Button
-                              aria-label={`批量设为${info.label}`}
-                              disabled={selectedCardIds.length === 0}
-                              key={level}
-                              loading={batchLevelUpdating}
-                              onClick={() => void handleBatchLevelChange(level)}
-                            >
-                              {info.label}
-                            </Button>
-                          );
-                        })}
-                      </div>
+              {!showDictionary &&
+                (cardBatchMode || selectedCardIds.length > 0) && (
+                  <div className="word-card-batch-toolbar">
+                    <div className="word-card-batch-summary">
+                      <strong>已选 {selectedCardIds.length} 项</strong>
+                      <Button
+                        disabled={batchLevelUpdating || wordList.length === 0}
+                        onClick={handleSelectCurrentPage}
+                      >
+                        {allCurrentPageCardsSelected
+                          ? "取消全选"
+                          : "全选当前页"}
+                      </Button>
                     </div>
-                  )}
+                    <div className="word-card-batch-actions">
+                      <Button
+                        disabled={
+                          selectedCardIds.length < 1 ||
+                          selectedCardIds.length > 10
+                        }
+                        onClick={openListening}
+                      >
+                        场景听力（1～10词）
+                      </Button>
+                      <Tooltip
+                        title={
+                          selectedCardRecords.length < 3
+                            ? "至少选择 3 个词"
+                            : undefined
+                        }
+                      >
+                        <span>
+                          <Button
+                            aria-label="生成语境题"
+                            disabled={
+                              selectedCardRecords.length < 3 ||
+                              batchLevelUpdating ||
+                              batchContextCreating
+                            }
+                            icon={<ExperimentOutlined aria-hidden="true" />}
+                            onClick={handleOpenBatchContextLab}
+                          >
+                            生成语境题
+                          </Button>
+                        </span>
+                      </Tooltip>
+                      <span>批量设为</span>
+                      {WORD_LEVEL_VALUES.map((level) => {
+                        const info = getLevelLabel(level);
+                        return (
+                          <Button
+                            aria-label={`批量设为${info.label}`}
+                            disabled={selectedCardIds.length === 0}
+                            key={level}
+                            loading={batchLevelUpdating}
+                            onClick={() => void handleBatchLevelChange(level)}
+                          >
+                            {info.label}
+                          </Button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
               {!showWordCards ? (
-                <div
-                  className="english-world-table-wrap"
-                  aria-label="词库列表视图"
-                >
-                  <WordDictionary words={wordList} loading={loading} selectedIds={selectedCardIds} onSelect={setSelectedCardIds} onEdit={(word,note)=>handleEdit(word,note)} onDelete={handleDelete} onLevel={(word,level)=>void handleQuickLevelChange(word,level)} updatingIds={levelUpdatingIds} onReference={(ref,word)=>void handleOpenContextLabReference(ref,word)} onAdd={handleAdd}/>
-                  <Pagination current={page} total={totalNum} pageSize={pageSize} pageSizeOptions={["10","20","50","100","200","500"]} showSizeChanger showQuickJumper showTotal={total=>`共 ${total} 条数据`} onChange={handlePageChange}/>
-
-                </div>
+                libraryView === "table" ? (
+                  <div
+                    className="english-world-table-wrap"
+                    aria-label="词库表格视图"
+                  >
+                    <WordTable
+                      words={wordList}
+                      loading={loading}
+                      selectedIds={selectedCardIds}
+                      onSelect={handleWordSelection}
+                      onEdit={handleEdit}
+                      onDelete={handleDelete}
+                      onLevel={(word, level) =>
+                        void handleQuickLevelChange(word, level)
+                      }
+                      updatingIds={levelUpdatingIds}
+                      onReference={(ref, word) =>
+                        void handleOpenContextLabReference(ref, word)
+                      }
+                      onAdd={handleAdd}
+                      page={page}
+                      pageSize={pageSize}
+                      totalNum={totalNum}
+                      onPageChange={handlePageChange}
+                      visibleColumns={tableColumns}
+                    />
+                  </div>
+                ) : (
+                  <div
+                    className="english-world-table-wrap"
+                    aria-label="词库列表视图"
+                  >
+                    <WordDictionary
+                      key={page}
+                      filtered={activeFilterTags.length > 0}
+                      words={wordList}
+                      loading={loading}
+                      selectedIds={selectedCardIds}
+                      onSelect={handleWordSelection}
+                      onEdit={handleEdit}
+                      onDelete={handleDelete}
+                      onLevel={(word, level) =>
+                        void handleQuickLevelChange(word, level)
+                      }
+                      updatingIds={levelUpdatingIds}
+                      onReference={(ref, word) =>
+                        void handleOpenContextLabReference(ref, word)
+                      }
+                      onAdd={handleAdd}
+                      selectionActions={
+                        <Dropdown
+                          trigger={["click"]}
+                          menu={{
+                            items: [
+                              {
+                                key: "listening",
+                                label: "场景听力（1～10 词）",
+                                disabled: selectedCardIds.length > 10,
+                                onClick: openListening,
+                              },
+                              {
+                                key: "context",
+                                label: "生成语境题（3～20 词）",
+                                disabled:
+                                  selectedCardRecords.length < 3 ||
+                                  selectedCardRecords.length > 20 ||
+                                  batchContextCreating,
+                                onClick: handleOpenBatchContextLab,
+                              },
+                              {
+                                key: "level",
+                                label: "批量设置掌握程度",
+                                children: WORD_LEVEL_VALUES.map((level) => ({
+                                  key: String(level),
+                                  label: getLevelLabel(level).label,
+                                  onClick: () =>
+                                    void handleBatchLevelChange(level),
+                                })),
+                              },
+                              { type: "divider" },
+                              {
+                                key: "clear",
+                                label: "清空选择",
+                                onClick: () => handleWordSelection([]),
+                              },
+                            ],
+                          }}
+                        >
+                          <Button
+                            type="link"
+                            size="small"
+                            loading={batchLevelUpdating}
+                          >
+                            批量操作 <DownOutlined />
+                          </Button>
+                        </Dropdown>
+                      }
+                    />
+                    <Pagination
+                      locale={zhCN.Pagination}
+                      current={page}
+                      total={totalNum}
+                      pageSize={pageSize}
+                      pageSizeOptions={["10", "20", "50", "100", "200", "500"]}
+                      showSizeChanger
+                      showQuickJumper
+                      showTotal={(total, [first, last]) =>
+                        total
+                          ? `第 ${first}–${last} 条，共 ${total.toLocaleString("zh-CN")} 条`
+                          : "暂无词条"
+                      }
+                      onChange={handlePageChange}
+                    />
+                  </div>
+                )
               ) : (
                 <div
                   className="english-world-card-view"
-                  aria-label={narrowWordLibrary ? "词库列表视图" : "词库卡片视图"}
+                  aria-label={
+                    narrowWordLibrary ? "词库列表视图" : "词库卡片视图"
+                  }
                 >
                   <Spin spinning={loading} tip="正在加载词条…">
-                  <div aria-busy={loading}>
-                  {wordList.length > 0 ? (
-                    <div className="english-world-card-grid">
-                      {wordList.map(renderWordCard)}
+                    <div aria-busy={loading}>
+                      {wordList.length > 0 ? (
+                        <div className="english-world-card-grid">
+                          {wordList.map(renderWordCard)}
+                        </div>
+                      ) : (
+                        <Empty
+                          image={Empty.PRESENTED_IMAGE_SIMPLE}
+                          description="词库还是空的"
+                        >
+                          <Button type="primary" onClick={handleAdd}>
+                            添加第一个单词
+                          </Button>
+                        </Empty>
+                      )}
                     </div>
-                  ) : (
-                    <Empty
-                      image={Empty.PRESENTED_IMAGE_SIMPLE}
-                      description="词库还是空的"
-                    >
-                      <Button type="primary" onClick={handleAdd}>
-                        添加第一个单词
-                      </Button>
-                    </Empty>
-                  )}
-                  </div>
                   </Spin>
-                  {loading && <p role="status" aria-live="polite">正在加载词条…</p>}
+                  {loading && (
+                    <p role="status" aria-live="polite">
+                      正在加载词条…
+                    </p>
+                  )}
                   <Pagination
                     current={page}
                     total={totalNum}
@@ -1281,193 +1687,204 @@ const EnglishWorld: React.FC = () => {
                 </div>
               )}
             </section>
-            {/* 编辑模态框 */}
-            {learningScope ? (
-              <LearningSetupDrawer
-                open
-                scope={learningScope}
-                onClose={() => setLearningScope(null)}
-              />
-            ) : null}
-            <EditAddModal
-              isModalVisible={isModalVisible}
-              focusNote={focusWordNote}
-              currentRecord={wordRecord}
-              addInitialValues={type === "add" ? listeningPrefill : null}
-              type={type}
-              onOk={handleModalOk}
-              onCancel={handleModalCancel}
-            />
-            <Modal
-              cancelButtonProps={{ disabled: batchContextCreating }}
-              cancelText="取消"
-              closable={!batchContextCreating}
-              confirmLoading={batchContextCreating}
-              destroyOnHidden={false}
-              keyboard={!batchContextCreating}
-              maskClosable={!batchContextCreating}
-              okButtonProps={{ "aria-label": "开始生成" }}
-              okText="开始生成"
-              open={batchContextModalOpen}
-              title="生成语境练习"
-              transitionName=""
-              onCancel={() => setBatchContextModalOpen(false)}
-              onOk={() => void handleCreateBatchContextLab()}
-            >
-              <Space
-                className="word-batch-context-lab-modal"
-                direction="vertical"
-                size={16}
-              >
-                <div className="word-batch-context-lab-header">
-                  <Text strong>所选单词</Text>
-                  <Text type="secondary">已选 {selectedCardRecords.length}/20</Text>
-                </div>
-                <div className="word-batch-context-lab-words">
-                  {selectedCardRecords.map((word) => (
-                    <Tag color="blue" key={word.id}>
-                      {word.englishWord}
-                    </Tag>
-                  ))}
-                </div>
-                <Space direction="vertical" size={6}>
-                  <Text>生成模型</Text>
-                  <Segmented
-                    aria-label="生成模型"
-                    options={[
-                      { label: "DeepSeek", value: "deepseek" },
-                      { label: "GPT-5.6", value: "gpt" },
-                    ]}
-                    value={batchContextModelProvider}
-                    onChange={(value) =>
-                      setBatchContextModelProvider(
-                        value as ContextLabModelProvider,
-                      )
-                    }
-                  />
-                </Space>
-                <Space direction="vertical" size={6}>
-                  <Text>雅思分数等级</Text>
-                  <InputNumber
-                    aria-label="雅思分数等级"
-                    max={IELTS_BAND_MAX}
-                    min={IELTS_BAND_MIN}
-                    step={IELTS_BAND_STEP}
-                    value={batchContextIeltsBand}
-                    onBlur={() =>
-                      setBatchContextIeltsBand(
-                        normalizeIeltsBand(batchContextIeltsBand),
-                      )
-                    }
-                    onChange={(value) => setBatchContextIeltsBand(value)}
-                  />
-                </Space>
-              </Space>
-            </Modal>
-            <Modal
-              className={`context-lab-source-modal${
-                sourcePreviewFullscreen
-                  ? " context-lab-source-modal-fullscreen"
-                  : ""
-              }`}
-              destroyOnHidden={false}
-              footer={[
-                <Button key="close" onClick={closeSourcePreview}>
-                  关闭
-                </Button>,
-                sourcePreviewError && sourcePreviewRecord ? (
-                  <Button key="edit" onClick={handleEditSourcePreviewRecord}>
-                    编辑词条
-                  </Button>
-                ) : (
-                  <Button
-                    key="practice"
-                    type="primary"
-                    disabled={sourcePreviewLoading || !sourcePreviewTask}
-                    icon={<PlayCircleOutlined aria-hidden="true" />}
-                    onClick={handleStartContextLabPractice}
-                  >
-                    开始练习
-                  </Button>
-                ),
-              ]}
-              open={sourcePreviewOpen}
-              title={
-                <div className="context-lab-source-modal-title">
-                  <span>单词来源文章</span>
-                  <Button
-                    aria-label={
-                      sourcePreviewFullscreen ? "退出满屏" : "占满屏幕"
-                    }
-                    icon={
-                      sourcePreviewFullscreen ? (
-                        <FullscreenExitOutlined />
-                      ) : (
-                        <FullscreenOutlined />
-                      )
-                    }
-                    size="small"
-                    type="text"
-                    onClick={() =>
-                      setSourcePreviewFullscreen((value) => !value)
-                    }
-                  >
-                    {sourcePreviewFullscreen ? "退出满屏" : "占满屏幕"}
-                  </Button>
-                </div>
-              }
-              width={sourcePreviewFullscreen ? "100vw" : "min(980px, 92vw)"}
-              onCancel={closeSourcePreview}
-            >
-              <div className="context-lab-source-preview">
-                <div className="context-lab-source-preview-head">
-                  <div>
-                    <Text className="learning-cockpit-label">Word Source</Text>
-                    <Title level={4}>
-                      {sourcePreviewReference?.word
-                        ? `定位：${sourcePreviewReference.word}`
-                      : "来源定位"}
-                    </Title>
-                  </div>
-                  <Space align="end" direction="vertical" size={8}>
-                    <Text type="secondary">
-                      这里只查看单词出现的原文，需要做题时再开始练习。
-                    </Text>
-                    <Button
-                      icon={<TranslationOutlined aria-hidden="true" />}
-                      loading={sourcePreviewTranslationLoading}
-                      disabled={!sourcePreviewTask || sourcePreviewLoading}
-                      onClick={handleToggleSourcePreviewTranslation}
-                    >
-                      {sourcePreviewTranslationVisible ? "隐藏译文" : "翻译全文"}
-                    </Button>
-                  </Space>
-                </div>
-                {sourcePreviewLoading ? (
-                  <div className="context-lab-history-empty">
-                    <Spin />
-                    <Text type="secondary">正在读取来源文章...</Text>
-                  </div>
-                ) : sourcePreviewError ? (
-                  <Empty
-                    description={
-                      <span>
-                        来源引用已失效。原练习包可能已被删除，当前单词仍可保留；如需处理，可以编辑词条清空或更新引用。
-                      </span>
-                    }
-                  />
-                ) : (
-                  renderSourcePreviewArticle()
-                )}
-              </div>
-            </Modal>
           </div>
-        )}
-    {reviewSource && activeNav === "words" && !narrowWordLibrary && (
-      <WordReviewDownload {...reviewSource} onClose={() => setReviewSource(undefined)} />
-    )}
-    {bookCreateOpen && <WordBookCreate ids={selectedCardIds} filters={getLastSuccessfulFilters()} onClose={() => setBookCreateOpen(false)} onCreated={id => {setBookCreateOpen(false); navigate(`/englishWorld/word-books/${id}`);}} />}
-      </EnglishWorldLayout>
+          {learningScope ? (
+            <LearningSetupDrawer
+              open
+              scope={learningScope}
+              onClose={() => setLearningScope(null)}
+            />
+          ) : null}
+          <EditAddModal
+            isModalVisible={isModalVisible}
+            focusNote={focusWordNote}
+            currentRecord={wordRecord}
+            addInitialValues={type === "add" ? listeningPrefill : null}
+            type={type}
+            onOk={handleModalOk}
+            onCancel={handleModalCancel}
+          />
+          <Modal
+            cancelButtonProps={{ disabled: batchContextCreating }}
+            cancelText="取消"
+            closable={!batchContextCreating}
+            confirmLoading={batchContextCreating}
+            destroyOnHidden={false}
+            keyboard={!batchContextCreating}
+            maskClosable={!batchContextCreating}
+            okButtonProps={{ "aria-label": "开始生成" }}
+            okText="开始生成"
+            open={batchContextModalOpen}
+            title="生成语境练习"
+            transitionName=""
+            onCancel={() => setBatchContextModalOpen(false)}
+            onOk={() => void handleCreateBatchContextLab()}
+          >
+            <Space
+              className="word-batch-context-lab-modal"
+              direction="vertical"
+              size={16}
+            >
+              <div className="word-batch-context-lab-header">
+                <Text strong>所选单词</Text>
+                <Text type="secondary">
+                  已选 {selectedCardRecords.length}/20
+                </Text>
+              </div>
+              <div className="word-batch-context-lab-words">
+                {selectedCardRecords.map((word) => (
+                  <Tag color="blue" key={word.id}>
+                    {word.englishWord}
+                  </Tag>
+                ))}
+              </div>
+              <Space direction="vertical" size={6}>
+                <Text>生成模型</Text>
+                <Segmented
+                  aria-label="生成模型"
+                  options={[
+                    { label: "DeepSeek", value: "deepseek" },
+                    { label: "GPT-5.6", value: "gpt" },
+                  ]}
+                  value={batchContextModelProvider}
+                  onChange={(value) =>
+                    setBatchContextModelProvider(
+                      value as ContextLabModelProvider,
+                    )
+                  }
+                />
+              </Space>
+              <Space direction="vertical" size={6}>
+                <Text>雅思分数等级</Text>
+                <InputNumber
+                  aria-label="雅思分数等级"
+                  max={IELTS_BAND_MAX}
+                  min={IELTS_BAND_MIN}
+                  step={IELTS_BAND_STEP}
+                  value={batchContextIeltsBand}
+                  onBlur={() =>
+                    setBatchContextIeltsBand(
+                      normalizeIeltsBand(batchContextIeltsBand),
+                    )
+                  }
+                  onChange={(value) => setBatchContextIeltsBand(value)}
+                />
+              </Space>
+            </Space>
+          </Modal>
+          <Modal
+            className={`context-lab-source-modal${
+              sourcePreviewFullscreen
+                ? " context-lab-source-modal-fullscreen"
+                : ""
+            }`}
+            destroyOnHidden={false}
+            footer={[
+              <Button key="close" onClick={closeSourcePreview}>
+                关闭
+              </Button>,
+              sourcePreviewError && sourcePreviewRecord ? (
+                <Button key="edit" onClick={handleEditSourcePreviewRecord}>
+                  编辑词条
+                </Button>
+              ) : (
+                <Button
+                  key="practice"
+                  type="primary"
+                  disabled={sourcePreviewLoading || !sourcePreviewTask}
+                  icon={<PlayCircleOutlined aria-hidden="true" />}
+                  onClick={handleStartContextLabPractice}
+                >
+                  开始练习
+                </Button>
+              ),
+            ]}
+            open={sourcePreviewOpen}
+            title={
+              <div className="context-lab-source-modal-title">
+                <span>单词来源文章</span>
+                <Button
+                  aria-label={sourcePreviewFullscreen ? "退出满屏" : "占满屏幕"}
+                  icon={
+                    sourcePreviewFullscreen ? (
+                      <FullscreenExitOutlined />
+                    ) : (
+                      <FullscreenOutlined />
+                    )
+                  }
+                  size="small"
+                  type="text"
+                  onClick={() => setSourcePreviewFullscreen((value) => !value)}
+                >
+                  {sourcePreviewFullscreen ? "退出满屏" : "占满屏幕"}
+                </Button>
+              </div>
+            }
+            width={sourcePreviewFullscreen ? "100vw" : "min(980px, 92vw)"}
+            onCancel={closeSourcePreview}
+          >
+            <div className="context-lab-source-preview">
+              <div className="context-lab-source-preview-head">
+                <div>
+                  <Text className="learning-cockpit-label">Word Source</Text>
+                  <Title level={4}>
+                    {sourcePreviewReference?.word
+                      ? `定位：${sourcePreviewReference.word}`
+                      : "来源定位"}
+                  </Title>
+                </div>
+                <Space align="end" direction="vertical" size={8}>
+                  <Text type="secondary">
+                    这里只查看单词出现的原文，需要做题时再开始练习。
+                  </Text>
+                  <Button
+                    icon={<TranslationOutlined aria-hidden="true" />}
+                    loading={sourcePreviewTranslationLoading}
+                    disabled={!sourcePreviewTask || sourcePreviewLoading}
+                    onClick={handleToggleSourcePreviewTranslation}
+                  >
+                    {sourcePreviewTranslationVisible ? "隐藏译文" : "翻译全文"}
+                  </Button>
+                </Space>
+              </div>
+              {sourcePreviewLoading ? (
+                <div className="context-lab-history-empty">
+                  <Spin />
+                  <Text type="secondary">正在读取来源文章...</Text>
+                </div>
+              ) : sourcePreviewError ? (
+                <Empty
+                  description={
+                    <span>
+                      来源引用已失效。原练习包可能已被删除，当前单词仍可保留；如需处理，可以编辑词条清空或更新引用。
+                    </span>
+                  }
+                />
+              ) : (
+                renderSourcePreviewArticle()
+              )}
+            </div>
+          </Modal>
+        </div>
+      )}
+      {reviewSource && activeNav === "words" && !narrowWordLibrary && (
+        <WordReviewDownload
+          {...reviewSource}
+          onClose={() => setReviewSource(undefined)}
+        />
+      )}
+      {bookCreateOpen && (
+        <WordBookCreate
+          ids={selectedCardIds}
+          filters={getLastSuccessfulFilters()}
+          onClose={() => setBookCreateOpen(false)}
+          onCreated={(id) => {
+            setBookCreateOpen(false);
+            navigate(`/englishWorld/word-books/${id}`);
+          }}
+        />
+      )}
+    </EnglishWorldLayout>
   );
 };
 

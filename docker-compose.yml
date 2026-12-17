@@ -1,5 +1,6 @@
 services:
   teacher:
+    profiles: [teacher]
     build:
       context: .
       dockerfile: Dockerfile.teacher

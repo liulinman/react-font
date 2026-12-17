@@ -171,3 +171,10 @@
 .reading-workbench-footer-status { flex: 1; min-width: 0; max-width: 460px; color: #64748b; font-size: 13px; }
 .reading-workbench-footer-status p { display: flex; align-items: center; gap: 8px; margin: 4px 0 0; }
 .reading-workbench-footer-status p > span { min-width: 0; overflow-wrap: anywhere; }
+
+.admin-reading-preview { font-size: 15px; line-height: 1.85; overflow-wrap: anywhere; }
+.admin-reading-preview section { border: 1px solid #e3e8ef; border-radius: 12px; padding: 20px; margin: 18px 0; }
+.admin-reading-preview blockquote { background: #f3f7fc; border-left: 3px solid #3d73b9; padding: 12px; margin: 12px 0; }
+.admin-reading-preview .ant-tag { margin-left: 12px; }
+.admin-progress { width: 76px; height: 4px; margin: 2px 7px 0; border-radius: 4px; background: #e9eef5; overflow: hidden; }
+.admin-progress span { display: block; height: 100%; background: #5b87ed; }

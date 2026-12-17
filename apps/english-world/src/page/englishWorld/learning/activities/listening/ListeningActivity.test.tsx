@@ -184,6 +184,32 @@ describe("ListeningActivity", () => {
     });
   });
 
+  it("keeps the next word playable when the previous audio fails late", async () => {
+    const user = userEvent.setup();
+    const handlers = createHandlers();
+    const draft = { kind: "spelling" as const, text: "" };
+    const first = { ...spellingItem, audio: { britishUrl: "/audio/7-uk.mp3" } };
+    const second = {
+      ...first,
+      itemUid: "spelling-8",
+      wordId: 8,
+      audio: { britishUrl: "/audio/8-uk.mp3" },
+    };
+    let rejectPlayback!: (error: Error) => void;
+    vi.mocked(HTMLMediaElement.prototype.play).mockImplementationOnce(
+      () => new Promise<void>((_, reject) => { rejectPlayback = reject; }),
+    );
+    const { rerender } = render(
+      <ListeningActivity item={first} draft={draft} {...handlers} />,
+    );
+    await user.click(screen.getByRole("button", { name: "播放英式发音" }));
+    rerender(<ListeningActivity item={second} draft={draft} {...handlers} />);
+    rejectPlayback(new Error("previous word unavailable"));
+    await user.click(screen.getByRole("button", { name: "播放英式发音" }));
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(2);
+    expect(handlers.onSubmit).not.toHaveBeenCalled();
+  });
+
   it("ignores late audio failures after the current answer was explicitly submitted", async () => {
     const user = userEvent.setup();
     const handlers = createHandlers();

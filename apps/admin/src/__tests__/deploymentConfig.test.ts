@@ -11,6 +11,18 @@ const deployWorkflow = readFileSync(
 );
 
 describe("standalone admin deployment configuration", () => {
+  it("keeps the teacher service out of the default MVP build and ingress", () => {
+    const scripts = JSON.parse(readFileSync(resolve(workspaceRoot, "package.json"), "utf8")).scripts;
+    for (const task of ["dev", "build"]) {
+      expect(scripts[task]).toContain("--filter=!@font/teacher");
+    }
+    const compose = readFileSync(resolve(workspaceRoot, "docker-compose.yml"), "utf8");
+    expect(compose).toMatch(/teacher:\s*profiles:\s*\[teacher\]/);
+    expect(nginxConfig).toMatch(/location = \/teacher\s*\{\s*return 404;/);
+    expect(nginxConfig).toMatch(/location \^~ \/teacher\/\s*\{\s*return 404;/);
+    expect(nginxConfig).not.toContain("teacher-frontend");
+  });
+
   it("builds and serves the admin app separately under /admin", () => {
     expect(dockerfile).toContain("COPY apps/admin/package.json ./apps/admin/");
     expect(dockerfile).toContain("pnpm --filter @font/admin build");

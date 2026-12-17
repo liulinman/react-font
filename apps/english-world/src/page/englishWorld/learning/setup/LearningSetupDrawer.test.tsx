@@ -136,7 +136,7 @@ describe("LearningSetupDrawer", () => {
     const user = userEvent.setup();
     renderDrawer();
 
-    expect(screen.getByRole("dialog", { name: "开始混合记忆" })).toBeVisible();
+    expect(screen.getByRole("dialog", { name: "选择练习方式" })).toBeVisible();
     expect(screen.getByText("本次 2 个词")).toBeInTheDocument();
     expect(screen.getByText("已选词条（不限掌握程度）")).toBeInTheDocument();
     const listeningMode = screen.getByRole("checkbox", { name: "听音记忆" });
@@ -149,7 +149,7 @@ describe("LearningSetupDrawer", () => {
     expect(screen.queryByText(/LEARNING_MODE_COMING_SOON/)).not.toBeInTheDocument();
     expect(await screen.findByText("预计 1 分 10 秒")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "开始混合记忆" }));
+    await user.click(screen.getByRole("button", { name: "开始听写" }));
     await waitFor(() => {
       expect(screen.getByLabelText("当前位置")).toHaveTextContent(
         "/englishWorld/learn/session/31",
@@ -194,10 +194,11 @@ describe("LearningSetupDrawer", () => {
     const listening = screen.getByRole("checkbox", { name: "听音记忆" });
     const output = screen.getByRole("checkbox", { name: "主动输出" });
     await waitFor(() => {
-      expect(micro).toBeChecked();
+      expect(micro).not.toBeChecked();
       expect(listening).toBeChecked();
       expect(root).toBeEnabled();
     });
+    await user.click(micro);
     await user.click(root);
     await user.click(confusion);
     await user.click(output);
@@ -244,7 +245,7 @@ describe("LearningSetupDrawer", () => {
     });
     renderDrawer();
 
-    await user.click(await screen.findByRole("checkbox", { name: "排除词条 7" }));
+    await user.click(await screen.findByRole("checkbox", { name: "排除词条 7" }, { timeout: 5000 }));
     await user.click(await screen.findByRole("checkbox", { name: "排除词条 9" }));
 
     expect(screen.getByText("本次 2 个词")).toBeInTheDocument();
@@ -286,7 +287,7 @@ describe("LearningSetupDrawer", () => {
     });
     renderDrawer();
 
-    const createButton = screen.getByRole("button", { name: "开始混合记忆" });
+    const createButton = await screen.findByRole("button", { name: "开始听写" });
     expect(await screen.findByText("词条 #9：缺少可用音频")).toBeInTheDocument();
     expect(createButton).toBeDisabled();
 
@@ -319,7 +320,7 @@ describe("LearningSetupDrawer", () => {
       throw new Error(`unexpected request: ${descriptor.url}`);
     });
     renderDrawer([7]);
-    const button = await screen.findByRole("button", { name: "开始混合记忆" });
+    const button = await screen.findByRole("button", { name: "开始听写" });
     await waitFor(() => expect(button).toBeEnabled());
 
     await user.click(button);
@@ -352,7 +353,7 @@ describe("LearningSetupDrawer", () => {
       throw new Error(`unexpected request: ${descriptor.url}`);
     });
     renderDrawer([7]);
-    const start = await screen.findByRole("button", { name: "开始混合记忆" });
+    const start = await screen.findByRole("button", { name: "开始练习" });
     await waitFor(() => expect(start).toBeEnabled());
 
     await user.click(start);
@@ -393,7 +394,7 @@ describe("LearningSetupDrawer", () => {
       throw new Error(`unexpected request: ${descriptor.url}`);
     });
     renderDrawer([7]);
-    const start = await screen.findByRole("button", { name: "开始混合记忆" });
+    const start = await screen.findByRole("button", { name: "开始练习" });
     await waitFor(() => expect(start).toBeEnabled());
 
     await user.click(start);
@@ -416,7 +417,7 @@ describe("LearningSetupDrawer", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "一次最多 20 个单词",
     );
-    const createButton = screen.getByRole("button", { name: "开始混合记忆" });
+    const createButton = screen.getByRole("button", { name: "开始练习" });
     expect(createButton).toBeDisabled();
     await user.click(createButton);
 

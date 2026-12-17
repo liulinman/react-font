@@ -2,17 +2,29 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import request from '@font/api';
-import { useColumns } from '../useColumns';
+import { buildWordTableColumns } from './WordTable';
+import { WORD_TABLE_COLUMN_ORDER } from '../utils/wordTableColumnsPreference';
 import { BrowserSourceLink, BrowserWordSources } from './BrowserWordSources';
 
 vi.mock('@font/api', () => ({ default: vi.fn() }));
 afterEach(cleanup);
 
 it('adds the webpage field beside the existing table reference', () => {
-  const { columns } = useColumns({ page: 1, pageSize: 10, handleEdit: vi.fn(), handleDelete: vi.fn() });
-  const index = columns?.findIndex((column) => column.key === 'englishReference') ?? -1;
-  const column = columns?.[index + 1];
-  expect(index).toBeGreaterThanOrEqual(0);
+  const columns = buildWordTableColumns({
+    visibleColumns: [...WORD_TABLE_COLUMN_ORDER],
+    page: 1,
+    pageSize: 10,
+    onEdit: vi.fn(),
+    onDelete: vi.fn(),
+    onLevel: vi.fn(),
+    updatingIds: [],
+  });
+  if (!columns) throw new Error('Expected table columns to be defined');
+  const referenceIndex = columns.findIndex(
+    (column) => column.key === 'englishReference',
+  );
+  expect(referenceIndex).toBeGreaterThanOrEqual(0);
+  const column = columns[referenceIndex + 1];
   expect(column).toMatchObject({ title: '来源链接', dataIndex: 'sourceUrl' });
   if (!column || !('render' in column)) throw new Error('Expected a source link column renderer');
 

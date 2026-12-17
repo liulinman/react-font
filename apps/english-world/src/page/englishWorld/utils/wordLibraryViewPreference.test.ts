@@ -2,18 +2,24 @@ import { describe, expect, it } from "vitest";
 import { wordLibraryViewPreference } from "./wordLibraryViewPreference";
 
 describe("wordLibraryViewPreference", () => {
-  it.each(["list", "card"] as const)("reads %s", (value) => {
+  it.each(["dictionary", "table", "card"] as const)("reads %s", (value) => {
     expect(wordLibraryViewPreference.read({ getItem: () => value })).toBe(
       value,
     );
   });
 
+  it("migrates the legacy list value to the dictionary view", () => {
+    expect(wordLibraryViewPreference.read({ getItem: () => "list" })).toBe(
+      "dictionary",
+    );
+  });
+
   it.each([null, "grid", "", "CARD"])(
-    "falls back to list for %s",
+    "falls back to dictionary for %s",
     (value) => {
       expect(
         wordLibraryViewPreference.read({ getItem: () => value }),
-      ).toBe("list");
+      ).toBe("dictionary");
     },
   );
 
@@ -24,7 +30,7 @@ describe("wordLibraryViewPreference", () => {
           throw new Error("blocked");
         },
       }),
-    ).toBe("list");
+    ).toBe("dictionary");
   });
 
   it("writes the validated view", () => {
@@ -39,7 +45,7 @@ describe("wordLibraryViewPreference", () => {
 
   it("does not block view changes when writing fails", () => {
     expect(() =>
-      wordLibraryViewPreference.write("list", {
+      wordLibraryViewPreference.write("table", {
         setItem: () => {
           throw new Error("blocked");
         },

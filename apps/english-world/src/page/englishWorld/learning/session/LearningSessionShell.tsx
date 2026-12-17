@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Button } from "antd";
+import { MODE_LABELS } from "../shared/modeLabels";
 import type {
   LearningSessionDetailV1,
   SubmitLearningAttemptResultV1,
@@ -30,8 +31,8 @@ export function LearningSessionShell({
     <main className="mixed-learning-session-page">
       <header className="learning-session-header">
         <div>
-          <span>混合记忆</span>
-          <strong>会话 #{snapshot.sessionId}</strong>
+          <strong>{snapshot.currentItem ? MODE_LABELS[snapshot.currentItem.mode] : "单词记忆"}</strong>
+          <span>已答 {snapshot.submittedResults.length} 题</span>
         </div>
         {snapshot.status === "active" || paused ? (
           <Button disabled={busy} onClick={onPauseToggle}>

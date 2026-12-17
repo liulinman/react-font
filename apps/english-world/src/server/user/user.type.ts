@@ -8,12 +8,9 @@ export interface UserInfo {
   updateTime: string;
 }
 
-export interface RegisterParams {
+export interface RegisterParams extends CaptchaAnswer {
   username: string;
   password: string;
-  email: string;
-  challengeId: string;
-  emailCode: string;
 }
 
 export interface CaptchaAnswer {

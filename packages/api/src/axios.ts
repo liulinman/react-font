@@ -74,6 +74,7 @@ api.interceptors.response.use(
     }
   },
   (error) => {
+    if (axios.isCancel(error)) return Promise.reject(error);
     console.log(error);
 
     // 处理 CORS 错误
@@ -136,7 +137,7 @@ export const request = async <T>(ytRequest: YTRequest<T>): Promise<T> => {
     // response.data 已经在拦截器中处理过了，直接返回
     return response.data;
   } catch (error) {
-    console.error("Request failed:", error);
+    if (!axios.isCancel(error)) console.error("Request failed:", error);
     throw error;
   }
 };

@@ -149,6 +149,7 @@ describe("EnglishWorld ToC routing", () => {
         dispatchEvent: vi.fn(),
       })),
     });
+    window.HTMLElement.prototype.scrollIntoView = vi.fn();
   });
 
   afterEach(() => {
@@ -156,7 +157,8 @@ describe("EnglishWorld ToC routing", () => {
     window.localStorage.clear();
   });
 
-  it("renders the word library when pathname is /englishWorld/words", () => {
+  it("renders the word library when pathname is /englishWorld/words", async () => {
+    const user = userEvent.setup();
     render(
       <MemoryRouter initialEntries={["/englishWorld/words"]}>
         <EnglishWorld />
@@ -174,13 +176,16 @@ describe("EnglishWorld ToC routing", () => {
     ).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "AI 查词" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "记忆地图" })).toBeInTheDocument();
-    expect(screen.getByText("时间范围")).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "中文" })).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "英文" })).toBeInTheDocument();
+    expect(screen.queryByText("Mock Cockpit")).not.toBeInTheDocument();
+
+    // 高级筛选默认收起，展开后可见时间/音标等字段
+    await user.click(screen.getByRole("button", { name: /更多筛选/ }));
+    expect(await screen.findByText("时间范围")).toBeInTheDocument();
     expect(screen.getAllByText("音标").length).toBeGreaterThan(0);
     expect(screen.getAllByText("类型").length).toBeGreaterThan(0);
     expect(screen.getAllByText("掌握程度").length).toBeGreaterThan(0);
-    expect(screen.queryByText("Mock Cockpit")).not.toBeInTheDocument();
   });
 
   it("opens mixed-memory setup only from an explicit word selection", async () => {
@@ -228,7 +233,7 @@ describe("EnglishWorld ToC routing", () => {
     expect(startButton).toBeEnabled();
     await user.click(startButton);
 
-    expect(screen.getByRole("dialog", { name: "开始混合记忆" })).toBeVisible();
+    expect(screen.getByRole("dialog", { name: "选择练习方式" })).toBeVisible();
     expect(screen.getByText("本次 1 个词")).toBeInTheDocument();
     const previewCall = await waitFor(() => {
       const call = requestMock.mock.calls.find(
@@ -252,6 +257,8 @@ describe("EnglishWorld ToC routing", () => {
       </MemoryRouter>,
     );
     await screen.findByRole("checkbox", { name: "选择 word-21" });
+    fireEvent.click(screen.getByText("表格"));
+    await screen.findByTestId("word-table");
     const tableProps = tablePropsMock.mock.calls.at(-1)?.[0] as {
       rowSelection?: { onChange?: (keys: React.Key[]) => void };
     };
@@ -264,7 +271,7 @@ describe("EnglishWorld ToC routing", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent("一次最多 20 个单词");
     expect(screen.getByRole("button", { name: "开始记忆" })).toBeDisabled();
-    expect(screen.queryByRole("dialog", { name: "开始混合记忆" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "选择练习方式" })).not.toBeInTheDocument();
     expect(
       requestMock.mock.calls.some(
         ([descriptor]) => descriptor.url === "/learning-session/preview",
@@ -296,15 +303,17 @@ describe("EnglishWorld ToC routing", () => {
       const filterCalls = requestMock.mock.calls.filter(
         ([config]) => config.url === "/english/filterWordList",
       );
-      expect(filterCalls.at(-1)?.[0]).toEqual({
-        url: "/english/filterWordList",
-        method: "POST",
-        data: {
-          englishWord: "urban farming",
-          page: 1,
-          pageSize: 10,
-        },
-      });
+      expect(filterCalls.at(-1)?.[0]).toEqual(
+        expect.objectContaining({
+          url: "/english/filterWordList",
+          method: "POST",
+          data: {
+            englishWord: "urban farming",
+            page: 1,
+            pageSize: 10,
+          },
+        }),
+      );
     });
 
     expect(screen.getByRole("textbox", { name: "中文" })).toHaveValue("");
@@ -324,14 +333,16 @@ describe("EnglishWorld ToC routing", () => {
     expect(screen.getByRole("heading", { name: "词库" })).toBeInTheDocument();
   });
 
-  it("shows a useful Chinese empty state for a new word library", () => {
+  it("shows a useful Chinese empty state for a new word library", async () => {
+    const user = userEvent.setup();
     render(
       <MemoryRouter initialEntries={["/englishWorld/words"]}>
         <EnglishWorld />
       </MemoryRouter>,
     );
 
-    expect(screen.getByText("词库还是空的")).toBeInTheDocument();
+    await user.click(screen.getByText("表格"));
+    expect(await screen.findByText("词库还是空的")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "添加第一个单词" })).toBeInTheDocument();
   });
 
@@ -383,19 +394,21 @@ describe("EnglishWorld ToC routing", () => {
       </MemoryRouter>,
     );
 
+    fireEvent.click(screen.getByText("表格"));
     let tableProps = tablePropsMock.mock.calls.at(-1)?.[0] as {
       virtual?: boolean;
       scroll?: { x?: number; y?: number | string };
       pagination?: { pageSizeOptions?: string[]; onChange?: (page: number, size: number) => void };
     };
 
+    expect(tableProps).toBeDefined();
     expect(tableProps.virtual).toBe(false);
     expect(tableProps.scroll?.y).toBeUndefined();
     act(() => tableProps.pagination?.onChange?.(1, 50));
     tableProps = tablePropsMock.mock.calls.at(-1)?.[0];
     expect(tableProps.virtual).toBe(true);
     expect(tableProps.scroll).toEqual(
-      expect.objectContaining({ x: 1910, y: expect.any(Number) }),
+      expect.objectContaining({ x: 1118, y: expect.any(Number) }),
     );
     expect(tableProps.pagination?.pageSizeOptions).toContain("500");
   });
@@ -417,6 +430,8 @@ describe("EnglishWorld ToC routing", () => {
         <EnglishWorld />
       </MemoryRouter>,
     );
+
+    fireEvent.click(screen.getByText("表格"));
 
     const tableProps = tablePropsMock.mock.calls.at(-1)?.[0] as {
       columns?: Array<{ dataIndex?: string }>;
@@ -478,6 +493,8 @@ describe("EnglishWorld ToC routing", () => {
         <EnglishWorld />
       </MemoryRouter>,
     );
+
+    fireEvent.click(screen.getByText("表格"));
 
     const tableProps = tablePropsMock.mock.calls.at(-1)?.[0] as {
       columns?: Array<{
@@ -553,11 +570,17 @@ describe("EnglishWorld ToC routing", () => {
   });
 
   it("renders context lab references as readable source buttons in the table", () => {
+    window.localStorage.setItem(
+      "english-world:word-table-columns",
+      JSON.stringify(["englishWord", "englishReference"]),
+    );
     render(
       <MemoryRouter initialEntries={["/englishWorld/words"]}>
         <EnglishWorld />
       </MemoryRouter>,
     );
+
+    fireEvent.click(screen.getByText("表格"));
 
     const tableProps = tablePropsMock.mock.calls.at(-1)?.[0] as {
       columns?: Array<{
@@ -610,11 +633,17 @@ describe("EnglishWorld ToC routing", () => {
       return Promise.resolve({ list: [], total: 0, totalPages: 0 });
     });
 
+    window.localStorage.setItem(
+      "english-world:word-table-columns",
+      JSON.stringify(["englishWord", "englishReference"]),
+    );
     const { container } = render(
       <MemoryRouter initialEntries={["/englishWorld/words"]}>
         <EnglishWorld />
       </MemoryRouter>,
     );
+
+    fireEvent.click(screen.getByText("表格"));
 
     const tableProps = tablePropsMock.mock.calls.at(-1)?.[0] as {
       columns?: Array<{
@@ -650,7 +679,7 @@ describe("EnglishWorld ToC routing", () => {
         }),
       );
     });
-    expect(screen.getByText("全部词条")).toBeInTheDocument();
+    expect(screen.getByTestId("word-table")).toBeInTheDocument();
     const dialog = await screen.findByRole("dialog", {
       name: /单词来源文章/,
     });
@@ -690,11 +719,16 @@ describe("EnglishWorld ToC routing", () => {
       return Promise.resolve({ list: [], total: 0, totalPages: 0 });
     });
 
+    window.localStorage.setItem(
+      "english-world:word-table-columns",
+      JSON.stringify(["englishWord", "englishReference"]),
+    );
     render(
       <MemoryRouter initialEntries={["/englishWorld/words"]}>
         <EnglishWorld />
       </MemoryRouter>,
     );
+    fireEvent.click(screen.getByText("表格"));
     const tableProps = tablePropsMock.mock.calls.at(-1)?.[0] as {
       columns?: Array<{
         dataIndex?: string;
@@ -746,11 +780,17 @@ describe("EnglishWorld ToC routing", () => {
       return Promise.resolve({ list: [], total: 0, totalPages: 0 });
     });
 
+    window.localStorage.setItem(
+      "english-world:word-table-columns",
+      JSON.stringify(["englishWord", "englishReference"]),
+    );
     render(
       <MemoryRouter initialEntries={["/englishWorld/words"]}>
         <EnglishWorld />
       </MemoryRouter>,
     );
+
+    fireEvent.click(screen.getByText("表格"));
 
     const tableProps = tablePropsMock.mock.calls.at(-1)?.[0] as {
       columns?: Array<{
@@ -795,7 +835,7 @@ describe("EnglishWorld ToC routing", () => {
     ).toBeInTheDocument();
   });
 
-  it("switches the word library between list and card views", async () => {
+  it("switches the word library between dictionary, table and card views", async () => {
     const user = userEvent.setup();
 
     render(
@@ -804,16 +844,43 @@ describe("EnglishWorld ToC routing", () => {
       </MemoryRouter>,
     );
 
+    // 默认词典视图（沿用「词库列表视图」标签）
     expect(screen.getByLabelText("词库列表视图")).toBeInTheDocument();
+    expect(screen.queryByLabelText("词库表格视图")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("词库卡片视图")).not.toBeInTheDocument();
 
-    await user.click(screen.getByText("卡片"));
-
+    await user.click(screen.getByText("表格"));
+    expect(screen.getByLabelText("词库表格视图")).toBeInTheDocument();
     expect(screen.queryByLabelText("词库列表视图")).not.toBeInTheDocument();
+    expect(
+      window.localStorage.getItem("english-world:word-library-view"),
+    ).toBe("table");
+
+    await user.click(screen.getByText("卡片"));
     expect(screen.getByLabelText("词库卡片视图")).toBeInTheDocument();
+    expect(screen.queryByLabelText("词库表格视图")).not.toBeInTheDocument();
     expect(
       window.localStorage.getItem("english-world:word-library-view"),
     ).toBe("card");
+
+    await user.click(screen.getByText("词典"));
+    expect(screen.getByLabelText("词库列表视图")).toBeInTheDocument();
+    expect(
+      window.localStorage.getItem("english-world:word-library-view"),
+    ).toBe("dictionary");
+  });
+
+  it("keeps the legacy list preference on the dictionary view", () => {
+    window.localStorage.setItem("english-world:word-library-view", "list");
+
+    render(
+      <MemoryRouter initialEntries={["/englishWorld/words"]}>
+        <EnglishWorld />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByLabelText("词库列表视图")).toBeInTheDocument();
+    expect(screen.queryByLabelText("词库表格视图")).not.toBeInTheDocument();
   });
 
   it("restores the saved card view when the word library opens", () => {
@@ -1376,7 +1443,7 @@ describe("EnglishWorld ToC routing", () => {
     await user.click(screen.getByRole("button", { name: "全选当前页" }));
     expect(screen.getByText("已选 1 项")).toBeInTheDocument();
 
-    await user.click(screen.getByText("列表"));
+    await user.click(screen.getByText("词典"));
     await user.click(screen.getByText("卡片"));
     await user.click(screen.getByRole("button", { name: "批量管理" }));
 

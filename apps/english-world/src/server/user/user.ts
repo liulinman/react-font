@@ -25,7 +25,7 @@ export const userRegister = (data: RegisterParams) => {
     url: "/user/register",
     method: "POST",
     data,
-    __responseType: {} as UserInfo,
+    __responseType: {} as Pick<UserInfo, "id" | "username">,
   };
 };
 
@@ -65,7 +65,7 @@ export const accountCaptcha = (data: { previousCaptchaId?: string }) => ({
   },
 });
 export const accountEmailCode = (data: {
-  purpose: "register" | "reset";
+  purpose: "reset";
   email: string;
   captchaId: string;
   captchaCode: string;

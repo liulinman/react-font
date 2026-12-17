@@ -180,9 +180,10 @@ export const EditAddModal = (props: Props) => {
     const timer = window.setTimeout(async () => {
       setAiCompleting(true);
       try {
-        const data = await request<WordAgentResponse>(
-          wordAgentQuery({ word: lookupWord }),
-        );
+        const data = await request<WordAgentResponse>({
+          ...wordAgentQuery({ word: lookupWord }),
+          config: { suppressErrorMessage: true },
+        });
         if (aiLookupRequestIdRef.current !== requestId) return;
 
         const item = data?.words?.[0];

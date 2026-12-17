@@ -188,6 +188,18 @@ describe("application router desktop branch", () => {
     authState.checkAuth.mockClear();
   });
 
+  it.each(["/englishWorld/classrooms/join/expired", "/englishWorld/reading-practices/7", "/englishWorld/reading-practices/7/result"])(
+    "returns old reading bookmarks to the personal workspace at %s",
+    async path => {
+      renderRouter();
+      await router.navigate(path);
+      await waitFor(() => {
+        expect(router.state.location.pathname).toBe("/englishWorld/reading-practices");
+        expect(screen.getByText("reading-workspace-page")).toBeInTheDocument();
+      });
+    },
+  );
+
   it("preserves plain desktop pages and the learning-session parameter", async () => {
     renderRouter();
 

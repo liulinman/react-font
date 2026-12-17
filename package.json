@@ -6,8 +6,8 @@
   "scripts": {
     "test:prd": "node scripts/test-prd.mjs",
     "test:prd:runner": "node --test scripts/prd-testing/*.test.mjs",
-    "dev": "turbo run dev",
-    "build": "turbo run build",
+    "dev": "turbo run dev --filter=!@font/teacher",
+    "build": "turbo run build --filter=!@font/teacher",
     "lint": "turbo run lint",
     "e2e:english-world": "pnpm --filter @font/english-world e2e",
     "e2e:english-world:open": "pnpm --filter @font/english-world e2e:open",

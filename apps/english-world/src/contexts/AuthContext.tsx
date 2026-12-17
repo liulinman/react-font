@@ -40,8 +40,8 @@ interface AuthContextType {
   register: (
     username: string,
     password: string,
-    secure?: { email: string; challengeId: string; emailCode: string },
-  ) => Promise<UserInfo>;
+    captcha: CaptchaAnswer,
+  ) => Promise<Pick<UserInfo, "id" | "username">>;
   logout: () => Promise<void>;
   checkAuth: () => Promise<void>;
   updateDisplayName: (name: string) => Promise<void>;
@@ -148,11 +148,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const register = async (
     username: string,
     password: string,
-    secure?: { email: string; challengeId: string; emailCode: string },
-  ): Promise<UserInfo> => {
-    if (!secure) throw new Error("请先验证注册邮箱");
-    const result = await registerMutation({ username, password, ...secure });
-    return result;
+    captcha: CaptchaAnswer,
+  ): Promise<Pick<UserInfo, "id" | "username">> => {
+    return registerMutation({ username, password, ...captcha });
   };
 
   const logout = async (): Promise<void> => {

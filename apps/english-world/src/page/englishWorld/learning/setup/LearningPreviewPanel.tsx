@@ -24,7 +24,7 @@ export function LearningPreviewPanel({
   excludedWordIds,
   onExcludeWord,
 }: LearningPreviewPanelProps) {
-  if (loading) return <p role="status">正在生成权威预览…</p>;
+  if (loading) return <p role="status">正在准备练习…</p>;
   if (error) return <p role="alert">{error}</p>;
   if (!preview) return <p>请选择至少一种可用模式。</p>;
 
@@ -34,8 +34,7 @@ export function LearningPreviewPanel({
 
   return (
     <section aria-label="学习计划预览" className="learning-preview-panel">
-      <strong>{formatDuration(preview.estimatedSeconds)}</strong>
-      <span>，共 {preview.wordCount} 个词</span>
+      <p><strong>{formatDuration(preview.estimatedSeconds)}</strong> · 共 {preview.wordCount} 个词</p>
       {unadaptedWords.length > 0 ? (
         <div className="learning-preview-warning" role="alert">
           <p>以下词条暂不能适配。请逐项排除后重新预览：</p>
@@ -48,7 +47,11 @@ export function LearningPreviewPanel({
                 onChange={() => onExcludeWord(word.wordId)}
               />
               <span>{`排除词条 ${word.wordId}`}</span>
-              <span>{`词条 #${word.wordId}：${word.reason ?? "当前模式不可用"}`}</span>
+              <span>
+                词条 #{word.wordId}：{word.reason === "LEARNING_SELECTED_MODES_UNAVAILABLE" && word.audioEligibility === "ineligible"
+                  ? "暂无可用发音，可改选其他记忆模式"
+                  : word.reason?.startsWith("LEARNING_") ? "当前模式不可用" : word.reason ?? "当前模式不可用"}
+              </span>
             </label>
           ))}
         </div>

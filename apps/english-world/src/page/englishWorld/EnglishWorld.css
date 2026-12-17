@@ -2439,6 +2439,19 @@ html[data-theme="dark"] .overwrite-stats-table .ant-table-thead > tr > th {
   border-radius: 6px;
 }
 
+.word-action-icon-button.ant-btn {
+  width: 28px;
+  padding: 0;
+}
+
+.english-world-filter-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
 @media (max-width: 1360px) {
   .english-world-card-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4831,10 +4844,26 @@ html[data-theme="dark"] .overwrite-stats-table .ant-table-thead > tr > th {
   z-index: 2;
   display: flex;
   justify-content: flex-end;
+  gap: 8px;
   padding: 8px 14px;
   border-top: 1px solid #e5e7eb;
   background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(10px);
+}
+
+.context-lab-draft-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #1e3a8a;
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .context-lab-selection-menu {

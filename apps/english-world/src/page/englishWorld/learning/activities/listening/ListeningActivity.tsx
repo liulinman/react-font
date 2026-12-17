@@ -30,7 +30,13 @@ export interface ListeningActivityProps {
   onSubmit(draft: LearningAnswerDraft): void;
 }
 
-export function ListeningActivity({
+export function ListeningActivity(props: ListeningActivityProps) {
+  const { item } = props;
+  const mediaIdentity = `${item.itemUid}\u0000${item.audio.britishUrl ?? ""}\u0000${item.audio.americanUrl ?? ""}`;
+  return <ListeningQuestion key={mediaIdentity} {...props} />;
+}
+
+function ListeningQuestion({
   item,
   draft,
   submitting = false,
@@ -56,53 +62,27 @@ export function ListeningActivity({
   );
   const [failedAccents, setFailedAccents] = useState<Set<Accent>>(new Set());
   const [isPlaying, setIsPlaying] = useState(false);
-  const [pendingPlaybackRate, setPendingPlaybackRate] = useState<number | null>(
-    null,
-  );
+  const retryRequested = useRef(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const composingRef = useRef(false);
   const failedAccentsRef = useRef<Set<Accent>>(new Set());
-  const mediaIdentity = `${item.itemUid}\u0000${item.audio.britishUrl ?? ""}\u0000${item.audio.americanUrl ?? ""}`;
-  const submissionGuardRef = useRef({
-    mediaIdentity,
-    submissionEmitted: false,
-  });
+  const submitted = useRef(false);
 
   const selectedUrl = availableAccents.find(
     ([accent]) => accent === selectedAccent,
   )?.[1];
 
   useEffect(() => {
-    setSelectedAccent(availableAccents[0]?.[0] ?? "british");
-    failedAccentsRef.current = new Set();
-    setFailedAccents(new Set());
-    setIsPlaying(false);
-    setPendingPlaybackRate(null);
-    submissionGuardRef.current = {
-      mediaIdentity,
-      submissionEmitted: false,
-    };
-  }, [availableAccents, mediaIdentity]);
-
-  useEffect(() => {
-    if (
-      submitting ||
-      availableAccents.length > 0 ||
-      submissionGuardRef.current.mediaIdentity !== mediaIdentity ||
-      submissionGuardRef.current.submissionEmitted
-    ) {
+    if (submitting || availableAccents.length > 0 || submitted.current) {
       return;
     }
-    submissionGuardRef.current.submissionEmitted = true;
+    submitted.current = true;
     onSubmit({ kind: "skip", reason: "audio_unavailable" });
-  }, [availableAccents.length, mediaIdentity, onSubmit, submitting]);
+  }, [availableAccents.length, onSubmit, submitting]);
 
   const recordAudioFailure = useCallback(
     (accent: Accent) => {
-      if (
-        submissionGuardRef.current.mediaIdentity !== mediaIdentity ||
-        submissionGuardRef.current.submissionEmitted
-      ) {
+      if (submitted.current) {
         return;
       }
       setIsPlaying(false);
@@ -120,13 +100,13 @@ export function ListeningActivity({
         availableAccents.length > 0 &&
         availableAccents.every(([candidate]) => next.has(candidate)) &&
         !submitting &&
-        !submissionGuardRef.current.submissionEmitted
+        !submitted.current
       ) {
-        submissionGuardRef.current.submissionEmitted = true;
+        submitted.current = true;
         onSubmit({ kind: "skip", reason: "audio_unavailable" });
       }
     },
-    [availableAccents, mediaIdentity, onSubmit, submitting],
+    [availableAccents, onSubmit, submitting],
   );
 
   const playAudio = useCallback(
@@ -134,44 +114,33 @@ export function ListeningActivity({
       const audio = audioRef.current;
       if (!audio || !selectedUrl || submitting) return;
       audio.playbackRate = rate;
-      void audio.play().catch(() => recordAudioFailure(selectedAccent));
+      void audio.play().catch(() => {
+        if (audio === audioRef.current) recordAudioFailure(selectedAccent);
+      });
     },
     [recordAudioFailure, selectedAccent, selectedUrl, submitting],
   );
 
   useEffect(() => {
-    if (pendingPlaybackRate === null) return;
-    const rate = pendingPlaybackRate;
-    setPendingPlaybackRate(null);
-    const audio = audioRef.current;
-    if (!audio || !selectedUrl || submitting) return;
-    audio.load();
-    audio.playbackRate = rate;
-    void audio.play().catch(() => recordAudioFailure(selectedAccent));
-  }, [
-    pendingPlaybackRate,
-    recordAudioFailure,
-    selectedAccent,
-    selectedUrl,
-    submitting,
-  ]);
+    if (!retryRequested.current) return;
+    retryRequested.current = false;
+    audioRef.current?.load();
+    playAudio(1);
+  }, [failedAccents, playAudio]);
 
   const retryAccent = (accent: Accent) => {
     if (submitting) return;
     const next = new Set(failedAccentsRef.current);
     next.delete(accent);
+    retryRequested.current = true;
     failedAccentsRef.current = next;
     setFailedAccents(next);
     setSelectedAccent(accent);
-    setPendingPlaybackRate(1);
   };
 
   const submitExplicitAnswer = (answer: LearningAnswerDraft) => {
     if (submitting) return;
-    if (submissionGuardRef.current.mediaIdentity !== mediaIdentity) {
-      return;
-    }
-    submissionGuardRef.current.submissionEmitted = true;
+    submitted.current = true;
     onSubmit(answer);
   };
 
@@ -203,7 +172,7 @@ export function ListeningActivity({
     hints.includes("show_spelling");
 
   return (
-    <section aria-label="听力练习" className="listening-activity">
+    <section aria-label="听力练习" className="learning-activity listening-activity">
       {selectedUrl ? (
         <audio
           ref={audioRef}
@@ -216,7 +185,7 @@ export function ListeningActivity({
         />
       ) : null}
 
-      <div aria-label="发音播放控制">
+      <div aria-label="发音播放控制" className="learning-activity-actions listening-playback">
         <button
           type="button"
           disabled={
@@ -281,7 +250,7 @@ export function ListeningActivity({
         <fieldset disabled={submitting}>
           <legend>选择听到单词的含义</legend>
           {(item.meaningChoices ?? []).map((choice) => (
-            <label key={choice.value}>
+            <label className="learning-choice" key={choice.value}>
               <input
                 type="radio"
                 name={`meaning-${item.itemUid}`}
@@ -302,7 +271,7 @@ export function ListeningActivity({
           ))}
         </fieldset>
       ) : (
-        <label>
+        <label className="listening-answer">
           输入听到的单词
           <input
             type="text"
@@ -325,6 +294,7 @@ export function ListeningActivity({
       {item.itemType === "listening_spelling" && item.spellingCue ? (
         <>
           <button
+            className="listening-hint"
             type="button"
             disabled={submitting || spellingHintVisible}
             onClick={() => onRevealHint("show_spelling")}
@@ -344,18 +314,18 @@ export function ListeningActivity({
           ) : null}
         </>
       ) : null}
-      <button type="button" disabled={!canSubmit} onClick={submitCurrentDraft}>
-        提交答案
-      </button>
-      <button
-        type="button"
-        disabled={submitting}
-        onClick={() =>
-          submitExplicitAnswer({ kind: "skip", reason: "dont_know" })
-        }
-      >
-        暂时不会
-      </button>
+      <div className="learning-activity-actions">
+        <button className="learning-primary-action" type="button" disabled={!canSubmit} onClick={submitCurrentDraft}>
+          提交答案
+        </button>
+        <button
+          type="button"
+          disabled={submitting}
+          onClick={() => submitExplicitAnswer({ kind: "skip", reason: "dont_know" })}
+        >
+          暂时不会
+        </button>
+      </div>
     </section>
   );
 }

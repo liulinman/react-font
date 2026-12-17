@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "docs/prd/auth/features/account-access/prd.md",
-  "sourceHash": "e218806613843c79949f582d8eb62dcb6f39f1a9a3c67f5a76349ecd5c050232",
+  "sourceHash": "eb08a2653cec453fafc0a3220cc67e4daa23379c84b7f7e24433d4661463acac",
   "cases": [
     {
       "id": "auth/account-access/AC-01/CASE-01",
@@ -33,12 +33,11 @@
         "auth/account-access/AC-02"
       ],
       "preconditions": [
-        "一次性MySQL English World测试环境；测试邮件服务仅在harness注入，不证明公网送达。"
+        "使用一次性 MySQL 测试库。"
       ],
       "steps": [
-        "重置隔离数据，使用automation_learner或browser_user及@example.test邮箱。",
-        "真实请求图形挑战，通过受保护测试harness选定答案；邮箱通过外部传输替身捕获。",
-        "执行绑定脚本逐项断言，真实API重新读取账号/学习数据；后端集成补充SQL、并发及双会话。"
+        "使用 browser_user、密码和有效的图形验证码注册，再通过新的图形挑战登录。",
+        "调用当前用户接口确认注册的账号已登录。"
       ],
       "expectedResults": [
         "注册后真实登录已覆盖，停用账号及UI反馈尚需补充"
@@ -47,37 +46,38 @@
       "bindings": [
         {
           "suite": "account-access",
-          "title": "Account access real service > REGISTER: verifies captured mail once and persists normalized account without auto login"
+          "title": "Account access real service > REGISTER: creates an account with a graphical challenge and no email or session"
         }
       ],
       "reviewNote": "注册后真实登录已覆盖，停用账号及UI反馈尚需补充；本条复合条款未全部覆盖，保持draft。"
     },
     {
       "id": "auth/account-access/AC-03/CASE-01",
-      "title": "验证邮箱及注册唯一性",
+      "title": "无需邮件的注册与用户名唯一性",
       "status": "draft",
       "requirementIds": [
         "auth/account-access/AC-03"
       ],
       "preconditions": [
-        "一次性MySQL English World测试环境；测试邮件服务仅在harness注入，不证明公网送达。"
+        "使用一次性 MySQL 测试库，关闭测试邮件服务执行后端集成验证。"
       ],
       "steps": [
-        "重置隔离数据，使用automation_learner或browser_user及@example.test邮箱。",
-        "真实请求图形挑战，通过受保护测试harness选定答案；邮箱通过外部传输替身捕获。",
-        "执行绑定脚本逐项断言，真实API重新读取账号/学习数据；后端集成补充SQL、并发及双会话。"
+        "使用 browser_user、新密码和有效的图形验证码注册，随后查询当前用户。",
+        "省略图形验证码、重用已消费的挑战及用新挑战重复注册相同用户名。",
+        "后端集成验证使用两条有效挑战并发注册同一用户名，并在登录后修改密码。"
       ],
       "expectedResults": [
-        "浏览器验证并持久化；并发仅后端集成补充，不标全部ready"
+        "注册成功且不会创建登录会话。缺少和重用图形验证码均被拒绝。",
+        "同一用户名只创建一个账号。使用新挑战重复提交时提示用户名已注册。"
       ],
       "cleanup": "测试runner销毁隔离数据库；每条用例前清理数据。",
       "bindings": [
         {
           "suite": "account-access",
-          "title": "Account access real service > REGISTER: verifies captured mail once and persists normalized account without auto login"
+          "title": "Account access real service > REGISTER: creates an account with a graphical challenge and no email or session"
         }
       ],
-      "reviewNote": "浏览器验证并持久化；并发仅后端集成补充，不标全部ready；本条复合条款未全部覆盖，保持draft。"
+      "reviewNote": "浏览器核对注册及登录。并发、过期挑战和关闭邮件服务由后端集成补充，保留 draft。"
     },
     {
       "id": "auth/account-access/AC-04/CASE-01",
@@ -296,16 +296,20 @@
         "执行绑定脚本逐项断言，真实API重新读取账号/学习数据；后端集成补充SQL、并发及双会话。"
       ],
       "expectedResults": [
-        "真实MySQL/HTTP和隔离捕获邮件覆盖主要流程，公网SMTP待配置；全部链路UI尚未齐"
+        "注册通过真实 MySQL/HTTP 完成。已绑定邮箱账号的找回邮件由隔离传输替身捕获，公网送达待联调。"
       ],
       "cleanup": "测试runner销毁隔离数据库；每条用例前清理数据。",
       "bindings": [
         {
           "suite": "account-access",
-          "title": "Account access real service > REGISTER: verifies captured mail once and persists normalized account without auto login"
+          "title": "Account access real service > REGISTER: creates an account with a graphical challenge and no email or session"
+        },
+        {
+          "suite": "account-access",
+          "title": "Account access real service > RESET: consumes mailbox proof, revokes the old learning cookie and preserves vocabulary"
         }
       ],
-      "reviewNote": "真实MySQL/HTTP和隔离捕获邮件覆盖主要流程，公网SMTP待配置；全部链路UI尚未齐；本条复合条款未全部覆盖，保持draft。"
+      "reviewNote": "核心 API 验证已绑定，全部链路的浏览器覆盖尚未齐，保留 draft。"
     }
   ]
 }

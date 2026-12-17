@@ -41,6 +41,6 @@
 
 ## 本轮功能需求
 
-- [桌面注册登录与账号安全重构](features/account-access/prd.md)：用户已确认邮箱验证码、图形验证码、桌面改版与SMTP方案，r10 UI与密码/会话规则已确认，研发及验收记录见对应交付，不代表已上线。
+- [桌面注册登录与账号安全重构](features/account-access/prd.md)：2026-11-26 修订后，使用用户名、密码和图形验证码直接注册，邮件验证码仅用于找回已绑定邮箱的账号。
 
 - [知识笔记 MCP 与确认归档](../notes/features/mcp-notes/prd.md)（`notes/mcp-notes`，授权能力及本人数据访问关联；正文只维护一份）。

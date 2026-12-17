@@ -9,7 +9,7 @@ describe('Account access real service', () => {
   expect(body.data).not.to.have.property('code');
   return solve(body.data.captchaId).then(() => ({ captchaId: body.data.captchaId, captchaCode: 'ABCDE' }));
  });
- const mail = (email: string, purpose: 'register' | 'reset') => captcha().then(c => post('email-code', { email, purpose, ...c })).then(({ body }) =>
+ const mail = (email: string) => captcha().then(c => post('email-code', { email, purpose: 'reset', ...c })).then(({ body }) =>
   cy.request({ method: 'POST', url: 'http://127.0.0.1:13317/__automation/account/mail', body: { email }, log: false }).then(r => ({ challengeId: body.data.challengeId, emailCode: r.body.code })));
  beforeEach(() => { cy.task('resetDatabase', null, { timeout: 60000 }); cy.clearCookies(); });
  it('UI: registers through the desktop form and logs in using a real cookie', () => {
@@ -28,17 +28,13 @@ describe('Account access real service', () => {
   cy.contains('button', '注册账号').click();
   cy.screenshot('account-register-1440x900', { capture: 'viewport', scale: true });
   cy.get('[data-cy="register-username"]').type('ui_learner');
-  cy.get('[data-cy="register-email"]').type('ui@example.test');
+  cy.get('[data-cy="register-email"]').should('not.exist');
   cy.get('[data-cy="register-password"]').type(password, { log: false });
   cy.get('[data-cy="register-confirm-password"]').type(password, { log: false });
   solveVisible();
   cy.get('[data-cy="login-captcha"]').type('ABCDE', { log: false });
-  cy.get('[data-cy="register-submit"]').click();
-  cy.contains('h1', '验证你的邮箱').should('be.visible');
-  cy.request({ method: 'POST', url: 'http://127.0.0.1:13317/__automation/account/mail', body: { email: 'ui@example.test' }, log: false }).then(({ body }) => {
-   cy.get('[data-cy="email-code"]').type(body.code, { log: false });
-  });
-  cy.get('[data-cy="register-submit"]').click();
+  cy.get('[data-cy="register-submit"]').should('have.text', '创建账号').click();
+  cy.contains('注册成功，请使用新账号登录。').should('be.visible');
   cy.contains('button', '返回登录').click();
   cy.get('[data-cy="login-username"]').should('have.value', 'ui_learner');
   cy.get('[data-cy="login-password"]').should('have.value', '').type(password, { log: false });
@@ -47,7 +43,7 @@ describe('Account access real service', () => {
   cy.get('[data-cy="login-submit"]').click();
   cy.location('pathname').should('eq', '/englishWorld/settings');
   cy.reload();
-  post('getCurrentUser', {}).its('body.data.email').should('eq', 'ui@example.test');
+  post('getCurrentUser', {}).its('body.data').should('include', { username: 'ui_learner' }).and('not.have.property', 'email');
   cy.visit('/englishWorld/settings');
   cy.contains('h2', '账号安全').should('be.visible');
   cy.screenshot('account-security-1440x900', { capture: 'viewport', scale: true });
@@ -92,21 +88,22 @@ describe('Account access real service', () => {
    post('login', { ...credentials, ...c }, false).its('status').should('eq', 400);
   });
  });
- it('REGISTER: verifies captured mail once and persists normalized account without auto login', () => {
-  const email = 'browser@example.test';
-  mail(email, 'register').then(proof => {
-   expect(proof.emailCode).to.match(/^\d{6}$/);
-   const payload = { username: 'browser_user', email: ' BROWSER@example.test ', password, ...proof };
-   post('register', payload).its('body.code').should('eq', 200);
-   post('register', payload, false).its('status').should('eq', 400);
-   post('getCurrentUser', {}, false).its('status').should('eq', 401);
-   captcha().then(c => post('login', { username: 'browser_user', password, ...c }));
-   post('getCurrentUser', {}).its('body.data.email').should('eq', email);
+ it('REGISTER: creates an account with a graphical challenge and no email or session', () => {
+  const credentials = { username: 'browser_user', password };
+  post('register', credentials, false).its('status').should('eq', 400);
+  captcha().then(proof => {
+   post('register', { ...credentials, ...proof }).its('body.code').should('eq', 200);
+   post('register', { ...credentials, username: 'replay_user', ...proof }, false).its('status').should('eq', 400);
   });
+  captcha().then(proof => post('register', { ...credentials, ...proof }, false))
+   .its('body.message').should('eq', '用户名已注册');
+  post('getCurrentUser', {}, false).its('status').should('eq', 401);
+  captcha().then(proof => post('login', { ...credentials, ...proof }));
+  post('getCurrentUser', {}).its('body.data').should('include', { username: credentials.username }).and('not.have.property', 'email');
  });
  it('RESET: consumes mailbox proof, revokes the old learning cookie and preserves vocabulary', () => {
   captcha().then(c => post('login', { username: 'automation_learner', password: 'Automation123!', ...c }));
-  mail('learner@example.test', 'reset').then(proof => {
+  mail('learner@example.test').then(proof => {
    const payload = { email: 'learner@example.test', password, ...proof };
    post('reset-password', payload);
    post('getCurrentUser', {}, false).its('status').should('eq', 401);

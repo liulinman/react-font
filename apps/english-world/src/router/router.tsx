@@ -1,3 +1,4 @@
+import { CLASSROOM_ENABLED } from "@font/ui/features";
 import { stopListeningAudio } from '@/aiListening/audio';
 import type { ComponentType } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
@@ -110,7 +111,12 @@ const knowledgeNotesRoute = protectedDesktopLayoutRoute("knowledgeNotes", () =>
   import("@/page/englishWorld/knowledgeNotes/KnowledgeNotesPage").then(({ KnowledgeNotesPage }) => ({ default: KnowledgeNotesPage })),
 );
 
-const studentClassroomRoute = protectedDesktopLayoutRoute("readingPractices", () => import("@/readingPractice/StudentClassrooms"));
+const classroomRoutes = CLASSROOM_ENABLED
+  ? ["/englishWorld/classrooms", "/englishWorld/classrooms/join/:code", "/englishWorld/classrooms/:classroomId"].map(path => ({
+      path,
+      lazy: protectedDesktopLayoutRoute("readingPractices", () => import("@/readingPractice/StudentClassrooms")),
+    }))
+  : [{ path: "/englishWorld/classrooms/*", element: <Navigate replace to="/englishWorld/reading-practices" /> }];
 const readingPracticeRoute = protectedDesktopLayoutRoute("readingPractices", () => import("@/readingPractice/ReadingPracticePage"));
 
 const intensiveReadingRoute = protectedDesktopLayoutRoute("intensiveReading", () => import("@/intensiveReading/IntensiveReadingPage"));
@@ -120,7 +126,7 @@ const ieltsListeningRoute = protectedDesktopLayoutRoute("ieltsListening", () => 
 const aiListeningRoute = protectedDesktopLayoutRoute("aiListening", () => import("@/aiListening/AiListeningPage"));
 
 export const router = createBrowserRouter([
-  ...["/englishWorld/classrooms", "/englishWorld/classrooms/join/:code", "/englishWorld/classrooms/:classroomId"].map(path => ({ path, lazy: studentClassroomRoute })),
+  ...classroomRoutes,
   { path: "/englishWorld/ielts-listening", lazy: ieltsListeningRoute },
   { path: "/englishWorld/ai-listening", lazy: aiListeningRoute },
   { path: "/", element: <AppEntry /> },

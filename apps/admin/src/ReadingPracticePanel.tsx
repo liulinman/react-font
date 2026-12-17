@@ -13,15 +13,7 @@ import type { AdminPractice, PracticeConfig } from "./api/readingPractice.type";
 import { ReadingPracticeRecipients } from "./ReadingPracticeRecipients";
 import { ReadingPracticeEditor } from "./ReadingPracticeEditor";
 import { ReadingPracticeWorkbench } from "./ReadingPracticeWorkbench";
-import { formatDate } from "./adminPresentation";
-export const practiceLabels: Record<AdminPractice["status"], string> = {
-  queued: "等待生成",
-  generating: "生成中",
-  draft: "待审核",
-  published: "已发布",
-  withdrawn: "已撤回",
-  failed: "生成失败",
-};
+import { formatDate, practiceLabels } from "./adminPresentation";
 export function ReadingPracticePanel({ initialId }: { initialId?: number }) {
   const [rows, setRows] = useState<AdminPractice[]>([]),
     [total, setTotal] = useState(0),

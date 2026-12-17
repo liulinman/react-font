@@ -2,9 +2,9 @@ import { IeltsListeningPanel } from "./IeltsListeningPanel";
 import { ProductRequirementsPanel } from "./ProductRequirementsPanel";
 import { brand } from "./brand";
 import { AiServicesPanel } from './AiServicesPanel';
-import { ReadingPracticePanel, practiceLabels } from './ReadingPracticePanel';
-import { newRequestId } from './api/readingPractice';
-import { useCallback, useEffect, useRef, useState } from "react";
+import { CLASSROOM_ENABLED } from "@font/ui/features";
+import { requestId } from "./api/requestId";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { HistoryOutlined, MoreOutlined, LogoutOutlined, PlusOutlined, ReloadOutlined, ScheduleOutlined, SendOutlined, TeamOutlined } from "@ant-design/icons";
 import { Alert, Button, Drawer, Dropdown, Form, Input, Modal, Select, Space, Table, Tag, message } from "antd";
 import type { ColumnsType } from "antd/es/table";
@@ -18,14 +18,18 @@ import type { AdminUserItem, NotificationItem, NotificationScheduleItem } from "
 import { UserActionConfirmModal, type UserAction } from "./UserActionConfirmModal";
 import { AnnouncementComposer } from "./AnnouncementComposer";
 import { ScheduleEditor } from "./ScheduleEditor";
-import { categoryLabels, formatDate, formatSchedule, priorityLabels } from "./adminPresentation";
+import { categoryLabels, formatDate, formatSchedule, practiceLabels, priorityLabels } from "./adminPresentation";
+
+const ReadingPracticePanel = CLASSROOM_ENABLED
+  ? lazy(() => import("./ReadingPracticePanel").then(module => ({ default: module.ReadingPracticePanel })))
+  : null;
 
 type Section = "ielts-listening" | "product-requirements" | "ai-services" | "practices" | "users" | "announcements" | "schedules" | "history";
 const sections = [
   { key: "product-requirements" as const, label: "产品需求", icon: <HistoryOutlined />, description: "按功能追溯 PRD、Spec、测试用例与历史验收证据。" },
   { key: "ielts-listening" as const, label: "雅思听力材料", icon: <ScheduleOutlined />, description: "校验、准备和发布原创听力材料。" },
   { key: "ai-services" as const, label: "AI 服务管理", icon: <ScheduleOutlined />, description: "配置 DeepSeek 与豆包，管理音色、连接和用量。" },
-  { key: "practices" as const, label: "阅读练习", icon: <ScheduleOutlined />, description: "创建和发布练习，跟进学生完成情况。" },
+  ...(CLASSROOM_ENABLED ? [{ key: "practices" as const, label: "阅读练习", icon: <ScheduleOutlined />, description: "创建和发布练习，跟进学生完成情况。" }] : []),
   { key: "users" as const, label: "用户管理", icon: <TeamOutlined />, description: "查找用户，查看账号状态并管理访问权限。" },
   { key: "announcements" as const, label: "公告发布", icon: <SendOutlined />, description: "发布学习提醒和公告，将内容发送给合适的用户。" },
   { key: "schedules" as const, label: "定时任务", icon: <ScheduleOutlined />, description: "安排内容生成与发布，让学习提醒按时送达。" },
@@ -156,7 +160,10 @@ export function AdminApp() {
     } catch { setActionError("操作失败，请重试。"); }
     finally { actionLock.current = false; setActionBusy(false); }
   };
-  const ask = (action: PendingAction) => { setActionError(""); setPendingAction({ ...action, requestUid: newRequestId() }); };
+  const ask = (action: PendingAction) => {
+    setActionError("");
+    setPendingAction(action.kind === "run" ? { ...action, requestUid: requestId("schedule") } : action);
+  };
   const grantTeacher = (user: AdminUserItem) => {
     Modal.confirm({
       title: "开通教师端",
@@ -181,14 +188,20 @@ export function AdminApp() {
     { title: "注册时间", dataIndex: "createTime", width: 165, render: formatDate },
     { title: "操作", width: 190, render: (_, row) => <Space size={4}>
       <Button type="link" aria-label={`${row.status === "banned" ? "解封" : "封禁"} ${row.username}`} onClick={() => setPendingUserAction({ action: row.status === "banned" ? "unban" : "ban", user: row })}>{row.status === "banned" ? "解封" : "封禁"}</Button>
-      <Dropdown trigger={["click"]} menu={{ items: [{ key: "teacher", label: "开通教师端", disabled: row.status === "banned", onClick: () => grantTeacher(row) }, { key: "delete", label: "永久删除", danger: true, onClick: () => setPendingUserAction({ action: "delete", user: row }) }] }}><Button type="text" icon={<MoreOutlined />} aria-label={`更多操作：${row.username}`}>更多</Button></Dropdown>
+      <Dropdown trigger={["click"]} menu={{ items: [
+        ...(CLASSROOM_ENABLED ? [{ key: "teacher", label: "开通教师端", disabled: row.status === "banned", onClick: () => grantTeacher(row) }] : []),
+        { key: "delete", label: "永久删除", danger: true, onClick: () => setPendingUserAction({ action: "delete", user: row }) },
+      ] }}><Button type="text" icon={<MoreOutlined />} aria-label={`更多操作：${row.username}`}>更多</Button></Dropdown>
     </Space> },
   ];
   const scheduleColumns: ColumnsType<NotificationScheduleItem> = [
-    { title: "任务名称", dataIndex: "name", render: (value, row) => <div className="admin-title-cell"><strong>{value}</strong><small>{row.contentKind === "reading_practice" ? "阅读练习" : categoryLabels[row.category] ?? row.category}</small></div> },
+    { title: "任务名称", dataIndex: "name", render: (value, row) => <div className="admin-title-cell"><strong>{value}</strong><small>{CLASSROOM_ENABLED && row.contentKind === "reading_practice" ? "阅读练习" : categoryLabels[row.category] ?? row.category}</small></div> },
     { title: "运行计划", width: 190, render: (_, row) => <div className="admin-title-cell"><span>{formatSchedule(row)}</span><small>{row.aiMode === "draft" ? "生成草稿待发布" : row.aiMode === "off" ? "不使用 AI" : "自动生成并发布"}</small></div> },
     { title: "状态", width: 95, render: (_, row) => <Tag color={row.enabled === false ? "default" : "green"}>{row.enabled === false ? "已停用" : "已启用"}</Tag> },
-    { title: "最近生成", width: 140, render: (_, row) => row.lastRun ? <div><Button type="link" onClick={() => { setPracticeId(row.lastRun!.practiceId); setActive("practices"); }}>{practiceLabels[row.lastRun.status]}</Button>{row.lastRun.failureSummary && <small>{row.lastRun.failureSummary}</small>}</div> : "—" },
+    ...(CLASSROOM_ENABLED ? [{
+      title: "最近生成", width: 140,
+      render: (_: unknown, row: NotificationScheduleItem) => row.lastRun ? <div><Button type="link" onClick={() => { setPracticeId(row.lastRun!.practiceId); setActive("practices"); }}>{practiceLabels[row.lastRun.status]}</Button>{row.lastRun.failureSummary && <small>{row.lastRun.failureSummary}</small>}</div> : "—",
+    }] : []),
     { title: "下次运行", dataIndex: "nextRunAt", width: 165, render: formatDate },
     { title: "操作", width: 180, render: (_, row) => <Space size={0}>
       <Button type="link" onClick={() => ask({ kind: "run", id: row.id, title: row.name })}>立即执行</Button>
@@ -226,7 +239,9 @@ export function AdminApp() {
       {active === "product-requirements" && <ProductRequirementsPanel />}
       {active === "ai-services" && <AiServicesPanel />}
       {active === "ielts-listening" && <IeltsListeningPanel />}
-      {active === "practices" && <ReadingPracticePanel initialId={practiceId} />}
+      {active === "practices" && ReadingPracticePanel && <Suspense fallback={<p role="status">正在加载阅读练习…</p>}>
+        <ReadingPracticePanel initialId={practiceId} />
+      </Suspense>}
       {active === "users" && <div>
         <section className="admin-panel"><div className="admin-list-toolbar"><div><h2>账号列表 <span className="admin-count">{userTotal}</span></h2></div><div className="admin-filters">
           <Input.Search aria-label="搜索用户名" placeholder="搜索用户名" allowClear onSearch={search => setUserQuery(query => ({ ...query, search: search.trim(), page: 1 }))} />

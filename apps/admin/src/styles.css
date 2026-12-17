@@ -96,12 +96,6 @@ button, input { font: inherit; }
   .admin-form-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
 
-.admin-reading-preview { font-size: 15px; line-height: 1.85; overflow-wrap: anywhere; }
-.admin-reading-preview section { border: 1px solid #e3e8ef; border-radius: 12px; padding: 20px; margin: 18px 0; }
-.admin-reading-preview blockquote { background: #f3f7fc; border-left: 3px solid #3d73b9; padding: 12px; margin: 12px 0; }
-.admin-reading-preview .ant-tag { margin-left: 12px; }
-
-
 /* Shared rhythm for the admin root and all portal dialogs. */
 h1, h2, h3, h4 { font-weight: 600; }
 .ant-modal-title, .ant-drawer-title { font-weight: 600 !important; }
@@ -116,8 +110,6 @@ h1, h2, h3, h4 { font-weight: 600; }
 .admin-section-title:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .admin-inline-help { color: #606c7c; font-size: 13px; margin: 16px 0 0; }
 .admin-inline-help summary { cursor: pointer; }
-.admin-progress { width: 76px; height: 4px; margin: 2px 7px 0; border-radius: 4px; background: #e9eef5; overflow: hidden; }
-.admin-progress span { display: block; height: 100%; background: #5b87ed; }
 .admin-panel .ant-table .ant-btn-link { font-weight: 400; }
 .admin-panel .ant-table .ant-btn-text { color: #606c7c; }
 .admin-panel .ant-table .ant-btn-dangerous { color: #cf3b45; }

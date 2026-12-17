@@ -132,6 +132,13 @@ import {
   CONTEXT_LAB_PASTED_QUESTION_TYPE_OPTIONS,
   formatContextLabQuestionTypeLabel,
 } from "./contextLabQuestionType";
+import {
+  clearContextLabPracticeDraft,
+  createContextLabPracticeDraft,
+  hasContextLabPracticeDraft,
+  readContextLabPracticeDraft,
+  writeContextLabPracticeDraft,
+} from "./contextLabPracticeDraft";
 
 const { Text, Title } = Typography;
 const { TextArea } = Input;
@@ -457,6 +464,16 @@ function ContextLabPageContent({
     onExamTaskChange?.(task.taskId);
   };
   const [practiceFullscreen, setPracticeFullscreen] = useState(false);
+  const [draftRestored, setDraftRestored] = useState<{
+    answeredCount: number;
+    elapsedSeconds: number;
+  } | null>(null);
+  const [draftTaskIds, setDraftTaskIds] = useState<number[]>([]);
+  const practiceDraftRef = useRef<{
+    task: ContextLabTask | null;
+    answers: Record<string, number>;
+    elapsedSeconds: number;
+  }>({ task: null, answers: {}, elapsedSeconds: 0 });
   const [attemptDrawerOpen, setAttemptDrawerOpen] = useState(false);
   const [attemptTask, setAttemptTask] = useState<ContextLabTask | null>(null);
   const [attempts, setAttempts] = useState<ContextLabAttempt[]>([]);
@@ -602,6 +619,7 @@ function ContextLabPageContent({
     setResults([]);
     setSubmitSummary(null);
     setElapsedSeconds(0);
+    setDraftRestored(null);
     try {
       const task = await request(
         contextLabCreateTask(
@@ -656,6 +674,149 @@ function ContextLabPageContent({
       const key = question.id || `q-${index}`;
       return answers[key] != null;
     }).length ?? 0;
+
+  const persistPracticeDraft = useCallback(
+    (
+      task: ContextLabTask,
+      nextAnswers: Record<string, number>,
+      nextElapsedSeconds: number,
+    ) => {
+      if (
+        task.status !== "succeeded" ||
+        !task.questions?.length ||
+        !Number.isFinite(nextElapsedSeconds)
+      ) {
+        return false;
+      }
+      const hasAnswers = Object.keys(nextAnswers).length > 0;
+      if (!hasAnswers && !hasContextLabPracticeDraft(task.taskId)) {
+        return false;
+      }
+      const saved = writeContextLabPracticeDraft(
+        createContextLabPracticeDraft(task, nextAnswers, nextElapsedSeconds),
+      );
+      if (saved) {
+        setDraftTaskIds((previous) =>
+          previous.includes(task.taskId)
+            ? previous
+            : [...previous, task.taskId],
+        );
+      }
+      return saved;
+    },
+    [],
+  );
+
+  const restorePracticeDraftState = useCallback((task: ContextLabTask) => {
+    const draft = readContextLabPracticeDraft(task);
+    if (draft && Object.keys(draft.answers).length > 0) {
+      setAnswers(draft.answers);
+      setElapsedSeconds(draft.elapsedSeconds);
+      setDraftRestored({
+        answeredCount: Object.keys(draft.answers).length,
+        elapsedSeconds: draft.elapsedSeconds,
+      });
+      return;
+    }
+    setAnswers({});
+    setElapsedSeconds(0);
+    setDraftRestored(null);
+  }, []);
+
+  const handleDiscardPracticeDraft = () => {
+    if (currentTask) {
+      clearContextLabPracticeDraft(currentTask.taskId);
+      setDraftTaskIds((previous) =>
+        previous.filter((taskId) => taskId !== currentTask.taskId),
+      );
+    }
+    practiceDraftRef.current.answers = {};
+    practiceDraftRef.current.elapsedSeconds = 0;
+    setAnswers({});
+    setElapsedSeconds(0);
+    setDraftRestored(null);
+    message.success("已清除暂存进度");
+  };
+
+  useEffect(() => {
+    practiceDraftRef.current = {
+      task: practiceModalOpen ? currentTask : null,
+      answers,
+      elapsedSeconds,
+    };
+  }, [answers, currentTask, elapsedSeconds, practiceModalOpen]);
+
+  useEffect(() => {
+    if (
+      !practiceModalOpen ||
+      currentTask?.status !== "succeeded" ||
+      results.length > 0
+    ) {
+      return;
+    }
+    const task = currentTask;
+    const timer = window.setTimeout(() => {
+      persistPracticeDraft(
+        task,
+        practiceDraftRef.current.answers,
+        practiceDraftRef.current.elapsedSeconds,
+      );
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [answers, currentTask, persistPracticeDraft, practiceModalOpen, results.length]);
+
+  useEffect(() => {
+    if (
+      !practiceModalOpen ||
+      currentTask?.status !== "succeeded" ||
+      results.length > 0
+    ) {
+      return;
+    }
+    const task = currentTask;
+    const timer = window.setInterval(() => {
+      persistPracticeDraft(
+        task,
+        practiceDraftRef.current.answers,
+        practiceDraftRef.current.elapsedSeconds,
+      );
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [currentTask, persistPracticeDraft, practiceModalOpen, results.length]);
+
+  useEffect(() => {
+    const persistVisibleProgress = () => {
+      const latest = practiceDraftRef.current;
+      if (!latest.task) return;
+      persistPracticeDraft(
+        latest.task,
+        latest.answers,
+        latest.elapsedSeconds,
+      );
+    };
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "hidden") persistVisibleProgress();
+    };
+    window.addEventListener("pagehide", persistVisibleProgress);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      window.removeEventListener("pagehide", persistVisibleProgress);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [persistPracticeDraft]);
+
+  useEffect(() => {
+    setDraftTaskIds((previous) => {
+      const next = history
+        .filter((task) => hasContextLabPracticeDraft(task.taskId))
+        .map((task) => task.taskId);
+      const merged = [...next];
+      previous.forEach((taskId) => {
+        if (!merged.includes(taskId)) merged.push(taskId);
+      });
+      return merged.sort((a, b) => a - b);
+    });
+  }, [history]);
 
   const loadHistory = async () => {
     setHistoryLoading(true);
@@ -923,6 +1084,7 @@ function ContextLabPageContent({
       setResults([]);
       setSubmitSummary(null);
       setElapsedSeconds(0);
+      setDraftRestored(null);
       setHighlightWord("");
       setSourcePreviewFullscreen(false);
       setSourcePreviewOpen(false);
@@ -1004,6 +1166,7 @@ function ContextLabPageContent({
         setResults([]);
         setSubmitSummary(null);
         setElapsedSeconds(0);
+        setDraftRestored(null);
         setSourcePreviewFullscreen(false);
         setHighlightWord(reference.word ?? "");
         setPracticeModalOpen(false);
@@ -1059,6 +1222,7 @@ function ContextLabPageContent({
     setResults([]);
     setSubmitSummary(null);
     setElapsedSeconds(0);
+    setDraftRestored(null);
     try {
       const task = await request(contextLabCreateTask(requestBody));
       setHistory((prev) => [
@@ -1103,10 +1267,9 @@ function ContextLabPageContent({
     if (readingMode === "exam" && task.mode !== "micro") { openExam(task); return; }
     userTaskNavigationGenerationRef.current += 1;
     setCurrentTask(task);
-    setAnswers({});
     setResults([]);
     setSubmitSummary(null);
-    setElapsedSeconds(0);
+    restorePracticeDraftState(task);
     setHighlightWord("");
     setSourcePreviewFullscreen(false);
     setSourcePreviewOpen(false);
@@ -1116,14 +1279,29 @@ function ContextLabPageContent({
 
   const handleStartPracticeFromSource = () => {
     if (!currentTask) return;
-    setAnswers({});
     setResults([]);
     setSubmitSummary(null);
-    setElapsedSeconds(0);
+    restorePracticeDraftState(currentTask);
     setSourcePreviewFullscreen(false);
     setSourcePreviewOpen(false);
     setPracticeFullscreen(false);
     setPracticeModalOpen(true);
+  };
+
+  const handleSavePracticeAndExit = () => {
+    const task =
+      practiceDraftRef.current.task ?? (practiceModalOpen ? currentTask : null);
+    const saved =
+      task && results.length === 0
+        ? persistPracticeDraft(task, answers, elapsedSeconds)
+        : false;
+    closeSelectionMenu();
+    setHighlightWord("");
+    setPracticeFullscreen(false);
+    setPracticeModalOpen(false);
+    if (saved) {
+      message.success("进度已暂存，下次可从练习列表继续");
+    }
   };
 
   const handleDeleteAttempt = (attempt: ContextLabAttempt) => {
@@ -1230,6 +1408,11 @@ function ContextLabPageContent({
       );
       setResults(response.results ?? []);
       setSubmitSummary(response);
+      clearContextLabPracticeDraft(currentTask.taskId);
+      setDraftTaskIds((previous) =>
+        previous.filter((taskId) => taskId !== currentTask.taskId),
+      );
+      setDraftRestored(null);
       if (microEntry) {
         if (
           response.attemptId &&
@@ -1715,6 +1898,7 @@ function ContextLabPageContent({
                 setResults([]);
                 setSubmitSummary(null);
                 setElapsedSeconds(0);
+                setDraftRestored(null);
                 setSubmitting(false);
               }}
             >
@@ -1960,6 +2144,24 @@ function ContextLabPageContent({
             </div>
 
             <div className="context-lab-question-list">
+              {draftRestored && results.length === 0 && (
+                <div className="context-lab-draft-notice" role="status">
+                  <span>
+                    已恢复上次作答进度：已答 {draftRestored.answeredCount} 题
+                    {draftRestored.elapsedSeconds > 0
+                      ? `，用时 ${formatElapsedSeconds(draftRestored.elapsedSeconds)}`
+                      : ""}
+                    。退出时会自动暂存。
+                  </span>
+                  <Button
+                    size="small"
+                    type="link"
+                    onClick={handleDiscardPracticeDraft}
+                  >
+                    清除暂存
+                  </Button>
+                </div>
+              )}
               {currentTask.questions.map((question, index) => {
                 const questionKey = question.id || `q-${index}`;
                 const result = results.find(
@@ -2026,6 +2228,14 @@ function ContextLabPageContent({
             {renderResultReview()}
 
             <div className="context-lab-question-actions">
+              {results.length === 0 && (
+                <Button
+                  aria-label="暂存并退出"
+                  onClick={handleSavePracticeAndExit}
+                >
+                  暂存退出
+                </Button>
+              )}
               <Button
                 aria-label="提交练习"
                 disabled={submitting}
@@ -2512,6 +2722,9 @@ function ContextLabPageContent({
                     </Tag>
                     <span>{getContextLabSourceLabel(task.sourceType)}</span>
                     <span>{task.words.length} 个词</span>
+                    {draftTaskIds.includes(task.taskId) && (
+                      <Tag color="blue">有暂存进度</Tag>
+                    )}
                   </div>
                   <h4 className="context-lab-history-title">
                     {task.words.slice(0, 5).join(" / ")}
@@ -2532,7 +2745,11 @@ function ContextLabPageContent({
                         handleOpenTask(task);
                       }}
                     >
-                      {readingMode === "exam" ? "进入考试" : "开始练习"}
+                      {readingMode !== "exam" && draftTaskIds.includes(task.taskId)
+                        ? "继续练习"
+                        : readingMode === "exam"
+                          ? "进入考试"
+                          : "开始练习"}
                     </Button>
                   )}
                   {!readingMode && task.status === "succeeded" && task.mode !== "micro" && (
@@ -2678,12 +2895,7 @@ function ContextLabPageContent({
           </div>
         }
         width={practiceFullscreen ? "100vw" : "min(1280px, 96vw)"}
-        onCancel={() => {
-          closeSelectionMenu();
-          setHighlightWord("");
-          setPracticeFullscreen(false);
-          setPracticeModalOpen(false);
-        }}
+        onCancel={handleSavePracticeAndExit}
       >
         <section
           aria-label={isMicroMode ? "错词语境巩固内容" : "AI 语境练习内容"}

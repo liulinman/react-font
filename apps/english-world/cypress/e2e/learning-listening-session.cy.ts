@@ -350,7 +350,7 @@ describe("listening learning session", () => {
     cy.get('input[aria-label="选择 inspect"]').check();
     cy.get('button[aria-label="开始记忆"]').click();
 
-    cy.get('[role="dialog"][aria-label="开始混合记忆"]').should("be.visible");
+    cy.get('[role="dialog"][aria-label="选择练习方式"]').should("be.visible");
     cy.contains("本次 1 个词").should("be.visible");
     cy.wait("@capabilities");
     cy.get('input[aria-label="听音记忆"]').should("be.checked");
@@ -363,7 +363,7 @@ describe("listening learning session", () => {
     cy.get('[aria-label="学习计划预览"]')
       .should("be.visible")
       .and("contain.text", "全部词条已通过预览");
-    cy.get('button[aria-label="开始混合记忆"]').click();
+    cy.get('button[aria-label="开始听写"]').click();
     cy.wait("@create");
 
     cy.location("pathname").should("eq", "/englishWorld/learn/session/42");

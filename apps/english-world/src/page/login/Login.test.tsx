@@ -36,6 +36,12 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
 });
+it("starts at the word library and preserves an existing personal exercise link", () => {
+  expect(resolveAfterLoginPath(null, false)).toBe("/englishWorld/words");
+  const from = { pathname: "/englishWorld/reading-practices", search: "?mode=exam&taskId=12" };
+  expect(resolveAfterLoginPath({ from }, false)).toBe(from.pathname + from.search);
+  expect(resolveAfterLoginPath(null, true)).toBe("/mobile");
+});
 it("rejects external, backslash and login-loop return routes", () => {
   for (const pathname of [
     "https://evil.test",
@@ -46,7 +52,7 @@ it("rejects external, backslash and login-loop return routes", () => {
     "/safe/../login",
   ])
     expect(resolveAfterLoginPath({ from: { pathname } }, false)).toBe(
-      "/englishWorld/ai-listening",
+      "/englishWorld/words",
     );
 });
 it("shows the approved full logo and sends a real captcha with login; failed login refreshes it", async () => {
@@ -83,33 +89,6 @@ it("shows the approved full logo and sends a real captcha with login; failed log
       mocks.api.mock.calls.filter(([d]) => d.url === "/user/captcha"),
     ).toHaveLength(2),
   );
-});
-it("registers only after email verification and clears passwords when returning to edit", async () => {
-  const { container } = render(
-    <MemoryRouter>
-      <Login />
-    </MemoryRouter>,
-  );
-  fireEvent.click(screen.getByRole("button", { name: "注册账号" }));
-  await screen.findByAltText("图形验证码");
-  for (const [label, value] of [
-    ["用户名", "learner"],
-    ["邮箱", "ME@Test.com"],
-    ["密码", "password1"],
-    ["确认密码", "password1"],
-    ["图形验证码", "ABCDE"],
-  ])
-    fireEvent.change(screen.getByLabelText(label), { target: { value } });
-  fireEvent.submit(container.querySelector("form")!);
-  expect(await screen.findByLabelText("邮箱验证码")).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: /60 秒/ })).toBeDisabled();
-  expect(mocks.api.mock.calls.some(([d]) => d.url === "/user/register")).toBe(
-    false,
-  );
-  fireEvent.click(screen.getByRole("button", { name: "返回修改" }));
-  expect(screen.getByLabelText("用户名")).toHaveValue("learner");
-  expect(screen.getByLabelText("邮箱")).toHaveValue("me@test.com");
-  expect(screen.getByLabelText("密码")).toHaveValue("");
 });
 it("shows unavailable email service without falsely advancing and allows retry", async () => {
   mocks.api.mockImplementation(async ({ url }: { url: string }) => {
@@ -211,7 +190,7 @@ it("resets with the email proof and returns to login without authenticating", as
   );
   expect(mocks.login).not.toHaveBeenCalled();
 });
-it("consumes registration email proof without automatically signing in", async () => {
+it("registers with a graphical challenge without requesting email or signing in", async () => {
   const { container } = render(
     <MemoryRouter>
       <Login />
@@ -219,19 +198,14 @@ it("consumes registration email proof without automatically signing in", async (
   );
   fireEvent.click(screen.getByRole("button", { name: "注册账号" }));
   await screen.findByAltText("图形验证码");
+  expect(screen.queryByLabelText("邮箱")).not.toBeInTheDocument();
   for (const [label, value] of [
     ["用户名", "learner"],
-    ["邮箱", "a@test.com"],
     ["密码", "password1"],
     ["确认密码", "password1"],
     ["图形验证码", "ABCDE"],
   ])
     fireEvent.change(screen.getByLabelText(label), { target: { value } });
-  fireEvent.submit(container.querySelector("form")!);
-  await screen.findByLabelText("邮箱验证码");
-  fireEvent.change(screen.getByLabelText("邮箱验证码"), {
-    target: { value: "123456" },
-  });
   fireEvent.submit(container.querySelector("form")!);
   expect(
     await screen.findByRole("heading", { name: "操作成功" }),
@@ -241,14 +215,19 @@ it("consumes registration email proof without automatically signing in", async (
       url: "/user/register",
       data: {
         username: "learner",
-        email: "a@test.com",
         password: "password1",
-        challengeId: "email-challenge",
-        emailCode: "123456",
+        captchaId: "challenge",
+        captchaCode: "ABCDE",
       },
     }),
   );
+  expect(mocks.api.mock.calls.some(([d]) => d.url === "/user/email-code")).toBe(false);
   expect(mocks.login).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "返回登录" }));
+  expect(screen.getByLabelText("用户名")).toHaveValue("learner");
+  expect(screen.getByLabelText("密码")).toHaveValue("");
+  expect(screen.getByLabelText("图形验证码")).toHaveValue("");
+  await screen.findByAltText("图形验证码");
 });
 
 it("allows final email proof submission after the 60-second resend cooldown without an unused captcha", async () => {

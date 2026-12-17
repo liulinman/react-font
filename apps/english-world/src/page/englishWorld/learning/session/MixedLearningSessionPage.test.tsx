@@ -162,6 +162,7 @@ describe("MixedLearningSessionPage", () => {
     await user.click(screen.getByRole("button", { name: "提交答案" }));
 
     expect(await screen.findByRole("heading", { name: "学习结果" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "返回词库" })).toHaveAttribute("href", "/englishWorld/words");
     expect(screen.getByText("独立答对")).toBeInTheDocument();
     expect(screen.getByText("提示后答对")).toBeInTheDocument();
     expect(screen.getByText("仍需加强")).toBeInTheDocument();
@@ -348,6 +349,7 @@ describe("MixedLearningSessionPage", () => {
     renderPage();
 
     expect(await screen.findByRole("heading", { name: "学习结果" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "返回词库" })).toHaveAttribute("href", "/englishWorld/words");
     expect(screen.getByText("2 次作答")).toBeInTheDocument();
     expect(screen.getByText(/暂无统计|等待服务端汇总/)).toBeInTheDocument();
     expect(screen.queryByText("已完成 2 个词")).not.toBeInTheDocument();

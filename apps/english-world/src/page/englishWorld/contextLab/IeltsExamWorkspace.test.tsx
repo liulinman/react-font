@@ -141,6 +141,7 @@ describe("IELTS exam workspace", () => {
     ).toBeInTheDocument();
   });
   it("confirms blanks and submits only real answers, then locks completed work", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
     mount();
     start();
     fireEvent.click(screen.getByRole("radio", { name: "A. Fresh food" }));

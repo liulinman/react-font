@@ -82,10 +82,13 @@ describe("word-library batch Context Lab generation", () => {
     cy.wait("@createContextTask");
 
     cy.location("pathname").should("eq", "/englishWorld/context-lab");
-    cy.location("search").should(
-      "eq",
-      "?source=word-library&taskId=44",
-    );
+    cy.location("search").should((search) => {
+      const params = new URLSearchParams(search);
+      expect(params.get("source")).to.equal("word-library");
+      expect(params.get("taskId")).to.equal("44");
+      // The practice page may already have filled in its default mode.
+      expect(params.get("mode") ?? "practice").to.equal("practice");
+    });
     cy.wait("@contextDetail");
     cy.contains('[aria-label="批量生成任务状态"]', "等待回调").should(
       "be.visible",

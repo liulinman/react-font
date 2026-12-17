@@ -1,25 +1,34 @@
+import { CLASSROOM_ENABLED } from "@font/ui/features";
 import { lazy, Suspense } from "react";
 import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { getReadingNavKey, READING_NAV } from "@/page/englishWorld/navigation";
-import { ReadingPracticeList } from "./ReadingPracticeList";
+
+const ReadingPracticeList = CLASSROOM_ENABLED
+  ? lazy(() => import("./ReadingPracticeList").then(({ ReadingPracticeList }) => ({ default: ReadingPracticeList })))
+  : null;
 const PersonalReading = lazy(() => import("@/page/englishWorld/contextLab/ContextLabPage").then(({ ContextLabPage }) => ({ default: ContextLabPage })));
 
 export function ReadingWorkspace({ basePath }: { basePath: string }) {
   const [params, setParams] = useSearchParams();
   const mode = params.get("mode") === "exam" ? "exam" : "practice";
-  const personal = params.get("source") !== null && params.get("source") !== "assigned";
   const desktop = !basePath.startsWith("/mobile/");
   const section = getReadingNavKey(params);
+  const personal = section !== "readingAssigned";
+  const showSources = CLASSROOM_ENABLED && mode === "practice";
   const description = mode === "exam"
     ? "单篇限时模拟：左右分栏阅读与答题、倒计时、标记与交卷。当前材料为单篇训练，不是完整雅思套卷。"
     : personal
-      ? "选择词汇或粘贴文章生成练习，可查看解析并重复练习；历史练习与作答记录保留在下方。"
+      ? "选词或粘贴文章出题，也可以从下方的历史记录继续练习。"
       : "完成收到的文章练习，在学习记录中回顾成绩与错题。";
-  const content = mode === "exam" || personal ? <Suspense fallback={<p role="status">正在加载阅读工作区…</p>}>
-    <PersonalReading key={mode} readingMode={mode} />
-  </Suspense> : <ReadingPracticeList basePath={basePath} embedded />;
+  const content = (
+    <Suspense fallback={<p role="status">正在加载阅读工作区…</p>}>
+      {!personal && ReadingPracticeList
+        ? <ReadingPracticeList basePath={basePath} embedded />
+        : <PersonalReading key={mode} readingMode={mode} />}
+    </Suspense>
+  );
 
-  const select = (nextMode: "exam" | "practice", source = "assigned") => {
+  const select = (nextMode: "exam" | "practice", source = CLASSROOM_ENABLED ? "assigned" : "personal") => {
     const next = new URLSearchParams(params);
     next.set("mode", nextMode);
     next.set("source", source);
@@ -28,7 +37,7 @@ export function ReadingWorkspace({ basePath }: { basePath: string }) {
   };
   if (desktop) return <section className="reading-workspace" aria-labelledby="reading-section-title">
     <header className="reading-workspace-heading">
-      <h1 id="reading-section-title">{READING_NAV[section].label}</h1>
+      <h1 id="reading-section-title">{READING_NAV[section]?.label}</h1>
       <p>{description}</p>
     </header>
     {content}
@@ -44,12 +53,12 @@ export function ReadingWorkspace({ basePath }: { basePath: string }) {
       <button id="reading-practice-tab" role="tab" aria-selected={mode === "practice"} aria-controls="reading-workspace-panel" onClick={() => select("practice")}>自主练习</button>
     </div>
     <div id="reading-workspace-panel" role="tabpanel" aria-labelledby={mode === "exam" ? "reading-exam-tab" : "reading-practice-tab"}>
-      {mode === "practice" && <div className="reading-source-tabs" role="tablist" aria-label="练习来源">
+      {showSources && <div className="reading-source-tabs" role="tablist" aria-label="练习来源">
         <button id="reading-assigned-tab" role="tab" aria-selected={!personal} aria-controls="reading-source-panel" onClick={() => select("practice")}>收到的练习</button>
         <button id="reading-personal-tab" role="tab" aria-selected={personal} aria-controls="reading-source-panel" onClick={() => select("practice", "personal")}>自己出题</button>
       </div>}
       <p className="reading-mode-description">{description}</p>
-      <div id="reading-source-panel" role={mode === "practice" ? "tabpanel" : undefined} aria-labelledby={mode === "practice" ? personal ? "reading-personal-tab" : "reading-assigned-tab" : undefined}>
+      <div id="reading-source-panel" role={showSources ? "tabpanel" : undefined} aria-labelledby={showSources ? personal ? "reading-personal-tab" : "reading-assigned-tab" : undefined}>
         {content}
       </div>
     </div>

@@ -1,5 +1,5 @@
 import { Button, Spin } from "antd";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { activityRegistry } from "./activityRegistry";
 import { LearningResultView } from "./LearningResultView";
 import { LearningSessionShell } from "./LearningSessionShell";
@@ -9,15 +9,16 @@ import "../learning.css";
 export function MixedLearningSessionPage() {
   const params = useParams<{ sessionId: string }>();
   const sessionId = Number(params.sessionId);
+  const back = <Link className="learning-return" to="/englishWorld/words">返回词库</Link>;
   const learning = useLearningSession(sessionId);
 
   if (!Number.isSafeInteger(sessionId) || sessionId <= 0) {
-    return <main className="mixed-learning-session-page" role="alert">无效的学习会话。</main>;
+    return <main className="mixed-learning-session-page" role="alert">无效的学习会话。{back}</main>;
   }
   if (learning.loadError && !learning.state) {
     return (
       <main className="mixed-learning-session-page" role="alert">
-        学习会话加载失败，请稍后重试。
+        学习会话加载失败，请稍后重试。{back}
       </main>
     );
   }
@@ -55,6 +56,7 @@ export function MixedLearningSessionPage() {
         <section aria-label="学习已暂停">
           <h1>学习已暂停</h1>
           <p>继续时会从当前题目恢复。</p>
+          {back}
         </section>
       ) : interaction?.status === "sync_failed" ? (
         <section aria-label="提交恢复操作" className="learning-sync-actions">

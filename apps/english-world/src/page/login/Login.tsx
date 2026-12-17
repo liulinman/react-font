@@ -25,7 +25,7 @@ export function resolveAfterLoginPath(
   state: LocationState | null,
   mobile: boolean,
 ): string {
-  const fallback = mobile ? "/mobile" : "/englishWorld/ai-listening";
+  const fallback = mobile ? "/mobile" : "/englishWorld/words";
   const from = state?.from;
   if (!from?.pathname) return fallback;
   const path = from.pathname;
@@ -52,7 +52,7 @@ export function resolveAfterLoginPath(
   }
   return full;
 }
-type Mode = "login" | "register" | "forgot" | "verify" | "reset" | "success";
+type Mode = "login" | "register" | "forgot" | "reset" | "success";
 export default function Login() {
   const auth = useAuth();
   const location = useLocation();
@@ -75,7 +75,6 @@ export default function Login() {
   } | null>(null);
   const [challenge, setChallenge] = useState("");
   const [cooldown, setCooldown] = useState(0);
-  const [purpose, setPurpose] = useState<"register" | "reset">("register");
   const epoch = useRef(0);
   const lock = useRef(false);
   const captchaEpoch = useRef(0);
@@ -85,6 +84,7 @@ export default function Login() {
   const { mutateAsync: sendCode } = useMutation(accountEmailCode);
   const { mutateAsync: register } = useMutation(userRegister);
   const { mutateAsync: reset } = useMutation(accountResetPassword);
+  const requiresCaptcha = mode === "login" || mode === "register" || mode === "forgot";
   const target = resolveAfterLoginPath(
     location.state,
     isMobileLoginSurface(location.state),
@@ -140,19 +140,19 @@ export default function Login() {
     setPassword("");
     setConfirm("");
     setEmailCode("");
+    setChallenge("");
     setCode("");
     setVisible(false);
     if (["login", "register", "forgot"].includes(next)) void refresh();
   }
-  async function send() {
+  async function sendResetCode() {
     if (!captcha || captchaBusy) throw new Error("请先刷新图形验证码");
-    const result = await sendCode({
-      purpose: mode === "register" ? "register" : "reset",
+    return sendCode({
+      purpose: "reset",
       email: email.trim().toLowerCase(),
       captchaId: captcha.captchaId,
       captchaCode: code,
     });
-    return result;
   }
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -188,42 +188,37 @@ export default function Login() {
           captchaCode: code,
         });
         if (n === epoch.current) navigate(target, { replace: true });
-      } else if (mode === "register" || mode === "forgot") {
-        const result = await send();
+      } else if (mode === "register") {
+        if (!captcha) throw new Error("请刷新图形验证码");
+        await register({
+          username: username.trim(),
+          password,
+          captchaId: captcha.captchaId,
+          captchaCode: code,
+        });
+        if (n !== epoch.current) return;
+        change("success");
+        setNotice("注册成功，请使用新账号登录。");
+      } else if (mode === "forgot") {
+        const result = await sendResetCode();
         if (n !== epoch.current) return;
         setEmail(email.trim().toLowerCase());
-        setPurpose(mode === "register" ? "register" : "reset");
         setChallenge(result.challengeId);
         setCooldown(result.retryAfter);
-        setMode(mode === "register" ? "verify" : "reset");
+        setMode("reset");
         setCode("");
         setNotice("如果邮箱可用于此操作，验证码将发送至该邮箱，请查收。");
         void refresh();
-      } else if (mode === "verify") {
-        await register({
-          username: username.trim(),
-          email,
-          password,
-          challengeId: challenge,
-          emailCode,
-        });
-        if (n !== epoch.current) return;
-        setPassword("");
-        setConfirm("");
-        setMode("success");
-        setNotice("注册成功，请使用新账号登录。");
       } else if (mode === "reset") {
         await reset({ email, password, challengeId: challenge, emailCode });
         if (n !== epoch.current) return;
-        setPassword("");
-        setConfirm("");
-        setMode("success");
+        change("success");
         setNotice("密码已重置，请重新登录。所有学习设备已退出。");
       }
     } catch (e) {
       if (n === epoch.current) {
         setError(readableError(e));
-        if (["login", "register", "forgot"].includes(mode)) void refresh();
+        if (requiresCaptcha) void refresh();
       }
     } finally {
       lock.current = false;
@@ -237,13 +232,7 @@ export default function Login() {
     setError("");
     const n = epoch.current;
     try {
-      if (!captcha) throw new Error("请刷新图形验证码");
-      const result = await sendCode({
-        purpose,
-        email,
-        captchaId: captcha.captchaId,
-        captchaCode: code,
-      });
+      const result = await sendResetCode();
       if (n === epoch.current) {
         setChallenge(result.challengeId);
         setCooldown(result.retryAfter);
@@ -313,7 +302,7 @@ export default function Login() {
         <input
           id="account-captcha"
           data-cy="login-captcha"
-          required={["login", "register", "forgot"].includes(mode)}
+          required={requiresCaptcha}
           value={code}
           onChange={(e) => setCode(e.target.value)}
           autoComplete="off"
@@ -355,7 +344,7 @@ export default function Login() {
               <button
                 type="button"
                 className={mode === "login" ? "active" : ""}
-                disabled={busy && mode === "login"}
+                disabled={busy}
                 onClick={() => change("login")}
               >
                 登录账号
@@ -363,21 +352,20 @@ export default function Login() {
               <button
                 type="button"
                 className={mode === "register" ? "active" : ""}
-                disabled={busy && mode === "login"}
+                disabled={busy}
                 onClick={() => change("register")}
               >
                 注册账号
               </button>
             </nav>
           )}
-          {["forgot", "verify", "reset"].includes(mode) && (
+          {(mode === "forgot" || mode === "reset") && (
             <button
               className="back"
               type="button"
-              disabled={busy && mode === "login"}
-              onClick={() => change(mode === "verify" ? "register" : "login")}
+              onClick={() => change("login")}
             >
-              {mode === "verify" ? "返回修改" : "返回登录"}
+              返回登录
             </button>
           )}
           <h1 ref={title} tabIndex={-1}>
@@ -386,7 +374,6 @@ export default function Login() {
                 login: "欢迎回来",
                 register: "创建你的账号",
                 forgot: "找回密码",
-                verify: "验证你的邮箱",
                 reset: "重置密码",
                 success: "操作成功",
               }[mode]
@@ -396,9 +383,9 @@ export default function Login() {
             {mode === "login"
               ? "接着上次，继续学。"
               : mode === "register"
-                ? "先填写账号信息，再验证邮箱。"
+                ? "注册后使用用户名和密码登录。"
                 : mode === "forgot"
-                  ? "通过注册邮箱验证身份，设置新密码。"
+                  ? "通过账号已绑定的邮箱验证身份，设置新密码。"
                   : mode === "success"
                     ? notice
                     : `验证码已发送请求至 ${email}`}
@@ -428,13 +415,13 @@ export default function Login() {
                   auto: "username",
                   cy: mode === "login" ? "login-username" : "register-username",
                 })}
-              {(mode === "register" || mode === "forgot") &&
+              {mode === "forgot" &&
                 field("邮箱", email, setEmail, {
                   type: "email",
                   auto: "email",
                   cy: "register-email",
                 })}
-              {(mode === "verify" || mode === "reset") &&
+              {mode === "reset" &&
                 field("邮箱验证码", emailCode, setEmailCode, {
                   auto: "one-time-code",
                   pattern: "[0-9]{6}",
@@ -465,8 +452,8 @@ export default function Login() {
                   </p>
                 </>
               )}
-              {["login", "register", "forgot"].includes(mode) && captchaField}
-              {(mode === "verify" || mode === "reset") && (
+              {requiresCaptcha && captchaField}
+              {mode === "reset" && (
                 <>
                   <p className="field-note">
                     验证码 10 分钟内有效，请勿透露给他人。
@@ -503,17 +490,15 @@ export default function Login() {
                 type="submit"
                 disabled={
                   busy ||
-                  (["login", "register", "forgot"].includes(mode) &&
-                    (!captcha || captchaBusy))
+                  (requiresCaptcha && (!captcha || captchaBusy))
                 }
               >
                 {busy
                   ? "正在处理…"
                   : {
                       login: "登录",
-                      register: "发送邮箱验证码",
+                      register: "创建账号",
                       forgot: "发送验证码",
-                      verify: "验证并创建账号",
                       reset: "重置密码",
                       success: "",
                     }[mode]}

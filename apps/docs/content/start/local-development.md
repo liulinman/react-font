@@ -37,11 +37,13 @@ pnpm test:prd --module vocabulary --cloud
 
 运行前需要 Docker 与 Compose 可用，并核对仓库测试说明。后端 `scripts/test-local.mjs` 使用已存在的 `test/integration/compose.yml` 启动专用数据库，先获取运行锁，结束时清理自己拥有的测试服务与卷；其中的重置和清理会改变测试数据，不适用于日常应用数据库。先核对正式需求、维护具体断言，再执行并阅读当次报告。缺少数据库、端口被占用、断言被跳过都不算通过。若日常服务启动失败，优先查连接目标、权限、数据库是否存在及代理地址；不要用移除隔离保护或加载真实账号凭据的方法“修好”测试。
 
-## 启动教师端
+## 从存词到听写
 
-教师端在 `apps/teacher`，复用 Freewing 账号。先在本地数据库应用后端的 `migrations/create-classrooms.sql`，启动后端，再从前端工作区运行 `pnpm --filter @font/teacher dev`。管理员在「用户管理 → 更多 → 开通教师端」授权后，教师可从 `http://localhost:5187/teacher/` 登录。
+个人版 MVP 1.0 在电脑端登录后默认打开词库。用测试账号手填 `apple` 和「苹果」并保存，刷新确认词条仍在。勾选词条，点「开始记忆」，保留默认的「听音记忆」，预览通过后点「开始听写」。先听发音选释义，再听写拼写，完成后查看结果并返回词库。词根词族、微场景、易混辨析和主动输出仍可选。阅读练习默认进入「自主练习」，也可进入「雅思考试」。
 
-本地邀请链接默认打开学生端的 5173 端口。两个前端请使用同一个主机名，便于共享账号会话。学生端地址不同时，可配置教师端的 `VITE_STUDENT_ORIGIN`。在测试课堂中用两个账号分别验证教师发题和学生作答。
+新库可用后端 `init.sql` 初始化。已有库升级前先备份，按后端 `migrations/README.md` 核对词库的 `english_partSpeech` 字段以及个人练习、听力和精读等数据表。缺少账号表时先执行 `migrations/account-access/001-account-access.sql`，邮箱列尚不允许为空时再执行 `002-allow-accounts-without-email.sql`。首次启用个人记忆还需执行 `migrations/create-mixed-learning-foundation.sql`。已有旧版会话的库先按后端 `migrations/README.md` 核对升级条件，避免影响未完成的学习。
+
+普通听写无需配置付费 AI 服务。词典无可用发音时，后端在 macOS 调用系统语音，Linux 本机需安装 `espeak-ng`，项目后端镜像包含该依赖。AI 补全失败时仍可手动填写并保存。课堂发布默认关闭，恢复步骤见[部署说明](/deploy/docker-nginx)。
 
 ## 维护管理端的产品需求模块
 

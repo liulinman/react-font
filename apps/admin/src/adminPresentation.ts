@@ -1,11 +1,25 @@
+import { CLASSROOM_ENABLED } from "@font/ui/features";
 import type { NotificationCategory, NotificationScheduleItem } from "./api/notification.type";
+import type { AdminPractice } from "./api/readingPractice.type";
 
-export const categoryLabels: Record<NotificationCategory | "reading_practice", string> = {
-  reading_practice: "阅读练习", announcement: "普通公告", ielts_daily: "雅思每日文案", recent_event: "近期事件英语表达",
+export const practiceLabels: Record<AdminPractice["status"], string> = {
+  queued: "等待生成",
+  generating: "生成中",
+  draft: "待审核",
+  published: "已发布",
+  withdrawn: "已撤回",
+  failed: "生成失败",
+};
+
+const notificationLabels: Record<NotificationCategory, string> = {
+  announcement: "普通公告", ielts_daily: "雅思每日文案", recent_event: "近期事件英语表达",
   exam_vocabulary: "近考高频词汇", custom: "手写自定义公告", system: "系统通知",
 };
-export const categoryOptions = Object.entries(categoryLabels)
-  .filter(([value]) => value !== "system" && value !== "reading_practice")
+export const categoryLabels = CLASSROOM_ENABLED
+  ? { ...notificationLabels, reading_practice: "阅读练习" }
+  : notificationLabels;
+export const categoryOptions = Object.entries(notificationLabels)
+  .filter(([value]) => value !== "system")
   .map(([value, label]) => ({ value, label }));
 export const priorityLabels = { normal: "普通", important: "重要", urgent: "紧急" };
 export const weekdayOptions = [1, 2, 3, 4, 5, 6, 0].map(value => ({

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Button, Drawer } from "antd";
 import request from "@font/api";
 import { useQuery } from "@tanstack/react-query";
@@ -16,7 +16,8 @@ import type {
   LearningSessionCreateResultV1,
 } from "../contracts/learning-session";
 import type { LearningMode } from "../contracts/activity-contract";
-import { LearningModePicker, MODE_ORDER } from "./LearningModePicker";
+import { LearningModePicker } from "./LearningModePicker";
+import { MODE_ORDER } from "../shared/modeLabels";
 import { LearningPreviewPanel } from "./LearningPreviewPanel";
 import "../learning.css";
 
@@ -60,29 +61,25 @@ function previewErrorMessage(error: unknown) {
   }
 }
 
-export function LearningSetupDrawer({
+export function LearningSetupDrawer(props: LearningSetupDrawerProps) {
+  if (!props.open) return null;
+  const { kind, wordIds } = props.scope;
+  return <LearningSetup key={kind + ":" + wordIds.join(",")} {...props} />;
+}
+
+function LearningSetup({
   open,
   scope,
   onClose,
 }: LearningSetupDrawerProps) {
   const navigate = useNavigate();
-  const [selectedModes, setSelectedModes] = useState<LearningMode[]>([]);
+  const [chosenModes, setChosenModes] = useState<LearningMode[]>();
   const [excludedWordIds, setExcludedWordIds] = useState<number[]>([]);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState("");
   const createIdentityRef = useRef<
     { payloadKey: string; requestUid: string } | undefined
   >(undefined);
-  const scopeKey = `${scope.kind}:${scope.wordIds.join(",")}`;
-
-  useEffect(() => {
-    if (!open) return;
-    setSelectedModes([]);
-    setExcludedWordIds([]);
-    setCreateError("");
-    createIdentityRef.current = undefined;
-  }, [open, scopeKey]);
-
   const requestedWordIds = useMemo(
     () => scope.wordIds.filter((wordId) => !excludedWordIds.includes(wordId)),
     [excludedWordIds, scope.wordIds],
@@ -90,8 +87,6 @@ export function LearningSetupDrawer({
   const scopeTooLarge =
     scope.count > MAX_LEARNING_WORDS ||
     requestedWordIds.length > MAX_LEARNING_WORDS;
-  const inputHash = `${requestedWordIds.join(",")}:${selectedModes.join(",")}`;
-
   const capabilitiesQuery = useQuery({
     queryKey: learningKeys.capabilities(),
     queryFn: () => request<LearningCapabilitiesV1>(learningCapabilities()),
@@ -104,17 +99,12 @@ export function LearningSetupDrawer({
       .map((capability) => capability.mode) ?? [],
   );
 
-  useEffect(() => {
-    if (!open || !capabilitiesQuery.isSuccess) return;
-    setSelectedModes((current) => {
-      const available = MODE_ORDER.filter((mode) => enabledModes.has(mode));
-      if (current.length > 0) return current.filter((mode) => enabledModes.has(mode));
-      const recommended = MODE_ORDER.filter(
-        (mode) => (mode === "micro_scene" || mode === "listening") && enabledModes.has(mode),
-      );
-      return recommended.length > 0 ? recommended : available.slice(0, 1);
-    });
-  }, [capabilitiesQuery.data, capabilitiesQuery.isSuccess, open]);
+  // An explicit empty selection must stay empty when capabilities refetch.
+  const available = MODE_ORDER.filter((mode) => enabledModes.has(mode));
+  const selectedModes: LearningMode[] = chosenModes
+    ? chosenModes.filter((mode) => enabledModes.has(mode))
+    : enabledModes.has("listening") ? ["listening"] : available.slice(0, 1);
+  const inputHash = requestedWordIds.join(",") + ":" + selectedModes.join(",");
 
   const previewQuery = useQuery({
     queryKey: learningKeys.preview(inputHash),
@@ -127,8 +117,7 @@ export function LearningSetupDrawer({
       capabilitiesQuery.isSuccess &&
       !scopeTooLarge &&
       requestedWordIds.length > 0 &&
-      selectedModes.length > 0 &&
-      selectedModes.every((mode) => enabledModes.has(mode)),
+      selectedModes.length > 0,
     retry: false,
   });
 
@@ -136,16 +125,18 @@ export function LearningSetupDrawer({
   const hasUnadaptedWords = Boolean(
     preview?.words.some((word) => word.adaptationStatus === "unadapted"),
   );
-  const selectionIsEnabled =
-    selectedModes.length > 0 && selectedModes.every((mode) => enabledModes.has(mode));
   const canCreate =
     requestedWordIds.length > 0 &&
     !scopeTooLarge &&
     preview?.wordCount === requestedWordIds.length &&
     !hasUnadaptedWords &&
-    selectionIsEnabled &&
+    capabilitiesQuery.isSuccess &&
+    selectedModes.length > 0 &&
     !previewQuery.isFetching &&
     !creating;
+  const startLabel = selectedModes.length > 1
+    ? "开始混合记忆"
+    : selectedModes[0] === "listening" ? "开始听写" : "开始练习";
   const generatingMicroScene = creating && selectedModes.includes("micro_scene");
 
   const handleCreate = async () => {
@@ -186,7 +177,7 @@ export function LearningSetupDrawer({
 
   return (
     <Drawer
-      aria-label="开始混合记忆"
+      aria-label="选择练习方式"
       className="learning-setup-drawer"
       closable={!creating}
       destroyOnHidden
@@ -194,7 +185,7 @@ export function LearningSetupDrawer({
       maskClosable={!creating}
       open={open}
       placement="right"
-      title="开始混合记忆"
+      title="选择练习方式"
       width={560}
       onClose={() => {
         if (!creating) onClose();
@@ -231,11 +222,16 @@ export function LearningSetupDrawer({
           <p role="alert">一次最多 20 个单词，请缩小选择或筛选范围。</p>
         ) : null}
 
+        {capabilitiesQuery.isError && (
+          <p role="alert">
+            记忆模式加载失败。<Button type="link" onClick={() => void capabilitiesQuery.refetch()}>重新加载</Button>
+          </p>
+        )}
         <LearningModePicker
           capabilities={capabilitiesQuery.data?.modes ?? []}
           selectedModes={selectedModes}
           onChange={(modes) => {
-            setSelectedModes(modes);
+            setChosenModes(modes);
             setCreateError("");
           }}
         />
@@ -266,13 +262,13 @@ export function LearningSetupDrawer({
         <div className="learning-setup-actions">
           <Button disabled={creating} onClick={onClose}>取消</Button>
           <Button
-            aria-label="开始混合记忆"
+            aria-label={startLabel}
             disabled={!canCreate}
             loading={creating}
             type="primary"
             onClick={() => void handleCreate()}
           >
-            开始混合记忆
+            {startLabel}
           </Button>
         </div>
       </div>

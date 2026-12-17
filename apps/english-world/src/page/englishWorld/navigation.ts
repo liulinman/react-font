@@ -1,15 +1,17 @@
+import { CLASSROOM_ENABLED } from "@font/ui/features";
 export const ENGLISH_WORLD_HOME_PATH = "/englishWorld";
 
 const READING_PRACTICES_PATH = "/englishWorld/reading-practices";
 
 export const READING_NAV = {
-  readingAssigned: { label: "老师发的题", search: "" },
-  readingPersonal: { label: "自己出的题", search: "?mode=practice&source=personal" },
+  readingAssigned: CLASSROOM_ENABLED ? { label: "老师发的题", search: "" } : undefined,
+  readingPersonal: { label: CLASSROOM_ENABLED ? "自己出的题" : "自主练习", search: "?mode=practice&source=personal" },
   readingExam: { label: "雅思考试", search: "?mode=exam&source=personal" },
 };
 
 export function getReadingNavKey(params: URLSearchParams): keyof typeof READING_NAV {
   if (params.get("mode") === "exam") return "readingExam";
+  if (!CLASSROOM_ENABLED) return "readingPersonal";
   const source = params.get("source");
   return source !== null && source !== "assigned" ? "readingPersonal" : "readingAssigned";
 }
@@ -109,7 +111,7 @@ export function getPathForNav(key: string): string {
   if (normalizedKey === "intensiveReading") return "/englishWorld/intensive-reading";
   if (normalizedKey === "readingPractices") return READING_PRACTICES_PATH;
   if (normalizedKey === "readingAssigned" || normalizedKey === "readingPersonal" || normalizedKey === "readingExam") {
-    return READING_PRACTICES_PATH + READING_NAV[normalizedKey].search;
+    return READING_PRACTICES_PATH + (READING_NAV[normalizedKey]?.search ?? "");
   }
 
   if (normalizedKey === "wordBooks") return "/englishWorld/word-books";

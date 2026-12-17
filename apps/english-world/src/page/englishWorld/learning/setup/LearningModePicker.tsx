@@ -1,20 +1,13 @@
 import type { LearningMode } from "../contracts/activity-contract";
+import { MODE_LABELS, MODE_ORDER } from "../shared/modeLabels";
 import type { LearningModeCapabilityV1 } from "../contracts/learning-session";
 
-export const MODE_ORDER: LearningMode[] = [
-  "root_family",
-  "micro_scene",
-  "confusion",
-  "listening",
-  "output",
-];
-
-const MODE_LABELS: Record<LearningMode, string> = {
-  root_family: "词根词族",
-  micro_scene: "微场景",
-  confusion: "易混辨析",
-  listening: "听音记忆",
-  output: "主动输出",
+const MODE_DESCRIPTIONS: Record<LearningMode, string> = {
+  root_family: "通过词根和相关词记忆",
+  micro_scene: "在 AI 短文里练习用词",
+  confusion: "分辨容易混淆的词",
+  listening: "听音选义，再听写单词",
+  output: "根据提示写出单词",
 };
 
 export interface LearningModePickerProps {
@@ -82,7 +75,7 @@ export function LearningModePicker({
                 <strong>{MODE_LABELS[mode]}</strong>
               </span>
               <span className="learning-mode-status">
-                {enabled ? "可用" : "即将开放"}
+                {enabled ? MODE_DESCRIPTIONS[mode] : "即将开放"}
               </span>
               {!enabled && visibleReason ? (
                 <span className="learning-mode-reason">{visibleReason}</span>
