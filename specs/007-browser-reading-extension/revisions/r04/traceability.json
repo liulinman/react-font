@@ -1,17 +1,17 @@
 {
   "featureId": "vocabulary/browser-reading-extension",
   "revision": "r04",
-  "version": "0.4.0",
-  "review": "人工映射复核。覆盖标签为本轮工程证据，不能等同于整项 PRD 或真实供应商验收。",
+  "version": "0.4.1",
+  "review": "runId 对应原版自动化证据，后续 Flash 普通模式、思考模式与兼容性复测见 review.md。此次未运行全模块 Cloud。",
   "sources": {
-    "docs/prd/vocabulary/features/browser-reading-extension/prd.md": "dd5fe7e3b89fb2cb2cbb94da34a86c6d17a7e7501f7319fa48245dded1c4c438",
-    "docs/prd/vocabulary/features/browser-reading-extension/.decision-log.md": "f44a7e44b0eb6ea14fadb45df848b8e743ad0bb3563f263f68fa288fc26109dd",
-    "docs/testing/cases/vocabulary/browser-reading-extension.json": "61ed0b226d4b07e89a98b8348fac9b258ab675b076de23e882e27e14bb2c69c5",
-    "specs/007-browser-reading-extension/revisions/r04/spec.md": "5c059c5c7e006445bfeb970992ffeafa17fd12ce9db84e1b6ec5ef24766491d7",
-    "specs/007-browser-reading-extension/revisions/r04/plan.md": "c8ddeeee57c1adadd7774775c1b8e3558b218bd2cf1ff30cd0dac7630e55e0f8",
-    "specs/007-browser-reading-extension/revisions/r04/tasks.md": "ab94f8db876bd0b5a7a748e803c3543f1eeac0de229427190c044ded9141de6f",
-    "specs/007-browser-reading-extension/revisions/r04/review.md": "0cccf18fe180486b51da75fe269b3ae0f5dee44db292bb11cfbb478eef3c7fe0",
-    "specs/007-browser-reading-extension/revisions/r04/checklists/requirements.md": "e4efb1ea45f8dd7c55340a2ca519c6d1fb0cb56c40bfdb07e3a6299c364abf4f",
+    "docs/prd/vocabulary/features/browser-reading-extension/prd.md": "ccdb8f54c69c52cae7e08c2ab9ca50b2bae192c1a86f3b2649c521b033489d4e",
+    "docs/prd/vocabulary/features/browser-reading-extension/.decision-log.md": "7fe95e95437195e37f394f60bbe0a7519cfc238fb9d7ebce26b963a3aef955bb",
+    "docs/testing/cases/vocabulary/browser-reading-extension.json": "aad1eb0f40fde0328805dd959a81bad151740b7b96e568f579f832c0d4eb087f",
+    "specs/007-browser-reading-extension/revisions/r04/spec.md": "a830d3afab2ca4bce749ef79e818934d91f853f3eb110603af29aa804abf1be5",
+    "specs/007-browser-reading-extension/revisions/r04/plan.md": "085fe29b74396f69d430a27aa98d4524e669f07f86d7123688db60cf86b8633c",
+    "specs/007-browser-reading-extension/revisions/r04/tasks.md": "1fa99419a539317d98542e44434701c1c34a52e4c7c5a544f3894df0ff4628db",
+    "specs/007-browser-reading-extension/revisions/r04/review.md": "b079ad6a532bf5b5690b6744c30530020898fb51b94ec790482c14b675cc1928",
+    "specs/007-browser-reading-extension/revisions/r04/checklists/requirements.md": "76d3a1e3b7b604ed1cddca29709d72673d72910434c77541a15de0fedd216328",
     "docs/design/vocabulary/browser-reading-extension/revisions/r04b/design.md": "60a5c78fb334ec9b7dfbafa83655561c4a15141ecc402677408b7a1a296abed6",
     "docs/design/vocabulary/browser-reading-extension/revisions/r04c/design.md": "ea8bb52b658fed006048146b78b9c9c0f275acaf69cd658560a6a0fab421d16e",
     "docs/design/vocabulary/browser-reading-extension/revisions/r04d/design.md": "a23a10fd57457618a2695cc397e42f0f9698ca3e7ab86fa389ccc9f639d62da2",
@@ -20,7 +20,7 @@
     "docs/design/vocabulary/browser-reading-extension/revisions/r04e/prototype/website.html": "d5fbca7d3041f9c1c4d85b308595d803a29bdf5e2c6308929c63a0ea3c548d91",
     "docs/design/vocabulary/browser-reading-extension/revisions/r04e/prototype/source.html": "add67f26b331cf7ea42361a3f4d5774c6ed9a4cb2eafe2dae92f3a2c73d69773"
   },
-  "caseSourceHash": "46ef49d1a31e0dadfabe2ccbaf3c2db6ccb9428be5ae1e33d663fd2a32915d4c",
+  "caseSourceHash": "ee5a21f08f3ae9432156201c82321266b361f82dbb14ffb7e081547354072898",
   "scenarios": [
     {
       "scenario": "S1",
@@ -95,6 +95,24 @@
     {
       "scenario": "S2",
       "requirements": [
+        "vocabulary/browser-reading-extension/FR-18",
+        "vocabulary/browser-reading-extension/FR-19",
+        "vocabulary/browser-reading-extension/AC-17"
+      ],
+      "design": [
+        "r04b",
+        "r04c"
+      ],
+      "case": "vocabulary/browser-reading-extension/AC-17/CASE-02",
+      "bindings": [],
+      "method": "同段对照、遮住原文盲选与逐句复核",
+      "limit": "第二轮最终返回 4/8 组，无原文仍选对 4/4。抽样发现题间提示，不等于考试分值校准。详见 review.md。",
+      "coverage": "partial",
+      "automatedEvidence": "unbound"
+    },
+    {
+      "scenario": "S2",
+      "requirements": [
         "vocabulary/browser-reading-extension/FR-19",
         "vocabulary/browser-reading-extension/FR-20",
         "vocabulary/browser-reading-extension/AC-18"
@@ -105,8 +123,8 @@
       ],
       "case": "vocabulary/browser-reading-extension/AC-18/CASE-01",
       "bindings": [],
-      "method": "真实判题接口、段落内交互、模型响应校验",
-      "limit": "AI 使用本地样例，未核验实际供应商题目难度及逻辑唯一性",
+      "method": "判断逻辑、必要依据、无关未知信息与材料不足",
+      "limit": "第二轮抽测覆盖 TRUE、FALSE、NOT GIVEN。C2、F2 有歧义，未达到稳定质量要求。",
       "coverage": "partial",
       "automatedEvidence": "see supplemental tests and review"
     },
@@ -148,6 +166,23 @@
       "limit": "AI 使用本地样例，未核验实际供应商题目难度及逻辑唯一性",
       "coverage": "partial",
       "automatedEvidence": "see supplemental tests and review"
+    },
+    {
+      "scenario": "S2",
+      "requirements": [
+        "vocabulary/browser-reading-extension/FR-33",
+        "vocabulary/browser-reading-extension/AC-30"
+      ],
+      "design": [
+        "r04b",
+        "r04c"
+      ],
+      "case": "vocabulary/browser-reading-extension/AC-30/CASE-01",
+      "bindings": [],
+      "method": "两轮请求检查、额度上限、复核冲突和整组拒绝",
+      "limit": "专项单元和集成测试与语义质量分开核验",
+      "coverage": "pending",
+      "automatedEvidence": "unbound"
     },
     {
       "scenario": "S3",

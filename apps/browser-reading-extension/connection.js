@@ -16,6 +16,10 @@ export function siteOrigin(value) {
 }
 
 export async function api(origin, action, payload, token) {
+  // Each deferred generation exchange must finish within Chrome's MV3 fetch limit.
+  const generation = action === 'practice/generate' || action === 'practice/generation';
+  const deferred = action === 'practice/generation' || (action === 'practice/generate' && payload?.deferred === true);
+  const signal = AbortSignal.timeout(deferred ? 20_000 : 70_000);
   const response = await fetch(`${origin}/api/browser-reading/${action}`, {
     method: 'POST',
     credentials: 'omit',
@@ -23,12 +27,14 @@ export async function api(origin, action, payload, token) {
     redirect: 'error',
     headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(70000),
+    signal,
   });
   const result = await response.json().catch(() => null);
+  if (generation) signal.throwIfAborted();
   if (!response.ok || result?.code !== 200) {
     const error = new Error(typeof result?.message === 'string' ? result.message : '请求失败，请重试');
     error.status = response.status;
+    if (generation && response.status === 503) error.errorCode = result?.errorCode;
     throw error;
   }
   return result.data;

@@ -9,6 +9,9 @@
   }).catch(() => { delete globalThis.englishWorldPractice; });
 
   function start(siteId) {
+    const generationWaitMs = 210_000;
+    const pollIntervalMs = 2_500;
+    const quotaHint = '今日 AI 使用额度已用完，请联系管理员调整或等待额度恢复。';
     const sheet = new CSSStyleSheet();
     sheet.replaceSync(`
       :host{all:initial!important;color-scheme:light!important}
@@ -267,7 +270,14 @@
       g.panel.scrollIntoView({ block: 'nearest' });
     }
 
+    function cancelGeneration(g) {
+      clearTimeout(g.pollTimer);
+      clearTimeout(g.generationTimer);
+      g.generationTimer = null;
+    }
+
     function resetExercise(g) {
+      cancelGeneration(g);
       // crypto.randomUUID is restricted to secure contexts. Ordinary HTTP
       // articles still have getRandomValues and need the same v4 retry identity.
       const bytes = crypto.getRandomValues(new Uint8Array(16));
@@ -296,11 +306,17 @@
     function failure(result) {
       if (result.unsupported) return '当前学习站点暂不支持段落练习，仍可右键查词。';
       if (result.status === 404) return '练习已过期，请重新练习。';
-      if (result.status === 429) return '请求较多，请稍后重试。';
+      if (result.status === 429) {
+        if (result.error === '已达到 AI 使用限额，请联系管理员调整或等待额度恢复') return quotaHint;
+        if (result.error === 'AI服务繁忙，请稍后重试' || result.error === '请求过于频繁，请一分钟后再试') {
+          return result.error + '。';
+        }
+        return '请求较多，请稍后重试。';
+      }
       return /[\u4e00-\u9fff]/.test(result.error) ? result.error : '请求失败，请稍后重试。';
     }
 
-    async function generate(g) {
+    function generate(g) {
       if (g.busy) return;
       if (g.text.length > 6000 || (g.text.match(/[a-z]+/gi)?.length ?? 0) < 30 ||
         [...new Intl.Segmenter('en', { granularity: 'sentence' }).segment(g.text)].length < 2) {
@@ -310,8 +326,43 @@
       g.busy = 'generate';
       g.error = '';
       render(g);
-      const result = await send(g, 'generate', { text: g.text, requestId: g.requestId });
-      if (!result) return;
+      // Keep the wait in the article, not in a long-lived service worker fetch.
+      // Each check goes through the worker's current site and account checks.
+      const requestId = g.requestId;
+      const deadline = Date.now() + generationWaitMs;
+      const timeout = { error: '等待出题超时，可能已消耗 AI 额度。请勿连续重试。' };
+      const timer = setTimeout(() => finish(timeout), generationWaitMs);
+      g.generationTimer = timer;
+
+      function current() {
+        if (g.generationTimer !== timer) return false;
+        if (g.p.isConnected && g.url === location.href) return true;
+        forget(g);
+        mark(g.p);
+        return false;
+      }
+
+      function finish(result) {
+        if (!current()) return;
+        cancelGeneration(g);
+        completeGeneration(g, result);
+      }
+
+      async function request(poll) {
+        if (!current()) return;
+        if (Date.now() >= deadline) return finish(timeout);
+        const result = poll
+          ? await send(g, 'generation', { requestId })
+          : await send(g, 'generate', { text: g.text, requestId });
+        if (!result || !current()) return;
+        if (Date.now() >= deadline) return finish(timeout);
+        if (result.data?.pending === true) g.pollTimer = setTimeout(() => request(true), pollIntervalMs);
+        else finish(result);
+      }
+      request(false);
+    }
+
+    function completeGeneration(g, result) {
       g.busy = null;
       if (result.data?.questions?.length === 2 && result.data.sessionId &&
           Array.isArray(result.data.sentences) && result.data.questions.every((q, i) =>
@@ -494,9 +545,9 @@
       const content = node(panel, 'div', g.results ? 'content reviewed' : 'content');
       if (!g.exercise) {
         const loading = g.busy === 'generate';
-        const status = node(content, 'div', loading ? 'status' : 'status error', loading ? '正在生成两道练习题…' : g.error);
+        const status = node(content, 'div', loading ? 'status' : 'status error', loading ? '正在出题，可继续阅读。' : g.error);
         status.setAttribute('role', 'status');
-        if (!loading) button(status, '', '重试', () => generate(g));
+        if (!loading) button(status, '', g.error === quotaHint ? '额度恢复后重试' : '重试', () => generate(g));
         return;
       }
       g.exercise.questions.forEach((q, i) => {
@@ -531,6 +582,7 @@
     }
 
     function forget(g) {
+      cancelGeneration(g);
       if (g === active) collapse(false);
       if (g === focused) focused = null;
       if (g.addedTab && g.p.getAttribute('tabindex') === '0') g.p.removeAttribute('tabindex');
@@ -589,6 +641,13 @@
     }
     window.addEventListener('focus', scheduleSync, { signal });
     document.addEventListener('visibilitychange', scheduleSync, { signal });
+    window.addEventListener('pagehide', () => {
+      for (const g of [...groups.values()]) {
+        if (g.busy !== 'generate') continue;
+        forget(g);
+        mark(g.p);
+      }
+    }, { signal });
     window.addEventListener('pageshow', async event => {
       if (!event.persisted) return;
       const state = await chrome.runtime.sendMessage({ kind: 'practice/init' }).catch(() => null);
@@ -596,7 +655,7 @@
       else scheduleSync();
     }, { signal });
     function onMessage(message) {
-      if (message?.kind === 'practice-stop' && message.siteId === siteId) stop(false);
+      if (message?.kind === 'reading-reset' || (message?.kind === 'practice-stop' && message.siteId === siteId)) stop(false);
     }
     chrome.runtime.onMessage.addListener(onMessage);
     function stop(disconnected) {

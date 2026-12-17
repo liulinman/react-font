@@ -7,12 +7,14 @@ const host = 'https://press.example/*';
 const extension = 'chrome-extension://test/';
 const page = origin + '/articles/45?ref=politics&utm_source=email';
 const article = { tab: { id: 1 }, frameId: 0, url: page };
+const deferredAccess = { authorized: true, supportsDeferred: true };
 type Sender = Partial<typeof article>;
 type Reply = { ok?: boolean; siteId?: string; error?: string; data?: unknown; disconnected?: boolean; unsupported?: boolean };
 type Receive = (m: object, s: Sender, reply: (result: Reply) => void) => boolean;
 type Store = Record<string, unknown>;
 
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.resetModules();
 });
@@ -52,7 +54,7 @@ async function setup(scoped = true) {
   const response = (data: unknown, status = 200) => new Response(JSON.stringify({ code: status, data }), { status });
   const fetch = vi.fn(async (path: string, options: RequestInit) => {
     expect(options.method).toBe('POST');
-    return response(path.endsWith('/access') ? { authorized: true } : { ok: true });
+    return response(path.endsWith('/access') ? deferredAccess : { ok: true });
   });
   vi.stubGlobal('fetch', fetch);
   await Object.values(worker)[0]();
@@ -102,7 +104,7 @@ it('checks access before sending only the selected text and binds the reply to t
   const generate = { kind: 'practice/generate', siteId, payload: { text: 'One paragraph', requestId: 'r1', url: page, title: 'private' } };
   await route(generate);
   expect(fetch.mock.calls.map(([url]) => url.split('/').pop())).toEqual(['access', 'generate']);
-  expect(payloads()).toEqual([{}, { text: 'One paragraph', requestId: 'r1' }]);
+  expect(payloads()).toEqual([{}, { text: 'One paragraph', requestId: 'r1', deferred: true }]);
   expect(fetch.mock.calls[1][1]).toMatchObject({ credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer' });
   fetch.mockImplementationOnce(async () => {
     session.readingSession = { origin: learning, accessToken: 'second', scope: 'paragraph-practice', practiceKey: 'two' };
@@ -111,6 +113,89 @@ it('checks access before sending only the selected text and binds the reply to t
   expect((await route(generate)).disconnected).toBe(true);
   expect(payloads()).toHaveLength(3);
   expect((await init()).siteId).toBeFalsy();
+});
+
+it.each([undefined, false, 'true'])('keeps the original payload and timeout when supportsDeferred is %s', async supportsDeferred => {
+  const { route, optIn, init, fetch, response, payloads } = await setup();
+  await optIn(true);
+  const { siteId } = await init();
+  const timeouts = vi.spyOn(AbortSignal, 'timeout');
+  const payload = { text: 'One paragraph', requestId: 'r1' };
+  const data = { sessionId: 'legacy' };
+  fetch.mockResolvedValueOnce(response({ authorized: true, supportsDeferred })).mockResolvedValueOnce(response(data));
+  expect(await route({ kind: 'practice/generate', siteId, payload: { ...payload, deferred: true } })).toEqual({ data });
+  expect(payloads()).toEqual([{}, payload]);
+  expect(timeouts.mock.calls).toEqual([[70000], [70000]]);
+});
+
+it('does not poll an unadvertised pending response or resubmit after a failed deferred request', async () => {
+  const { route, optIn, init, fetch, response, payloads } = await setup();
+  await optIn(true);
+  const { siteId } = await init();
+  const payload = { text: 'One paragraph', requestId: 'r1' };
+  const generate = { kind: 'practice/generate', siteId, payload };
+  fetch.mockResolvedValueOnce(response({ authorized: true })).mockResolvedValueOnce(response({ pending: true }));
+  expect(await route(generate)).toEqual({ unsupported: true });
+  fetch.mockResolvedValueOnce(response(deferredAccess)).mockResolvedValueOnce(response({}, 400));
+  expect(await route(generate)).toMatchObject({ status: 400 });
+  expect(payloads()).toEqual([{}, payload, {}, { ...payload, deferred: true }]);
+});
+
+it('uses short generation requests and polls only by id under the original grant', async () => {
+  const { route, optIn, init, fetch, session, response, payloads } = await setup();
+  await optIn(true);
+  const { siteId } = await init();
+  const timeouts = vi.spyOn(AbortSignal, 'timeout');
+  const payload = { requestId: 'r1', text: 'One paragraph', url: page, title: 'private' };
+  const check = { kind: 'practice/generation', siteId, payload };
+  fetch.mockResolvedValueOnce(response(deferredAccess)).mockResolvedValueOnce(response({ pending: true }));
+  expect(await route({ kind: 'practice/generate', siteId, payload })).toEqual({ data: { pending: true } });
+  fetch.mockResolvedValueOnce(response({ sessionId: 's' }));
+  expect(await route(check)).toEqual({ data: { sessionId: 's' } });
+  expect(fetch.mock.calls.map(([url]) => url.split('/').pop())).toEqual(['access', 'generate', 'generation']);
+  expect(payloads()).toEqual([{}, { text: payload.text, requestId: 'r1', deferred: true }, { requestId: 'r1' }]);
+  await route({ kind: 'explain', payload: { englishWord: 'bank' } });
+  expect(timeouts.mock.calls).toEqual([[70000], [20000], [20000], [70000]]);
+  fetch.mockImplementationOnce(async () => {
+    session.readingSession = { origin: learning, accessToken: 'second', scope: 'paragraph-practice', practiceKey: 'two' };
+    return response({ sessionId: 'private' });
+  });
+  expect(await route(check)).toEqual({ disconnected: true });
+  expect(await route(check)).toEqual({ disconnected: true });
+  expect(fetch).toHaveBeenCalledTimes(5);
+});
+
+it('reports a timed out poll without resubmitting the paragraph and stops on revoked access', async () => {
+  const { route, optIn, init, fetch, response, session, payloads } = await setup();
+  await optIn(true);
+  const { siteId } = await init();
+  const check = { kind: 'practice/generation', siteId, payload: { requestId: 'r1' } };
+  fetch.mockRejectedValueOnce(new DOMException('Timed out', 'TimeoutError'));
+  expect((await route(check)).error).toMatch(/超时.*可能已消耗.*额度.*请勿连续重试/);
+  fetch.mockResolvedValueOnce(response({}, 401));
+  expect((await route(check)).disconnected).toBe(true);
+  expect(session.readingSession).toBeUndefined();
+  expect(payloads()).toEqual([{ requestId: 'r1' }, { requestId: 'r1' }]);
+});
+
+it.each([
+  ['TIMEOUT', /超时.*可能已消耗.*额度.*请勿连续重试/],
+  ['QUALITY', /质量检查.*换一段/],
+  ['FORMAT', /格式异常/],
+  ['LENGTH', /输出上限.*缩短/],
+  ['UNAVAILABLE', /暂不可用/],
+])('explains the safe %s code on initial generation and status checks', async (reason, hint) => {
+  const { route, optIn, init, fetch, response } = await setup();
+  await optIn(true);
+  const { siteId } = await init();
+  const failure = () => new Response(JSON.stringify({
+    code: 503, message: 'Internal server error', errorCode: 'LEARNING_PRACTICE_' + reason,
+  }), { status: 503 });
+  fetch.mockResolvedValueOnce(response(deferredAccess)).mockResolvedValueOnce(failure()).mockResolvedValueOnce(failure());
+  const payload = { text: 'One paragraph', requestId: 'r1' };
+  expect((await route({ kind: 'practice/generate', siteId, payload })).error).toMatch(hint);
+  expect((await route({ kind: 'practice/generation', siteId, payload })).error).toMatch(hint);
+  expect(fetch).toHaveBeenCalledTimes(3);
 });
 
 it('does not send a paragraph to a revoked or unsupported backend', async () => {

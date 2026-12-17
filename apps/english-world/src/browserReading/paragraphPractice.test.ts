@@ -19,7 +19,7 @@ const results = [
   { id: 'second', choice: 0, key: 0, saved: false, why: '推断乙', refs: [2, 3] },
 ];
 
-type Message = { kind: string; payload?: { text?: string; saved?: boolean }; siteId: string };
+type Message = { kind: string; payload?: { text?: string; requestId?: string; saved?: boolean }; siteId: string };
 type Listener = (message: Message) => void;
 let receive: Listener | undefined;
 const siteId = 'only-this-website';
@@ -74,6 +74,7 @@ afterEach(() => {
   window.getSelection()?.removeAllRanges();
   roots.clear();
   highlights.clear();
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -149,6 +150,100 @@ it('retries the same generation, ignores late responses and retains per-paragrap
   trigger('b').click();
   expect(panel().querySelector('.tf input:checked')).not.toBeNull();
   expect(send).toHaveBeenCalledTimes(4);
+});
+
+async function pendingExercise() {
+  const send = await load();
+  vi.useFakeTimers();
+  send.mockResolvedValue({ data: { pending: true } });
+  row('a').focus();
+  trigger('a').click();
+  await vi.advanceTimersByTimeAsync(0);
+  return send;
+}
+
+it('keeps one generation across collapse and polls by id until the questions are ready', async () => {
+  const send = await pendingExercise();
+  expect(panel().querySelector('.status')?.textContent).toBe('正在出题，可继续阅读。');
+  const requestId = send.mock.calls[1][0].payload!.requestId;
+  click('.collapse');
+  trigger('a').click();
+  await vi.advanceTimersByTimeAsync(2499);
+  expect(send).toHaveBeenCalledTimes(2);
+  await vi.advanceTimersByTimeAsync(1);
+  send.mockResolvedValueOnce({ data: exercise });
+  await vi.advanceTimersByTimeAsync(2500);
+  expect(send.mock.calls.slice(2).map(([m]) => [m.kind, m.payload])).toEqual([
+    ['practice/generation', { requestId }], ['practice/generation', { requestId }],
+  ]);
+  expect(panel().querySelectorAll('fieldset')).toHaveLength(2);
+  await vi.advanceTimersByTimeAsync(5000);
+  expect(send).toHaveBeenCalledTimes(4);
+});
+
+it('stops after 210 seconds and waits for an explicit retry', async () => {
+  const send = await pendingExercise();
+  await vi.advanceTimersByTimeAsync(209999);
+  expect(panel().querySelector('.status button')).toBeNull();
+  await vi.advanceTimersByTimeAsync(1);
+  expect(panel().textContent).toMatch(/超时.*可能已消耗.*额度.*请勿连续重试/);
+  await vi.advanceTimersByTimeAsync(5000);
+  expect(send.mock.calls.filter(([m]) => m.kind === 'practice/generate')).toHaveLength(1);
+  expect(send.mock.calls.filter(([m]) => m.kind === 'practice/generation')).toHaveLength(83);
+  click('.status button');
+  expect(send.mock.calls[send.mock.calls.length - 1]).toEqual(send.mock.calls[1]);
+});
+
+it('ignores a poll that arrives after the deadline even during an explicit retry', async () => {
+  const send = await pendingExercise();
+  let resolve!: (value: unknown) => void;
+  send.mockImplementationOnce(() => new Promise(accept => { resolve = accept; }));
+  await vi.advanceTimersByTimeAsync(210000);
+  expect(panel().textContent).toContain('超时');
+  click('.status button');
+  resolve({ data: exercise });
+  await vi.advanceTimersByTimeAsync(0);
+  expect(panel().querySelector('.status')?.textContent).toBe('正在出题，可继续阅读。');
+  expect(panel().querySelector('fieldset')).toBeNull();
+});
+
+it('stops on a generation error and leaves the decision to retry to the reader', async () => {
+  const send = await pendingExercise();
+  send.mockResolvedValueOnce({ status: 503, error: '题目未通过质量检查，请换一段。' });
+  await vi.advanceTimersByTimeAsync(15000);
+  expect(panel().textContent).toContain('未通过质量检查');
+  expect(panel().querySelector('.status button')?.textContent).toBe('重试');
+  expect(send).toHaveBeenCalledTimes(3);
+});
+
+it.each([
+  ['已达到 AI 使用限额，请联系管理员调整或等待额度恢复', '今日 AI 使用额度已用完，请联系管理员调整或等待额度恢复。', '额度恢复后重试'],
+  ['AI服务繁忙，请稍后重试', 'AI服务繁忙，请稍后重试。', '重试'],
+  ['请求过于频繁，请一分钟后再试', '请求过于频繁，请一分钟后再试。', '重试'],
+  ['未公开的内部原因', '请求较多，请稍后重试。', '重试'],
+])('shows safe 429 guidance for %s and does not auto-retry', async (error, message, button) => {
+  const send = await pendingExercise();
+  send.mockResolvedValueOnce({ status: 429, error });
+  await vi.advanceTimersByTimeAsync(65000);
+  expect(panel().querySelector('.status')?.textContent).toBe(message + button);
+  expect(send).toHaveBeenCalledTimes(3);
+});
+
+it.each(['disable', 'logout', 'navigation', 'pagehide', 'removed'])('abandons pending polls on %s', async reason => {
+  const send = await pendingExercise();
+  const previous = location.href;
+  try {
+    if (reason === 'disable') receive!({ kind: 'practice-stop', siteId });
+    if (reason === 'logout') receive!({ kind: 'reading-reset', siteId });
+    if (reason === 'navigation') history.pushState(null, '', '/other');
+    if (reason === 'pagehide') window.dispatchEvent(new Event('pagehide'));
+    if (reason === 'removed') row('a').remove();
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(document.querySelector('[data-ew-practice]')).toBeNull();
+  } finally {
+    history.replaceState(null, '', previous);
+  }
 });
 
 it('submits both choices once, keeps them on failure and toggles native highlights without modifying links', async () => {

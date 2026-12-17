@@ -78,7 +78,14 @@ function articleLink(value, anchor) {
   } catch { /* The question remains saveable without a link. */ }
 }
 
-const practiceActions = ['practice/init', 'practice/generate', 'practice/grade', 'practice/save', 'practice/status', 'practice/library'];
+const practiceActions = ['practice/init', 'practice/generate', 'practice/generation', 'practice/grade', 'practice/save', 'practice/status', 'practice/library'];
+const generationErrors = new Map([
+  ['LEARNING_PRACTICE_TIMEOUT', '出题超时，结果尚未确认，可能已消耗 AI 额度。请勿连续重试。'],
+  ['LEARNING_PRACTICE_QUALITY', '题目未通过质量检查，请重试或换一段正文。'],
+  ['LEARNING_PRACTICE_FORMAT', '出题服务返回格式异常，请稍后重试。'],
+  ['LEARNING_PRACTICE_LENGTH', '生成达到输出上限，请缩短段落后重试。'],
+  ['LEARNING_PRACTICE_UNAVAILABLE', '出题服务暂不可用，请稍后重试。'],
+]);
 
 async function practice(message, sender) {
   const origin = new URL(sender.url).origin;
@@ -96,6 +103,10 @@ async function practice(message, sender) {
       if (access?.authorized !== true) return { unsupported: true };
       if ((await currentSite(origin)).siteId !== siteId) return { disconnected: true };
       payload = { text, requestId };
+      // Older sites reject unknown fields. Negotiate before sending the text once.
+      if (access.supportsDeferred === true) payload.deferred = true;
+    } else if (message.kind === 'practice/generation') {
+      payload = { requestId };
     } else if (message.kind === 'practice/grade') {
       payload = { sessionId, answers };
     } else if (message.kind === 'practice/save') {
@@ -109,8 +120,15 @@ async function practice(message, sender) {
     }
     const data = await call(message.kind, payload);
     if ((await currentSite(origin)).siteId !== siteId) return { disconnected: true };
+    if (message.kind === 'practice/generate' && !payload.deferred && data?.pending === true) return { unsupported: true };
     return { data };
   } catch (error) {
+    if (error.name === 'TimeoutError' && ['practice/generate', 'practice/generation'].includes(message.kind)) {
+      return { error: generationErrors.get('LEARNING_PRACTICE_TIMEOUT') };
+    }
+    if (generationErrors.has(error.errorCode)) {
+      return { status: error.status, error: generationErrors.get(error.errorCode) };
+    }
     if ([401, 403].includes(error.status)) {
       if ((await currentSite(origin)).siteId === siteId) {
         if (error.status === 401) await chrome.storage.session.remove('readingSession');

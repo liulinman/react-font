@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "minimum_chrome_version": "106",
   "name": "English World 阅读查词",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxxo/yyHQCB3jniarO1Ire4KNMLb5qb5ztLB6TFANWbmayzulGY3qXWDmZoTsp/zt0iwE/NpOsoMnsO0EM/Sks8ZaSZ3Z3jJp6nY51m223kup8wHeAnhiPnFcxDkYfHeK+G3YV3dlnAVw1W1/QoIq4uyc4d1v9RXE8vGtZvOtaqYlMV3aACFoPYNJXQL7VOraA7prZu+Faw1nOw3KosOsQd57AvTVdFMlvCpIinxnaiFr79jI4P85AfnXvBp51DeTpa2zRCHSo+qTpZgHax2t5FNtJgZFzoc+m4u22ab1ftZyTeb2pVee0t7/3TjwAkm7FsfyhDTeGhVR37OZbGp0xQIDAQAB",
   "permissions": [
     "contextMenus",

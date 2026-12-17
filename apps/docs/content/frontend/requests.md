@@ -45,16 +45,28 @@ listeningFetch 的调用者得到 data 内对象。若 HTTP 200 但 code=500，�
 0.1.0 和 0.2.0 点击收藏后，扩展调用 `/api/browser-reading/save`，提交服务端返回的预览标识。词条和首次引用在同一数据库事务中保存；已有词条只追加引用。词库通过 `GET /api/browser-reading/words/:wordId/sources` 读取当前账号的出处。扩展授权依靠一次性授权码和 PKCE，扩展后台持有仅用于查词和收词的凭据，关闭浏览器会清除本地的会话凭据。
 
 
-### 阅读扩展 0.4.0 的段落练习与收藏
+### 阅读扩展 0.4.1 的段落练习与收藏 {#阅读扩展-0-4-0-的段落练习与收藏}
 
 查一个词和上传整段正文涉及不同的授权范围。旧连接保持原权限。用户在学习站点同意段落练习后，授权码才携带 `paragraph-practice` 范围。在扩展工具栏开启某个网站，只会在该站点本地识别英文段落。
 
 | 操作 | 接口与数据范围 |
 | --- | --- |
-| 练这段 | 先向 `/api/browser-reading/practice/access` 发送空对象核对授权。通过后，`practice/generate` 接收当前段落和请求编号。模型只收到按句切分的这段文字。 |
+| 练这段 | 先向 `/api/browser-reading/practice/access` 发送空对象核对授权。通过后，`practice/generate` 接收当前段落和请求编号。拟题时只向模型提供分句后的本段文字。 |
 | 提交答案 | `practice/grade` 接收练习编号和两项选择。服务端固定首次提交结果，返回正确选项、中文解析和原句序号。Redis 临时练习最多保存 24 小时。 |
 | 收藏 | `practice/save` 接收练习编号、单题编号、收藏状态和可选的原文链接。服务端从已判分的练习中取题，在同一事务中写入单题快照及首次作答。取消后保留历史以便撤销。 |
 | 网站重做 | 登录态下的 `/api/browser-reading/favorites` 列表和单题详情不含答案。提交 `/:id/attempt` 按原答案判分，使用请求编号防止重试重复计次。直接看解析使用 `/:id/review`，不新增作答。 |
+
+[Chrome 扩展的后台服务](https://developer.chrome.com/docs/extensions/develop/concepts/service-workers/lifecycle)等待一次 `fetch()` 响应超过 30 秒时可能被终止。0.4.1 把等待过程拆成多次短请求。以下接口都位于 `/api/browser-reading/` 下。
+
+1. 0.4.1 扩展从 `POST practice/access` 收到 `{ authorized: true, supportsDeferred: true }` 后，向 `POST practice/generate` 提交 `{ text, requestId, deferred: true }`。服务端能在 10 秒内完成就直接返回题组，仍在生成时返回 `{ pending: true }`。
+2. 每次收到 `pending` 后，扩展等待 2.5 秒，再向 `POST practice/generation` 提交 `{ requestId }`。服务端重新校验练习授权，只查询本人的结果。轮询不重传正文，不调用模型。收到题组或错误后停止。
+3. 两个接口的单次请求各限 20 秒。扩展从点击「练这段」起最多等待 210 秒。超时后不会自动重试，后台已发起的调用仍可能消耗额度。
+
+旧版后端仅返回 `{ authorized: true }` 时，扩展省略 `deferred`，按原流程同步取题。旧扩展连接新版后端时也沿用同步调用。`deferred` 只改变扩展等待结果的方式。以配置了 Flash 的站点为例，两种请求均使用普通模式。
+
+在 `apps/browser-reading-extension/` 中，`practice.js` 安排轮询，`background.js` 检查站点和会话，`connection.js` 控制单次请求的超时。后端 `src/interface/english/browser-reading-practice.service.ts` 在 Redis 中按账号和请求编号保留 240 秒的生成标记，避免重复启动。成功后临时练习保留 24 小时，查询和交卷都不续期。失败时仅缓存段落摘要和错误类别，保留 240 秒。
+
+服务器筛选候选后，最多再向同一模型发一次[独立复核请求](/ai/deepseek#阅读扩展的跨句推断与盲审)。这次提供原段分句和候选题型、题干、选项，不附预设答案、解析、依据索引、网页标题、网址或账号信息。两次调用分别使用原有 AI 额度。复核失败时不展示部分题目。
 
 例如原文说有 420 人领了公交优惠，同时停车场每天少了 300 车次。两组数据没有关联到具体个人，不能据此推断领优惠的人中多数以前开车。提交后能看到 NOT GIVEN 及对应的两句依据。只收藏这道判断题，网站就只留下这一题。原段、选项和判分依据来自收藏时的快照，重做不消耗 AI 额度。
 

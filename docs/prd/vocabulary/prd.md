@@ -9,7 +9,7 @@
 - [单词 MCP 与授权管理](features/mcp-access/prd.md)（`vocabulary/mcp-access`）
 - [桌面词典式词库与文档式知识笔记](features/dictionary-workspace/prd.md)（`vocabulary/dictionary-workspace`）
 
-- [Chrome 阅读查词、网页引用、段落练习与好题收藏](features/browser-reading-extension/prd.md)（`vocabulary/browser-reading-extension`，0.4.0 段落练习、插件收藏与网站复习，关联阅读练习）
+- [Chrome 阅读查词、网页引用、段落练习与好题收藏](features/browser-reading-extension/prd.md)（`vocabulary/browser-reading-extension`，关联阅读练习。0.4.1 优化跨句推断和出题复核，使用 Flash 普通模式，放宽判断题的引用要求，目标 IELTS 阅读 6.5–7）
 
 - [单词复习资料下载](features/word-review-download/prd.md)（`vocabulary/word-review-download`）
 
