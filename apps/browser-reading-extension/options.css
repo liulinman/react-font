@@ -114,7 +114,7 @@ figcaption span { color: var(--ew-text-secondary); font-size: 13px; }
   .panel { padding: 20px; }
   .controls { gap: 8px; }
   input { flex-basis: 100%; }
-  button { flex: 1; }
+  .controls button { flex: 1; }
   #status { align-items: flex-start; flex-direction: column; }
   figure { padding: 12px; }
 }

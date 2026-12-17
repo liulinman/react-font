@@ -14,7 +14,7 @@ const base64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes)))
 const random = () => base64url(crypto.getRandomValues(new Uint8Array(32)));
 
 async function refresh() {
-  const { origin, accessToken, scope } = await connection();
+  const { origin, accessToken, scope, practiceKey } = await connection();
   const connected = Boolean(accessToken);
   if (origin) field.value = origin;
   field.readOnly = connected;
@@ -24,8 +24,8 @@ async function refresh() {
   status.dataset.state = connected ? 'connected' : 'disconnected';
   statusTitle.textContent = connected ? '已连接' : '尚未连接';
   statusDetail.textContent = !connected ? '登录并授权后即可在网页查词。'
-    : scope === 'paragraph-practice' ? '已支持查词和段落练习。在阅读网页的工具栏中开启练习。'
-    : '可以查词。段落练习需重新授权并连接支持该功能的站点。';
+    : scope === 'paragraph-practice' && practiceKey ? '已支持查词和段落练习。在阅读网页的工具栏中开启练习。'
+    : '当前可查词。点「重新授权」，选择「允许查词、收词和段落练习」。';
 }
 
 function showFeedback(message = '', isError = false) {
@@ -75,7 +75,8 @@ form.addEventListener('submit', async (event) => {
     if (scope === 'paragraph-practice') Object.assign(readingSession, { scope, practiceKey: crypto.randomUUID() });
     await chrome.storage.session.set({ readingSession });
     await refresh();
-    showFeedback();
+    showFeedback(scope === 'paragraph-practice' ? ''
+      : '本次仅授权了查词。请重新授权，在授权窗口按 ⌘ + Shift + R（Windows 或 Linux 用 Ctrl + Shift + R）刷新。若仍没有段落练习，请确认学习站点支持此功能。');
   } catch (error) {
     showFeedback(error.message || '连接失败，请重试。', true);
   } finally {

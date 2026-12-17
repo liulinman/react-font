@@ -10,20 +10,50 @@
 </head>
 <body>
   <header class="brand">
-    <img src="icons/freewing-32.png" width="26" height="26" alt="">
+    <img src="icons/freewing-48.png" width="26" height="26" alt="">
     <strong>English World</strong>
-    <button id="settings">账号设置</button>
+    <button id="settings" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9.5 3.5 10 2h4l.5 1.5 2.2 1.3 1.7-.3 2 3.5-1.2 1.3V12l1.2 1.3-2 3.5-1.7-.3-2.2 1.3-.5 1.5h-4l-.5-1.5-2.2-1.3-1.7.3-2-3.5L4.8 12V9.3L3.6 8l2-3.5 1.7.3Z" transform="translate(0 1.35)"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+      账号设置
+    </button>
   </header>
   <main>
     <div class="row">
       <h1>本站段落练习</h1>
+      <span id="state" aria-hidden="true"></span>
       <button id="practice-toggle" role="switch" aria-checked="false" aria-label="本站段落练习"
-        aria-describedby="site privacy" disabled></button>
+        aria-describedby="site message" hidden disabled></button>
+      <button id="connect" hidden>连接账号</button>
     </div>
-    <p id="site"></p>
-    <p id="privacy">开启后允许扩展在本站识别英文段落。只有点击「练这段」，才把这段正文发给学习站点和 AI。主动收藏时保存本题、原段、作答记录和安全的原文链接。</p>
-    <p id="message" role="status" aria-live="polite">正在读取状态…</p>
+    <p id="site" dir="ltr"></p>
+    <div class="tip">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>
+      </svg>
+      <p id="message" role="status" aria-live="polite">正在读取状态…</p>
+    </div>
   </main>
-  <footer>查词照旧，选中单词后点右键即可。</footer>
+  <footer>
+    <div class="row">
+      <span id="lookup">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="5" y="2" width="14" height="20" rx="7"/>
+          <path d="M12 2v8M5 10h14"/>
+        </svg>
+        选中单词，右键查词
+      </span>
+      <button id="more" aria-controls="privacy" aria-expanded="false">
+        隐私说明
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+    </div>
+    <div id="privacy" hidden>
+      <p>开启后，扩展只在本机识别本站的英文段落。点击「练这段」才会把这一段发给学习站点和 AI 出题，使用你的 AI 额度。</p>
+      <p>点击收藏才会保存该题、原段、作答记录和可用的原文链接。原文链接不会发给出题 AI。</p>
+    </div>
+  </footer>
 </body>
 </html>

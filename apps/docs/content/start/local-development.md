@@ -76,19 +76,22 @@ pnpm build
 
 ## 调试 Chrome 阅读扩展
 
-[下载 0.4.1 阅读扩展](https://124.223.157.129/docs/downloads/english-world-reading-extension-0.4.1.zip) · 旧版下载 [0.4.0](https://124.223.157.129/docs/downloads/english-world-reading-extension-0.4.0.zip) / [0.3.0](https://124.223.157.129/docs/downloads/english-world-reading-extension-0.3.0.zip) / [0.2.0](https://124.223.157.129/docs/downloads/english-world-reading-extension-0.2.0.zip) / [0.1.0](https://124.223.157.129/docs/downloads/english-world-reading-extension-0.1.0.zip)
+[下载 0.4.2 阅读扩展](/downloads/english-world-reading-extension-0.4.2.zip) · 历史版本 [0.4.1](/downloads/english-world-reading-extension-0.4.1.zip) / [0.4.0](/downloads/english-world-reading-extension-0.4.0.zip) / [0.3.0](/downloads/english-world-reading-extension-0.3.0.zip) / [0.2.0](/downloads/english-world-reading-extension-0.2.0.zip) / [0.1.0](/downloads/english-world-reading-extension-0.1.0.zip)
 
-解压后在 `chrome://extensions` 开启开发者模式，选择「加载已解压的扩展程序」，打开包含 `manifest.json` 的目录。升级前备份旧版目录，用新版文件替换原加载目录里的文件，点击重新加载，刷新阅读页。点击工具栏图标，选择「连接账号」或「账号设置」，确认版本为 v0.4.1，连接已升级的学习站点。各版本共用一个扩展 ID，切回旧版不会恢复已覆盖的笔记。
+解压后在 `chrome://extensions` 开启开发者模式，选择「加载已解压的扩展程序」，打开包含 `manifest.json` 的目录。升级前备份旧版目录，用新版文件替换原加载目录里的文件，点击重新加载，刷新阅读页。在扩展的账号设置中核对版本号。各版本共用一个扩展 ID，切回旧版不会恢复已覆盖的笔记。
 
-### 阅读扩展 0.4.1 的段落练习 {#阅读扩展-0-4-0-的段落练习}
+### 阅读扩展的段落练习 {#阅读扩展-0-4-0-的段落练习}
 
-从旧版升级后，在「账号设置」中重新授权。打开英文文章，点击扩展图标，开启「本站段落练习」并允许访问本站。把鼠标移到正文段或用 Tab 聚焦，点击段末的「练这段」。选中文字时入口隐藏，右键查词保持原样。重新授权或重启浏览器后，需要再次开启本站练习。
+1. **连接账号。** 在文章页点扩展图标。首次使用点「连接账号」，填写学习站点地址。如果已经能查词但无法开启练习，点 0.4.2 弹窗中的「去授权」（0.4.1 点「账号设置」），再点「重新授权」。
+2. **核对授权范围。** 在学习站点确认「允许查词、收词和段落练习」。若只显示「允许查词和收词」，在授权窗口按 `⌘ + Shift + R`（Windows 或 Linux 用 `Ctrl + Shift + R`）强制刷新。仍看不到练习时，参见[授权页更新方法](/deploy/stale-page#reading-extension-consent)。
+3. **开启本站练习。** 回到英文文章，点扩展图标，核对域名。0.4.2 弹窗底部可展开「隐私说明」，查看哪些内容会发送或保存。打开「本站段落练习」并允许访问本站。重新授权或重启浏览器后，需要再次开启。
+4. **找到入口。** 把鼠标移到正文段或用 Tab 聚焦，点击段末的「练这段」。选中文字时入口隐藏，右键查词保持原样。
 
 选一段至少 30 个英文单词、包含两句以上完整信息、最多 6000 字符的正文。答完单选题和判断题再提交，点「看依据」对照原句。若提示信息不足，换一个有因果或转折关系的段落。浏览、悬停和选字不触发出题。
 
 点某一题旁的「收藏」，刷新原网页后到「阅读练习 → 自主练习 → 好题收藏」找回该题。试着先选一个答案，再点「阅读原文」。新标签页会打开来源文章，切回后可以继续作答。来源不可用时仍可根据快照复习。详见[出题和收藏的数据范围](/frontend/requests#阅读扩展-0-4-0-的段落练习与收藏)。
 
-0.4.1 支持查询出题进度，等待时可以继续阅读。后端已更新的站点也为 0.4.0 提供新的出题和复核逻辑，旧插件仍会同步等待。开发时可直接加载 `react-font/apps/browser-reading-extension/`，连接支持 `practice/generation` 的配套后端。
+从 0.4.1 起，扩展支持查询出题进度，等待时可以继续阅读。后端已更新的站点也为 0.4.0 提供新的出题和复核逻辑，旧插件仍会同步等待。开发时可直接加载 `react-font/apps/browser-reading-extension/`，连接支持 `practice/generation` 的配套后端。
 
 先在 `nestjs/` 运行 `pnpm exec jest --runInBand browser-reading-generator.service.spec.ts browser-reading-practice.service.spec.ts ai-provider-boundary.spec.ts`，再到 `react-font/apps/english-world/` 运行 `pnpm exec vitest run src/browserReading/paragraphPractice.test.ts src/browserReading/paragraphWorker.test.ts`。这些单测通过本地样例检查 Flash 普通模式的请求参数、[候选筛选和盲审](/ai/deepseek#阅读扩展的跨句推断与盲审)及等待流程，不会调用付费模型。
 

@@ -46,6 +46,14 @@
 实现位于 `apps/english-world/src/page/englishWorld/component/ApplicationUpdateCard.tsx`，读取现有活动锁；更新工具继续沿用 Service Worker 的检查、等待安装和用户确认激活流程。该入口不替代原生安装包升级，也不新增跨标签页活动锁。
 
 
+## 阅读扩展的授权页只显示查词和收词 {#reading-extension-consent}
+
+Chrome 工具栏弹窗由扩展提供，授权窗口由学习网站提供。扩展已经升级时，浏览器仍可能加载旧版授权页。一次 0.4.1 的排查中，扩展请求已包含 `scope=paragraph-practice`，窗口却只有「允许查词和收词」。在该窗口强制刷新后，按钮变为「允许查词、收词和段落练习」。
+
+遇到同样的情况，在授权窗口按 `⌘ + Shift + R`（Windows 或 Linux 用 `Ctrl + Shift + R`）。如果仍是旧页面，先完成正在进行的学习，再从[系统设置检查更新](#从设置进入检查更新)，点击「更新并打开登录页」。回到扩展的账号设置重新授权。若学习站点尚未部署段落练习，需要先升级站点。
+
+确认账号设置显示「已支持查词和段落练习」后，回原文页为目标网站[开启练习](/start/local-development#阅读扩展-0-4-0-的段落练习)。仅更新应用文件不会改变账号的授权范围。
+
 ## 下载文件被旧缓存接回平台
 
 Service Worker 的导航兜底也会拦截地址栏打开的 ZIP 链接。服务器返回 `application/zip` 并不代表已受旧 Worker 控制的浏览器能下载；如果 Worker 返回 `/index.html`，浏览器会打开学习平台。`apps/english-world/vite.config.ts` 将 `/downloads/` 加入导航排除规则。
