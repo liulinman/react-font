@@ -2,7 +2,7 @@
 
 0.4.0 · 交互稿 r04d · 2026-12-17 · 电脑端个人学习
 
-[插件收藏](prototype/index.html) · [网站复习](prototype/website.html) · [从文章开始](prototype/article.html) · [需求 FR-24 至 FR-30](../../../../../prd/vocabulary/features/browser-reading-extension/prd.md) · [交付记录](../../../../../delivery/2026-12-17-browser-reading-extension-r04/delivery.md)
+[插件收藏](prototype/index.html) · [网站复习](prototype/website.html) · [从文章开始](prototype/article.html) · [需求 FR-24 至 FR-30](../../../../../prd/vocabulary/features/browser-reading-extension/prd.md) · [实现复核](../../../../../../specs/007-browser-reading-extension/revisions/r04/review.md)
 
 ## 从收藏一道题到重新答对
 

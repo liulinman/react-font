@@ -2,7 +2,7 @@
 
 2026-12-17 · 0.4.0 需求阶段交互示意 r04b
 
-[打开可点击原型](prototype/index.html) · [需求 FR-16 至 FR-23](../../../../../prd/vocabulary/features/browser-reading-extension/prd.md) · [本轮记录](../../../../../delivery/2026-12-17-browser-reading-extension-r04/delivery.md)
+[打开可点击原型](prototype/index.html) · [需求 FR-16 至 FR-23](../../../../../prd/vocabulary/features/browser-reading-extension/prd.md) · [实现复核](../../../../../../specs/007-browser-reading-extension/revisions/r04/review.md)
 
 用户委托以方便、简洁为原则重新设计。保留 0.3.0 的查词入口，撤下双层菜单。学习者读完一段，只需点一下「练这段」。两题都在原段下方，按自己习惯的顺序作答，最后一起提交。一次完整练习从开始到交卷只需四次点击。
 

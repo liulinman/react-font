@@ -2,7 +2,7 @@
 
 0.4.0 · r04e · 2026-12-17
 
-[网站收藏列表](prototype/website.html) · [插件收藏](prototype/index.html) · [需求与验收](../../../../../prd/vocabulary/features/browser-reading-extension/prd.md) · [交付记录](../../../../../delivery/2026-12-17-browser-reading-extension-r04/delivery.md)
+[网站收藏列表](prototype/website.html) · [插件收藏](prototype/index.html) · [需求与验收](../../../../../prd/vocabulary/features/browser-reading-extension/prd.md) · [实现复核](../../../../../../specs/007-browser-reading-extension/revisions/r04/review.md)
 
 - 在[收藏列表](screenshots/library.png)的日期和作答次数旁点「阅读原文」。新标签页展示整篇文章。能可靠定位时，直接跳到收藏段落。
 - 在[重做](screenshots/retry.png)或[解析](screenshots/review.png)中，链接放在「收藏时的原段」右侧。打开原文章不提交答案、不计作答，原页保留筛选和未提交的选择。

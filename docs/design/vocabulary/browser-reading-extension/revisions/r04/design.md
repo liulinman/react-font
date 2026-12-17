@@ -4,7 +4,7 @@
 
 > 用户看过原型后反馈「这个交互不好」。以下记录保留供回看，具体交互尚未定稿，不作为开发依据。
 
-[打开可点击原型](prototype/index.html) · [需求 FR-16 至 FR-23](../../../../../prd/vocabulary/features/browser-reading-extension/prd.md) · [本轮交付](../../../../../delivery/2026-12-17-browser-reading-extension-r04/delivery.md)
+[打开可点击原型](prototype/index.html) · [需求 FR-16 至 FR-23](../../../../../prd/vocabulary/features/browser-reading-extension/prd.md) · [实现复核](../../../../../../specs/007-browser-reading-extension/revisions/r04/review.md)
 
 ## 读到一个词，或读完一段话
 
