@@ -9,7 +9,7 @@
 - [单词 MCP 与授权管理](features/mcp-access/prd.md)（`vocabulary/mcp-access`）
 - [桌面词典式词库与文档式知识笔记](features/dictionary-workspace/prd.md)（`vocabulary/dictionary-workspace`）
 
-- [Chrome 阅读查词与网页引用](features/browser-reading-extension/prd.md)（`vocabulary/browser-reading-extension`）
+- [Chrome 阅读查词、网页引用、段落练习与好题收藏](features/browser-reading-extension/prd.md)（`vocabulary/browser-reading-extension`，0.4.0 段落练习、插件收藏与网站复习，关联阅读练习）
 
 - [单词复习资料下载](features/word-review-download/prd.md)（`vocabulary/word-review-download`）
 

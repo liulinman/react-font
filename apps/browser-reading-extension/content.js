@@ -584,6 +584,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE. */
   }
 
   chrome.runtime.onMessage.addListener((message, _sender, reply) => {
+    if (message?.kind === 'reading-reset') close?.();
     if (message?.kind === 'read-selection') {
       show(message.selected);
       reply({ shown: true });

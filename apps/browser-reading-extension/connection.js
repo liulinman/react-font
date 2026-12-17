@@ -19,6 +19,7 @@ export async function api(origin, action, payload, token) {
   const response = await fetch(`${origin}/api/browser-reading/${action}`, {
     method: 'POST',
     credentials: 'omit',
+    referrerPolicy: 'no-referrer',
     redirect: 'error',
     headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     body: JSON.stringify(payload),

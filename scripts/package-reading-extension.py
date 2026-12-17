@@ -18,6 +18,8 @@ def main():
     files = {
         "manifest.json", "README.md", "options.js", "options.css",
         "connection.js", "content.js", manifest["options_page"],
+        manifest["action"]["default_popup"], "popup.js", "popup.css",
+        "practice.js", "practice-sites.js",
         manifest["background"]["service_worker"],
         *manifest["icons"].values(), *manifest["action"]["default_icon"].values(),
     }

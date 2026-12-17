@@ -16,7 +16,9 @@ export function BrowserReadingConnect() {
   const redirect = query.get('redirect') ?? '';
   const challenge = query.get('challenge') ?? '';
   const state = query.get('state') ?? '';
-  const valid = redirect === extensionCallback && opaque.test(challenge) && opaque.test(state);
+  const scope = query.get('scope');
+  const practice = scope === 'paragraph-practice';
+  const valid = (scope === null || practice) && redirect === extensionCallback && opaque.test(challenge) && opaque.test(state);
 
   if (valid && !auth.loading && !auth.isAuthenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />;
@@ -29,7 +31,7 @@ export function BrowserReadingConnect() {
       const result = await request<{ redirect: string }>({
         url: '/browser-reading/authorize',
         method: 'POST',
-        data: { redirect, challenge, state },
+        data: { redirect, challenge, state, ...(practice ? { scope } : {}) },
         config: { suppressErrorMessage: true },
       });
       const target = new URL(result.redirect);
@@ -48,9 +50,18 @@ export function BrowserReadingConnect() {
     <Card>
       <Typography.Title level={2}>连接阅读扩展</Typography.Title>
       {valid ? <>
-        <Typography.Paragraph>扩展只在你主动查词时发送选中的单词、原句和网页来源。点击保存后，引用才会写入你的个人词库。</Typography.Paragraph>
+        <Typography.Paragraph>主动查词时，扩展会发送选中的单词、原句和网页来源。点击保存后，引用才会写入你的个人词库。</Typography.Paragraph>
+        {practice && <>
+          <Typography.Title level={4}>段落练习与好题收藏</Typography.Title>
+          <Typography.Paragraph>
+            你可以为指定网站开启段落练习。扩展在本地识别正文，只有点「练这段」才会把对应段落发送到学习站点和 AI 服务出题，并使用你的 AI 额度。
+          </Typography.Paragraph>
+          <Typography.Paragraph>
+            点「收藏」后，所选题目、原段、可用的原文链接和作答记录将保存到你的账号，供你在「自主练习」中复习。原文链接不会随题发送给 AI。
+          </Typography.Paragraph>
+        </>}
         <Button type="primary" loading={busy || auth.loading} disabled={!auth.isAuthenticated} onClick={() => void authorize()}>
-          允许查词和收词
+          {practice ? '允许查词、收词和段落练习' : '允许查词和收词'}
         </Button>
         {error && <p role="alert">{error}</p>}
       </> : <p role="alert">扩展授权地址无效，请从 Chrome 扩展重新连接。</p>}

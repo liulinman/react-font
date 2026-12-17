@@ -12,6 +12,13 @@
       "externalAI": "none"
     },
     {
+      "id": "browser-reading-practice",
+      "modules": ["vocabulary", "reading"],
+      "spec": "cypress/integration/browser-reading-practice.cy.ts",
+      "evidence": "real",
+      "externalAI": "local-provider-double"
+    },
+    {
       "id": "browser-reading-sources",
       "modules": ["vocabulary"],
       "spec": "cypress/integration/browser-reading-sources.cy.ts",

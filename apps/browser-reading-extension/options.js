@@ -14,7 +14,7 @@ const base64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes)))
 const random = () => base64url(crypto.getRandomValues(new Uint8Array(32)));
 
 async function refresh() {
-  const { origin, accessToken } = await connection();
+  const { origin, accessToken, scope } = await connection();
   const connected = Boolean(accessToken);
   if (origin) field.value = origin;
   field.readOnly = connected;
@@ -23,7 +23,9 @@ async function refresh() {
   originHint.textContent = connected ? '如需切换站点，请先断开连接。' : '填写你登录 English World 时使用的网址。';
   status.dataset.state = connected ? 'connected' : 'disconnected';
   statusTitle.textContent = connected ? '已连接' : '尚未连接';
-  statusDetail.textContent = connected ? '可以回到网页查词。' : '登录并授权后即可在网页查词。';
+  statusDetail.textContent = !connected ? '登录并授权后即可在网页查词。'
+    : scope === 'paragraph-practice' ? '已支持查词和段落练习。在阅读网页的工具栏中开启练习。'
+    : '可以查词。段落练习需重新授权并连接支持该功能的站点。';
 }
 
 function showFeedback(message = '', isError = false) {
@@ -51,13 +53,14 @@ form.addEventListener('submit', async (event) => {
     const challenge = base64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
     const redirect = chrome.identity.getRedirectURL('english-world');
     const page = new URL('/englishWorld/browser-reading/connect', origin);
-    page.search = new URLSearchParams({ redirect, challenge, state });
+    page.search = new URLSearchParams({ redirect, challenge, state, scope: 'paragraph-practice' });
     const final = new URL(await chrome.identity.launchWebAuthFlow({ url: page.href, interactive: true }));
     if (final.origin + final.pathname !== redirect || final.searchParams.get('state') !== state) {
       throw new Error('扩展授权响应无效');
     }
     const previous = await connection();
-    const { accessToken } = await api(origin, 'exchange', { code: final.searchParams.get('code'), verifier });
+    const { accessToken, scope } = await api(origin, 'exchange', { code: final.searchParams.get('code'), verifier });
+    if (!accessToken) throw new Error('扩展授权响应无效');
     if (previous.accessToken) {
       try {
         await api(previous.origin, 'revoke', {}, previous.accessToken);
@@ -67,7 +70,10 @@ form.addEventListener('submit', async (event) => {
       }
     }
     await chrome.storage.local.set({ origin });
-    await chrome.storage.session.set({ readingSession: { origin, accessToken } });
+    // Never reuse an opt-in or a page's exercise after reauthorizing, even on the same host.
+    const readingSession = { origin, accessToken };
+    if (scope === 'paragraph-practice') Object.assign(readingSession, { scope, practiceKey: crypto.randomUUID() });
+    await chrome.storage.session.set({ readingSession });
     await refresh();
     showFeedback();
   } catch (error) {
@@ -82,12 +88,12 @@ disconnect.addEventListener('click', async () => {
   showFeedback('正在断开连接…');
   try {
     const { origin, accessToken } = await connection();
-    if (accessToken) await api(origin, 'revoke', {}, accessToken);
     await chrome.storage.session.remove('readingSession');
     await refresh();
+    if (accessToken) await api(origin, 'revoke', {}, accessToken);
     showFeedback();
   } catch (error) {
-    showFeedback(error.message || '断开失败，请重试。', true);
+    showFeedback('请检查连接状态。若已在本机断开，服务器端撤销可能尚未完成。', true);
   } finally {
     busy(false);
   }

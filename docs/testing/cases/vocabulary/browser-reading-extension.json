@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "docs/prd/vocabulary/features/browser-reading-extension/prd.md",
-  "sourceHash": "a65802f7a5f7c641549507e152ff99f21d71cd74b99c83873b6db78276fc6163",
+  "sourceHash": "46ef49d1a31e0dadfabe2ccbaf3c2db6ccb9428be5ae1e33d663fd2a32915d4c",
   "cases": [
     {
       "id": "vocabulary/browser-reading-extension/AC-01/CASE-01",
@@ -230,6 +230,373 @@
         }
       ],
       "reviewNote": "Cypress 已加入最新链接断言，历史数据库与生产列表待验。"
+    },
+    {
+      "id": "vocabulary/browser-reading-extension/AC-15/CASE-01",
+      "title": "练习不干扰选词",
+      "status": "draft",
+      "requirementIds": [
+        "vocabulary/browser-reading-extension/FR-16",
+        "vocabulary/browser-reading-extension/AC-15"
+      ],
+      "preconditions": [
+        "隔离 MySQL、Redis 和测试账号，本地 AI 样例返回 Ashford 题组。"
+      ],
+      "steps": [
+        "悬停和键盘聚焦不同段落，拖选 bank 并调用原右键命令"
+      ],
+      "expectedResults": [
+        "只显示当前段的入口，拖选时隐藏，原词卡可用"
+      ],
+      "cleanup": "重置隔离库并关闭测试浏览器。",
+      "bindings": [],
+      "reviewNote": "Chrome、单元或专项人工验证，未计入 Cypress 自动覆盖。"
+    },
+    {
+      "id": "vocabulary/browser-reading-extension/AC-16/CASE-01",
+      "title": "网站和授权隔离",
+      "status": "draft",
+      "requirementIds": [
+        "vocabulary/browser-reading-extension/FR-17",
+        "vocabulary/browser-reading-extension/AC-16"
+      ],
+      "preconditions": [
+        "隔离 MySQL、Redis 和测试账号，本地 AI 样例返回 Ashford 题组。"
+      ],
+      "steps": [
+        "在甲站主动开启，检查邻站及编辑区，分别在悬停、点击和撤销后核对请求"
+      ],
+      "expectedResults": [
+        "启用不上传，点击且授权有效才传本段，不含网址标题或邻段"
+      ],
+      "cleanup": "重置隔离库并关闭测试浏览器。",
+      "bindings": [],
+      "reviewNote": "Chrome、单元或专项人工验证，未计入 Cypress 自动覆盖。"
+    },
+    {
+      "id": "vocabulary/browser-reading-extension/AC-17/CASE-01",
+      "title": "原文下两题",
+      "status": "ready",
+      "requirementIds": [
+        "vocabulary/browser-reading-extension/FR-18",
+        "vocabulary/browser-reading-extension/AC-17"
+      ],
+      "preconditions": [
+        "隔离 MySQL、Redis 和测试账号，本地 AI 样例返回 Ashford 题组。"
+      ],
+      "steps": [
+        "使用 Ashford 五句生成题目，检查选项和未提交响应"
+      ],
+      "expectedResults": [
+        "四选一与 TRUE / FALSE / NOT GIVEN 各一题，题目没有答案字段"
+      ],
+      "cleanup": "重置隔离库并关闭测试浏览器。",
+      "bindings": [
+        {
+          "suite": "browser-reading-practice",
+          "title": "Browser reading paragraph practice > grades both questions and saves only the chosen favorite with its source"
+        }
+      ],
+      "reviewNote": "绑定所列断言，其他边界见后端集成及浏览器专项验证。"
+    },
+    {
+      "id": "vocabulary/browser-reading-extension/AC-18/CASE-01",
+      "title": "推断与改述",
+      "status": "draft",
+      "requirementIds": [
+        "vocabulary/browser-reading-extension/FR-19",
+        "vocabulary/browser-reading-extension/FR-20",
+        "vocabulary/browser-reading-extension/AC-18"
+      ],
+      "preconditions": [
+        "隔离 MySQL、Redis 和测试账号，本地 AI 样例返回 Ashford 题组。"
+      ],
+      "steps": [
+        "逐题核对两条以上依据和干扰项，测试内容不足及大段复用"
+      ],
+      "expectedResults": [
+        "无法判断时指出缺失条件，缺少依据或摘录不得出题，实模质量需抽审"
+      ],
+      "cleanup": "重置隔离库并关闭测试浏览器。",
+      "bindings": [],
+      "reviewNote": "Chrome、单元或专项人工验证，未计入 Cypress 自动覆盖。"
+    },
+    {
+      "id": "vocabulary/browser-reading-extension/AC-19/CASE-01",
+      "title": "交卷与看依据",
+      "status": "ready",
+      "requirementIds": [
+        "vocabulary/browser-reading-extension/FR-21",
+        "vocabulary/browser-reading-extension/AC-19"
+      ],
+      "preconditions": [
+        "隔离 MySQL、Redis 和测试账号，本地 AI 样例返回 Ashford 题组。"
+      ],
+      "steps": [
+        "先改选再以 C 和 FALSE 提交，检查答案与中文解析并切换依据"
+      ],
+      "expectedResults": [
+        "第一题正确，第二题为 NOT GIVEN，依据对应末两句"
+      ],
+      "cleanup": "重置隔离库并关闭测试浏览器。",
+      "bindings": [
+        {
+          "suite": "browser-reading-practice",
+          "title": "Browser reading paragraph practice > grades both questions and saves only the chosen favorite with its source"
+        }
+      ],
+      "reviewNote": "绑定所列断言，其他边界见后端集成及浏览器专项验证。"
+    },
+    {
+      "id": "vocabulary/browser-reading-extension/AC-20/CASE-01",
+      "title": "收起和重试",
+      "status": "draft",
+      "requirementIds": [
+        "vocabulary/browser-reading-extension/FR-22",
+        "vocabulary/browser-reading-extension/AC-20"
+      ],
+      "preconditions": [
+        "隔离 MySQL、Redis 和测试账号，本地 AI 样例返回 Ashford 题组。"
+      ],
+      "steps": [
+        "延迟第一段响应并切换段落，再重开并刷新"
+      ],
+      "expectedResults": [
+        "无重复出题，收起不丢选择，迟到不串段，刷新重置"
+      ],
+      "cleanup": "重置隔离库并关闭测试浏览器。",
+      "bindings": [],
+      "reviewNote": "Chrome、单元或专项人工验证，未计入 Cypress 自动覆盖。"
+    },
+    {
+      "id": "vocabulary/browser-reading-extension/AC-21/CASE-01",
+      "title": "四版并存",
+      "status": "draft",
+      "requirementIds": [
+        "vocabulary/browser-reading-extension/FR-23",
+        "vocabulary/browser-reading-extension/AC-21"
+      ],
+      "preconditions": [
+        "隔离 MySQL、Redis 和测试账号，本地 AI 样例返回 Ashford 题组。"
+      ],
+      "steps": [
+        "比对历史包并在新版重复收词，验证旧站点降级"
+      ],
+      "expectedResults": [
+        "旧包字节未变，覆盖只改笔记，未授权练习仍可查词"
+      ],
+      "cleanup": "重置隔离库并关闭测试浏览器。",
+      "bindings": [],
+      "reviewNote": "Chrome、单元或专项人工验证，未计入 Cypress 自动覆盖。"
+    },
+    {
+      "id": "vocabulary/browser-reading-extension/AC-22/CASE-01",
+      "title": "只收藏第二题",
+      "status": "ready",
+      "requirementIds": [
+        "vocabulary/browser-reading-extension/FR-24",
+        "vocabulary/browser-reading-extension/AC-22"
+      ],
+      "preconditions": [
+        "隔离 MySQL、Redis 和测试账号，本地 AI 样例返回 Ashford 题组。"
+      ],
+      "steps": [
+        "两题判分后仅收藏判断题，进入自主练习的好题收藏并重载"
+      ],
+      "expectedResults": [
+        "列表仅有该判断题，首次选择为 FALSE，直接查看不新增记录"
+      ],
+      "cleanup": "重置隔离库并关闭测试浏览器。",
+      "bindings": [
+        {
+          "suite": "browser-reading-practice",
+          "title": "Browser reading paragraph practice > grades both questions and saves only the chosen favorite with its source"
+        }
+      ],
+      "reviewNote": "绑定所列断言，其他边界见后端集成及浏览器专项验证。"
+    },
+    {
+      "id": "vocabulary/browser-reading-extension/AC-23/CASE-01",
+      "title": "单题快照",
+      "status": "ready",
+      "requirementIds": [
+        "vocabulary/browser-reading-extension/FR-25",
+        "vocabulary/browser-reading-extension/AC-23"
+      ],
+      "preconditions": [
+        "隔离 MySQL、Redis 和测试账号，本地 AI 样例返回 Ashford 题组。"
+      ],
+      "steps": [
+        "比较收藏列表、原段、阅读链接及题目 id，打开解析"
+      ],
+      "expectedResults": [
+        "五句原段和安全网址保留，另一题不入库，题目与解析对应"
+      ],
+      "cleanup": "重置隔离库并关闭测试浏览器。",
+      "bindings": [
+        {
+          "suite": "browser-reading-practice",
+          "title": "Browser reading paragraph practice > grades both questions and saves only the chosen favorite with its source"
+        }
+      ],
+      "reviewNote": "绑定所列断言，其他边界见后端集成及浏览器专项验证。"
+    },
+    {
+      "id": "vocabulary/browser-reading-extension/AC-24/CASE-01",
+      "title": "重复收藏幂等",
+      "status": "ready",
+      "requirementIds": [
+        "vocabulary/browser-reading-extension/FR-26",
+        "vocabulary/browser-reading-extension/AC-24"
+      ],
+      "preconditions": [
+        "隔离 MySQL、Redis 和测试账号，本地 AI 样例返回 Ashford 题组。"
+      ],
+      "steps": [
+        "重复保存同一题，核对状态接口、列表和历史"
+      ],
+      "expectedResults": [
+        "仅一条题目且只记录一次首次选择"
+      ],
+      "cleanup": "重置隔离库并关闭测试浏览器。",
+      "bindings": [
+        {
+          "suite": "browser-reading-practice",
+          "title": "Browser reading paragraph practice > grades both questions and saves only the chosen favorite with its source"
+        }
+      ],
+      "reviewNote": "绑定所列断言，其他边界见后端集成及浏览器专项验证。"
+    },
+    {
+      "id": "vocabulary/browser-reading-extension/AC-25/CASE-01",
+      "title": "重做不泄露",
+      "status": "ready",
+      "requirementIds": [
+        "vocabulary/browser-reading-extension/FR-27",
+        "vocabulary/browser-reading-extension/FR-28",
+        "vocabulary/browser-reading-extension/AC-25"
+      ],
+      "preconditions": [
+        "隔离 MySQL、Redis 和测试账号，本地 AI 样例返回 Ashford 题组。"
+      ],
+      "steps": [
+        "从收藏列表打开重做，核对选项状态、依据和历史"
+      ],
+      "expectedResults": [
+        "选项均未选中，无高亮和历史，提交按钮不可用"
+      ],
+      "cleanup": "重置隔离库并关闭测试浏览器。",
+      "bindings": [
+        {
+          "suite": "browser-reading-practice",
+          "title": "Browser reading paragraph practice > retries without hints and preserves history through mastery and undo"
+        }
+      ],
+      "reviewNote": "绑定所列断言，其他边界见后端集成及浏览器专项验证。"
+    },
+    {
+      "id": "vocabulary/browser-reading-extension/AC-26/CASE-01",
+      "title": "重做保留首次选择",
+      "status": "ready",
+      "requirementIds": [
+        "vocabulary/browser-reading-extension/FR-29",
+        "vocabulary/browser-reading-extension/AC-26"
+      ],
+      "preconditions": [
+        "隔离 MySQL、Redis 和测试账号，本地 AI 样例返回 Ashford 题组。"
+      ],
+      "steps": [
+        "选择 NOT GIVEN 提交，逐条查看作答记录及依据"
+      ],
+      "expectedResults": [
+        "第一次 FALSE，第二次 NOT GIVEN，末两句为依据"
+      ],
+      "cleanup": "重置隔离库并关闭测试浏览器。",
+      "bindings": [
+        {
+          "suite": "browser-reading-practice",
+          "title": "Browser reading paragraph practice > retries without hints and preserves history through mastery and undo"
+        }
+      ],
+      "reviewNote": "绑定所列断言，其他边界见后端集成及浏览器专项验证。"
+    },
+    {
+      "id": "vocabulary/browser-reading-extension/AC-27/CASE-01",
+      "title": "掌握状态与撤销",
+      "status": "ready",
+      "requirementIds": [
+        "vocabulary/browser-reading-extension/FR-30",
+        "vocabulary/browser-reading-extension/AC-27"
+      ],
+      "preconditions": [
+        "隔离 MySQL、Redis 和测试账号，本地 AI 样例返回 Ashford 题组。"
+      ],
+      "steps": [
+        "标记掌握后筛选已掌握，取消收藏再撤销"
+      ],
+      "expectedResults": [
+        "原题恢复且仍有两条历史"
+      ],
+      "cleanup": "重置隔离库并关闭测试浏览器。",
+      "bindings": [
+        {
+          "suite": "browser-reading-practice",
+          "title": "Browser reading paragraph practice > retries without hints and preserves history through mastery and undo"
+        }
+      ],
+      "reviewNote": "绑定所列断言，其他边界见后端集成及浏览器专项验证。"
+    },
+    {
+      "id": "vocabulary/browser-reading-extension/AC-28/CASE-01",
+      "title": "来源链接与隐私",
+      "status": "ready",
+      "requirementIds": [
+        "vocabulary/browser-reading-extension/FR-31",
+        "vocabulary/browser-reading-extension/FR-32",
+        "vocabulary/browser-reading-extension/AC-28"
+      ],
+      "preconditions": [
+        "隔离 MySQL、Redis 和测试账号，本地 AI 样例返回 Ashford 题组。"
+      ],
+      "steps": [
+        "检查列表、重做和解析中阅读原文的目的地址及新窗口属性"
+      ],
+      "expectedResults": [
+        "三处均为带定位锚点的原地址，使用新标签、隔离 opener 且不发送 referrer"
+      ],
+      "cleanup": "重置隔离库并关闭测试浏览器。",
+      "bindings": [
+        {
+          "suite": "browser-reading-practice",
+          "title": "Browser reading paragraph practice > grades both questions and saves only the chosen favorite with its source"
+        },
+        {
+          "suite": "browser-reading-practice",
+          "title": "Browser reading paragraph practice > retries without hints and preserves history through mastery and undo"
+        }
+      ],
+      "reviewNote": "绑定所列断言，其他边界见后端集成及浏览器专项验证。"
+    },
+    {
+      "id": "vocabulary/browser-reading-extension/AC-29/CASE-01",
+      "title": "缺失或敏感来源",
+      "status": "draft",
+      "requirementIds": [
+        "vocabulary/browser-reading-extension/FR-32",
+        "vocabulary/browser-reading-extension/AC-29"
+      ],
+      "preconditions": [
+        "隔离 MySQL、Redis 和测试账号，本地 AI 样例返回 Ashford 题组。"
+      ],
+      "steps": [
+        "输入带凭据、签名、危险协议的地址，模拟原文不可用后重做"
+      ],
+      "expectedResults": [
+        "不可用地址不呈现可点击入口，原题、解析和历史仍可用"
+      ],
+      "cleanup": "重置隔离库并关闭测试浏览器。",
+      "bindings": [],
+      "reviewNote": "Chrome、单元或专项人工验证，未计入 Cypress 自动覆盖。"
     }
   ]
 }

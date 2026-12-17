@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-11-11",
+  "updated": "2026-12-17",
   "purpose": "需求来源索引；不是已实现功能或自动化覆盖承诺",
   "modules": [
     {
@@ -101,6 +101,7 @@
         "creation-ui"
       ],
       "relatedFeatures": [
+        "browser-reading-extension",
         "teacher-classroom"
       ],
       "designReferences": [
@@ -419,9 +420,11 @@
     },
     {
       "id": "browser-reading-extension",
-      "title": "Chrome 阅读查词与网页引用",
+      "title": "Chrome 阅读查词、网页引用、段落练习与好题收藏",
       "primaryModule": "vocabulary",
-      "relatedModules": [],
+      "relatedModules": [
+        "reading"
+      ],
       "prd": "vocabulary/features/browser-reading-extension/prd.md"
     },
     {

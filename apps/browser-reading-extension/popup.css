@@ -1,0 +1,18 @@
+body { width: 338px; background: var(--ew-surface); padding: 0 18px; }
+.brand, .row { display: flex; align-items: center; justify-content: space-between; }
+.brand { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--ew-border); }
+.brand strong { font-size: 16px; }
+#settings { padding: 2px; margin-left: auto; color: var(--ew-accent); font-size: 13px; min-height: 32px; border: 0; }
+main { padding: 17px 0; }
+h1 { font-size: 17px; }
+#site { font-size: 13px; margin-top: 4px; }
+#practice-toggle { border: 0; background: #a5b1c4; padding: 3px; width: 42px; min-height: 24px; border-radius: 14px; }
+#practice-toggle::after { display: block; content: ""; width: 18px; height: 18px; background: white; border-radius: 50%; box-shadow: 0 1px 3px #1e2c4b40; }
+#practice-toggle[aria-checked=true] { background: var(--ew-accent); }
+#practice-toggle[aria-checked=true]::after { margin-left: auto; }
+#practice-toggle:disabled { cursor: default; }
+#privacy, #message { margin-top: 12px; font-size: 13px; }
+#message { color: var(--ew-accent); }
+#message:empty { display: none; }
+#message.error { color: var(--ew-danger); }
+footer { border-top: 1px solid var(--ew-border); padding: 12px 0; color: var(--ew-text-secondary); font-size: 12px; }

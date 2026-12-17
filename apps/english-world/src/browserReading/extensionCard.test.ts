@@ -3,7 +3,7 @@ import { fireEvent, within, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import code from '../../../browser-reading-extension/content.js?raw';
 
-afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();document.body.replaceChildren();delete (globalThis as any).englishWorldReadingCard;});
+afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();document.body.replaceChildren();Reflect.deleteProperty(globalThis, 'englishWorldReadingCard');});
 
 it('shows phonetic, whole sentence meaning, editable notes, source and user-triggered speech',async()=>{
  const roots:ShadowRoot[]=[];const original=Element.prototype.attachShadow;

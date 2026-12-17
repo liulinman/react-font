@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>English World · 本站段落练习</title>
+  <link rel="stylesheet" href="options.css">
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body>
+  <header class="brand">
+    <img src="icons/freewing-32.png" width="26" height="26" alt="">
+    <strong>English World</strong>
+    <button id="settings">账号设置</button>
+  </header>
+  <main>
+    <div class="row">
+      <h1>本站段落练习</h1>
+      <button id="practice-toggle" role="switch" aria-checked="false" aria-label="本站段落练习"
+        aria-describedby="site privacy" disabled></button>
+    </div>
+    <p id="site"></p>
+    <p id="privacy">开启后允许扩展在本站识别英文段落。只有点击「练这段」，才把这段正文发给学习站点和 AI。主动收藏时保存本题、原段、作答记录和安全的原文链接。</p>
+    <p id="message" role="status" aria-live="polite">正在读取状态…</p>
+  </main>
+  <footer>查词照旧，选中单词后点右键即可。</footer>
+</body>
+</html>

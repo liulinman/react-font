@@ -19,6 +19,7 @@
 
 ### 跨模块关联
 
+- [Chrome 阅读查词、网页引用、段落练习与好题收藏](../vocabulary/features/browser-reading-extension/prd.md)（`vocabulary/browser-reading-extension`，0.4.0 用户确认，个人复习入口为「自主练习 → 好题收藏」）
 - [教师端课堂与阅读作业](../classroom/features/teacher-classroom/prd.md)（`classroom/teacher-classroom`，草案）
 
 

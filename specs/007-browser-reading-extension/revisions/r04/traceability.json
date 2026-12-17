@@ -1,0 +1,332 @@
+{
+  "featureId": "vocabulary/browser-reading-extension",
+  "revision": "r04",
+  "version": "0.4.0",
+  "review": "人工映射复核。覆盖标签为本轮工程证据，不能等同于整项 PRD 或真实供应商验收。",
+  "sources": {
+    "docs/prd/vocabulary/features/browser-reading-extension/prd.md": "dd5fe7e3b89fb2cb2cbb94da34a86c6d17a7e7501f7319fa48245dded1c4c438",
+    "docs/prd/vocabulary/features/browser-reading-extension/.decision-log.md": "f44a7e44b0eb6ea14fadb45df848b8e743ad0bb3563f263f68fa288fc26109dd",
+    "docs/testing/cases/vocabulary/browser-reading-extension.json": "61ed0b226d4b07e89a98b8348fac9b258ab675b076de23e882e27e14bb2c69c5",
+    "specs/007-browser-reading-extension/revisions/r04/spec.md": "5c059c5c7e006445bfeb970992ffeafa17fd12ce9db84e1b6ec5ef24766491d7",
+    "specs/007-browser-reading-extension/revisions/r04/plan.md": "c8ddeeee57c1adadd7774775c1b8e3558b218bd2cf1ff30cd0dac7630e55e0f8",
+    "specs/007-browser-reading-extension/revisions/r04/tasks.md": "ab94f8db876bd0b5a7a748e803c3543f1eeac0de229427190c044ded9141de6f",
+    "specs/007-browser-reading-extension/revisions/r04/review.md": "0cccf18fe180486b51da75fe269b3ae0f5dee44db292bb11cfbb478eef3c7fe0",
+    "specs/007-browser-reading-extension/revisions/r04/checklists/requirements.md": "e4efb1ea45f8dd7c55340a2ca519c6d1fb0cb56c40bfdb07e3a6299c364abf4f",
+    "docs/design/vocabulary/browser-reading-extension/revisions/r04b/design.md": "cb80223ce4c3906acc27f81b0b711478dc18bac96bf80c158bc14c6ec6fdd105",
+    "docs/design/vocabulary/browser-reading-extension/revisions/r04c/design.md": "ea8bb52b658fed006048146b78b9c9c0f275acaf69cd658560a6a0fab421d16e",
+    "docs/design/vocabulary/browser-reading-extension/revisions/r04d/design.md": "208167d42b8b8d16e90905fff0b742243451dfdce0d116f739b63c8d5818e7ec",
+    "docs/design/vocabulary/browser-reading-extension/revisions/r04e/design.md": "cc0ea5b904c113801759c4bc44ba510fd6c1399db76e9d1c607728d6f7efb4cd",
+    "docs/design/vocabulary/browser-reading-extension/revisions/r04e/prototype/index.html": "bd01f14b7318c68c74df630f428ddcb22841cc09cab5dcc80343b1faf9c09724",
+    "docs/design/vocabulary/browser-reading-extension/revisions/r04e/prototype/website.html": "d5fbca7d3041f9c1c4d85b308595d803a29bdf5e2c6308929c63a0ea3c548d91",
+    "docs/design/vocabulary/browser-reading-extension/revisions/r04e/prototype/source.html": "add67f26b331cf7ea42361a3f4d5774c6ed9a4cb2eafe2dae92f3a2c73d69773"
+  },
+  "caseSourceHash": "46ef49d1a31e0dadfabe2ccbaf3c2db6ccb9428be5ae1e33d663fd2a32915d4c",
+  "scenarios": [
+    {
+      "scenario": "S1",
+      "requirements": [
+        "vocabulary/browser-reading-extension/FR-16",
+        "vocabulary/browser-reading-extension/AC-15"
+      ],
+      "design": [
+        "r04b"
+      ],
+      "case": "vocabulary/browser-reading-extension/AC-15/CASE-01",
+      "bindings": [],
+      "method": "Chrome 选区、站点开启、授权、查词、旧版哈希",
+      "limit": "首次 Chrome 权限对话框、历史各版逐台交互待人工核验",
+      "coverage": "partial",
+      "automatedEvidence": "see supplemental tests and review"
+    },
+    {
+      "scenario": "S1",
+      "requirements": [
+        "vocabulary/browser-reading-extension/FR-17",
+        "vocabulary/browser-reading-extension/AC-16"
+      ],
+      "design": [
+        "r04b"
+      ],
+      "case": "vocabulary/browser-reading-extension/AC-16/CASE-01",
+      "bindings": [],
+      "method": "Chrome 选区、站点开启、授权、查词、旧版哈希",
+      "limit": "首次 Chrome 权限对话框、历史各版逐台交互待人工核验",
+      "coverage": "partial",
+      "automatedEvidence": "see supplemental tests and review"
+    },
+    {
+      "scenario": "S1",
+      "requirements": [
+        "vocabulary/browser-reading-extension/FR-23",
+        "vocabulary/browser-reading-extension/AC-21"
+      ],
+      "design": [
+        "r04b"
+      ],
+      "case": "vocabulary/browser-reading-extension/AC-21/CASE-01",
+      "bindings": [],
+      "method": "Chrome 选区、站点开启、授权、查词、旧版哈希",
+      "limit": "首次 Chrome 权限对话框、历史各版逐台交互待人工核验",
+      "coverage": "partial",
+      "automatedEvidence": "see supplemental tests and review"
+    },
+    {
+      "scenario": "S2",
+      "requirements": [
+        "vocabulary/browser-reading-extension/FR-18",
+        "vocabulary/browser-reading-extension/AC-17"
+      ],
+      "design": [
+        "r04b",
+        "r04c"
+      ],
+      "case": "vocabulary/browser-reading-extension/AC-17/CASE-01",
+      "bindings": [
+        {
+          "suite": "browser-reading-practice",
+          "title": "Browser reading paragraph practice > grades both questions and saves only the chosen favorite with its source"
+        }
+      ],
+      "method": "真实判题接口、段落内交互、模型响应校验",
+      "limit": "AI 使用本地样例，未核验实际供应商题目难度及逻辑唯一性",
+      "coverage": "partial",
+      "automatedEvidence": "isolated HTTP + local AI fixture"
+    },
+    {
+      "scenario": "S2",
+      "requirements": [
+        "vocabulary/browser-reading-extension/FR-19",
+        "vocabulary/browser-reading-extension/FR-20",
+        "vocabulary/browser-reading-extension/AC-18"
+      ],
+      "design": [
+        "r04b",
+        "r04c"
+      ],
+      "case": "vocabulary/browser-reading-extension/AC-18/CASE-01",
+      "bindings": [],
+      "method": "真实判题接口、段落内交互、模型响应校验",
+      "limit": "AI 使用本地样例，未核验实际供应商题目难度及逻辑唯一性",
+      "coverage": "partial",
+      "automatedEvidence": "see supplemental tests and review"
+    },
+    {
+      "scenario": "S2",
+      "requirements": [
+        "vocabulary/browser-reading-extension/FR-21",
+        "vocabulary/browser-reading-extension/AC-19"
+      ],
+      "design": [
+        "r04b",
+        "r04c"
+      ],
+      "case": "vocabulary/browser-reading-extension/AC-19/CASE-01",
+      "bindings": [
+        {
+          "suite": "browser-reading-practice",
+          "title": "Browser reading paragraph practice > grades both questions and saves only the chosen favorite with its source"
+        }
+      ],
+      "method": "真实判题接口、段落内交互、模型响应校验",
+      "limit": "AI 使用本地样例，未核验实际供应商题目难度及逻辑唯一性",
+      "coverage": "partial",
+      "automatedEvidence": "isolated HTTP + local AI fixture"
+    },
+    {
+      "scenario": "S2",
+      "requirements": [
+        "vocabulary/browser-reading-extension/FR-22",
+        "vocabulary/browser-reading-extension/AC-20"
+      ],
+      "design": [
+        "r04b",
+        "r04c"
+      ],
+      "case": "vocabulary/browser-reading-extension/AC-20/CASE-01",
+      "bindings": [],
+      "method": "真实判题接口、段落内交互、模型响应校验",
+      "limit": "AI 使用本地样例，未核验实际供应商题目难度及逻辑唯一性",
+      "coverage": "partial",
+      "automatedEvidence": "see supplemental tests and review"
+    },
+    {
+      "scenario": "S3",
+      "requirements": [
+        "vocabulary/browser-reading-extension/FR-24",
+        "vocabulary/browser-reading-extension/AC-22"
+      ],
+      "design": [
+        "r04c",
+        "r04d",
+        "r04e"
+      ],
+      "case": "vocabulary/browser-reading-extension/AC-22/CASE-01",
+      "bindings": [
+        {
+          "suite": "browser-reading-practice",
+          "title": "Browser reading paragraph practice > grades both questions and saves only the chosen favorite with its source"
+        }
+      ],
+      "method": "单题保存和快照、跨账号、重试及并发写入",
+      "limit": "浏览器重聚焦事件在自动化中显式触发",
+      "coverage": "local-scenario",
+      "automatedEvidence": "isolated HTTP + local AI fixture"
+    },
+    {
+      "scenario": "S3",
+      "requirements": [
+        "vocabulary/browser-reading-extension/FR-25",
+        "vocabulary/browser-reading-extension/AC-23"
+      ],
+      "design": [
+        "r04c",
+        "r04d",
+        "r04e"
+      ],
+      "case": "vocabulary/browser-reading-extension/AC-23/CASE-01",
+      "bindings": [
+        {
+          "suite": "browser-reading-practice",
+          "title": "Browser reading paragraph practice > grades both questions and saves only the chosen favorite with its source"
+        }
+      ],
+      "method": "单题保存和快照、跨账号、重试及并发写入",
+      "limit": "浏览器重聚焦事件在自动化中显式触发",
+      "coverage": "local-scenario",
+      "automatedEvidence": "isolated HTTP + local AI fixture"
+    },
+    {
+      "scenario": "S3",
+      "requirements": [
+        "vocabulary/browser-reading-extension/FR-26",
+        "vocabulary/browser-reading-extension/AC-24"
+      ],
+      "design": [
+        "r04c",
+        "r04d",
+        "r04e"
+      ],
+      "case": "vocabulary/browser-reading-extension/AC-24/CASE-01",
+      "bindings": [
+        {
+          "suite": "browser-reading-practice",
+          "title": "Browser reading paragraph practice > grades both questions and saves only the chosen favorite with its source"
+        }
+      ],
+      "method": "单题保存和快照、跨账号、重试及并发写入",
+      "limit": "浏览器重聚焦事件在自动化中显式触发",
+      "coverage": "local-scenario",
+      "automatedEvidence": "isolated HTTP + local AI fixture"
+    },
+    {
+      "scenario": "S4",
+      "requirements": [
+        "vocabulary/browser-reading-extension/FR-27",
+        "vocabulary/browser-reading-extension/FR-28",
+        "vocabulary/browser-reading-extension/AC-25"
+      ],
+      "design": [
+        "r04d",
+        "r04e"
+      ],
+      "case": "vocabulary/browser-reading-extension/AC-25/CASE-01",
+      "bindings": [
+        {
+          "suite": "browser-reading-practice",
+          "title": "Browser reading paragraph practice > retries without hints and preserves history through mastery and undo"
+        }
+      ],
+      "method": "列表、原题、无答案提示、掌握状态、历史和撤销",
+      "limit": "仅桌面个人练习",
+      "coverage": "local-scenario",
+      "automatedEvidence": "isolated HTTP + local AI fixture"
+    },
+    {
+      "scenario": "S4",
+      "requirements": [
+        "vocabulary/browser-reading-extension/FR-29",
+        "vocabulary/browser-reading-extension/AC-26"
+      ],
+      "design": [
+        "r04d",
+        "r04e"
+      ],
+      "case": "vocabulary/browser-reading-extension/AC-26/CASE-01",
+      "bindings": [
+        {
+          "suite": "browser-reading-practice",
+          "title": "Browser reading paragraph practice > retries without hints and preserves history through mastery and undo"
+        }
+      ],
+      "method": "列表、原题、无答案提示、掌握状态、历史和撤销",
+      "limit": "仅桌面个人练习",
+      "coverage": "local-scenario",
+      "automatedEvidence": "isolated HTTP + local AI fixture"
+    },
+    {
+      "scenario": "S4",
+      "requirements": [
+        "vocabulary/browser-reading-extension/FR-30",
+        "vocabulary/browser-reading-extension/AC-27"
+      ],
+      "design": [
+        "r04d",
+        "r04e"
+      ],
+      "case": "vocabulary/browser-reading-extension/AC-27/CASE-01",
+      "bindings": [
+        {
+          "suite": "browser-reading-practice",
+          "title": "Browser reading paragraph practice > retries without hints and preserves history through mastery and undo"
+        }
+      ],
+      "method": "列表、原题、无答案提示、掌握状态、历史和撤销",
+      "limit": "仅桌面个人练习",
+      "coverage": "local-scenario",
+      "automatedEvidence": "isolated HTTP + local AI fixture"
+    },
+    {
+      "scenario": "S5",
+      "requirements": [
+        "vocabulary/browser-reading-extension/FR-31",
+        "vocabulary/browser-reading-extension/FR-32",
+        "vocabulary/browser-reading-extension/AC-28"
+      ],
+      "design": [
+        "r04e"
+      ],
+      "case": "vocabulary/browser-reading-extension/AC-28/CASE-01",
+      "bindings": [
+        {
+          "suite": "browser-reading-practice",
+          "title": "Browser reading paragraph practice > grades both questions and saves only the chosen favorite with its source"
+        },
+        {
+          "suite": "browser-reading-practice",
+          "title": "Browser reading paragraph practice > retries without hints and preserves history through mastery and undo"
+        }
+      ],
+      "method": "三个原文入口、锚点和快照、敏感链接拦截",
+      "limit": "不主动探测外部网页可访问性，外站可随时失效",
+      "coverage": "local-scenario",
+      "automatedEvidence": "isolated HTTP + local AI fixture"
+    },
+    {
+      "scenario": "S5",
+      "requirements": [
+        "vocabulary/browser-reading-extension/FR-32",
+        "vocabulary/browser-reading-extension/AC-29"
+      ],
+      "design": [
+        "r04e"
+      ],
+      "case": "vocabulary/browser-reading-extension/AC-29/CASE-01",
+      "bindings": [],
+      "method": "三个原文入口、锚点和快照、敏感链接拦截",
+      "limit": "不主动探测外部网页可访问性，外站可随时失效",
+      "coverage": "local-scenario",
+      "automatedEvidence": "see supplemental tests and review"
+    }
+  ],
+  "runId": "2026-12-17T06-41-34-539Z-6b52573b"
+}

@@ -76,25 +76,33 @@ pnpm build
 
 ## 调试 Chrome 阅读扩展
 
-[下载 0.3.0 阅读扩展](https://124.223.157.129/docs/downloads/english-world-reading-extension-0.3.0.zip) · 旧版下载 [0.2.0](https://124.223.157.129/docs/downloads/english-world-reading-extension-0.2.0.zip) / [0.1.0](https://124.223.157.129/docs/downloads/english-world-reading-extension-0.1.0.zip)
+[下载 0.4.0 阅读扩展](https://124.223.157.129/docs/downloads/english-world-reading-extension-0.4.0.zip) · 旧版下载 [0.3.0](https://124.223.157.129/docs/downloads/english-world-reading-extension-0.3.0.zip) / [0.2.0](https://124.223.157.129/docs/downloads/english-world-reading-extension-0.2.0.zip) / [0.1.0](https://124.223.157.129/docs/downloads/english-world-reading-extension-0.1.0.zip)
 
-解压后在 `chrome://extensions` 开启开发者模式，选择「加载已解压的扩展程序」，打开包含 `manifest.json` 的目录。升级前备份旧版目录，用新版文件替换原加载目录里的文件，点击重新加载，刷新阅读页。点击工具栏图标，确认显示 v0.3.0，连接 `https://124.223.157.129`。各版本共用一个扩展 ID，切回旧版不会恢复已覆盖的笔记。
+解压后在 `chrome://extensions` 开启开发者模式，选择「加载已解压的扩展程序」，打开包含 `manifest.json` 的目录。升级前备份旧版目录，用新版文件替换原加载目录里的文件，点击重新加载，刷新阅读页。点击工具栏图标，选择「连接账号」或「账号设置」，确认版本为 v0.4.0，连接已升级的学习站点。各版本共用一个扩展 ID，切回旧版不会恢复已覆盖的笔记。
+
+### 阅读扩展 0.4.0 的段落练习
+
+从旧版升级后，在「账号设置」中重新授权。打开英文文章，点击扩展图标，开启「本站段落练习」并允许访问本站。把鼠标移到正文段或用 Tab 聚焦，点击段末的「练这段」。选中文字时入口隐藏，右键查词保持原样。重新授权或重启浏览器后，需要再次开启本站练习。
+
+选一段至少 30 个英文单词、包含两句以上完整信息、最多 6000 字符的正文。答完单选题和判断题再提交，点「看依据」对照原句。若提示信息不足，换一个有因果或转折关系的段落。浏览、悬停和选字不触发出题。
+
+点某一题旁的「收藏」，刷新原网页后到「阅读练习 → 自主练习 → 好题收藏」找回该题。试着先选一个答案，再点「阅读原文」。新标签页会打开来源文章，切回后可以继续作答。来源不可用时仍可根据快照复习。详见[出题和收藏的数据范围](/frontend/requests#阅读扩展-0-4-0-的段落练习与收藏)。
 
 ### 阅读扩展 0.3.0 的重复词提醒
 
 在文章中第一次查 bank，编辑笔记后点「加入词库」，词条详情可以查看原句和来源。换一篇文章查同一原形时，词卡提示「已在词库」。本次笔记是拟写入的新内容。点击「更新笔记」，选择「保留原笔记」可取消。选择「确认覆盖笔记」只替换笔记，不追加网页出处，原释义、音标、掌握程度和学习记录保留。按 Esc 可退出确认。
 
-从 0.2.0 升级无需数据库迁移。保存需要站点支持新版查重接口，详见[词条与笔记的保存规则](/frontend/requests#阅读扩展-0-3-0-的笔记覆盖)。发布新包时，先更新 `apps/browser-reading-extension/manifest.json` 的版本号，再从仓库根目录运行 `python3 scripts/package-reading-extension.py`。命令保留旧版，在相同版本的内容不一致时停止。
+从 0.2.0 升级到 0.3.0 无需数据库迁移。保存需要站点支持新版查重接口，详见[词条与笔记的保存规则](/frontend/requests#阅读扩展-0-3-0-的笔记覆盖)。发布新包时，先更新 `apps/browser-reading-extension/manifest.json` 的版本号，再从仓库根目录运行 `python3 scripts/package-reading-extension.py`。命令保留旧版，在相同版本的内容不一致时停止。
 
 ### 本地连接
 
-先运行包含阅读扩展授权页和 API 的前后端。在新开发库先执行 `nestjs/migrations/create-browser-reading-source.sql`，再执行 `nestjs/migrations/browser-reading-020.sql`。从 0.1.0 升级时执行后一个迁移即可，历史出处保留。配置 `REDIS_URL` 和现有 DeepSeek 服务。扩展使用 Redis 保存短时授权和查词预览，因此这条路径需要 Redis 可用。
+先运行包含阅读扩展授权页和 API 的前后端。在新开发库先执行 `nestjs/migrations/create-browser-reading-source.sql`，再执行 `nestjs/migrations/browser-reading-020.sql`。0.1.0 已有第一份迁移。从 0.2.0 或 0.3.0 升级到 0.4.0 时执行 `nestjs/migrations/browser-reading-040.sql` 并同步升级网站和 API。使用新 `init.sql` 已包含收藏表和作答表。配置 `REDIS_URL` 和现有 DeepSeek 服务。扩展使用 Redis 保存短时授权和查词预览，因此这条路径需要 Redis 可用。
 
 Chrome 中打开 `chrome://extensions` 并开启开发者模式，加载 `react-font/apps/browser-reading-extension`。点击扩展图标，在「连接学习账号」页填写「学习站点地址」（本地示例为 `http://localhost:5173`），点击「连接账号」并完成登录授权。看到「已连接」后，在普通网页选词，右键选择「English World · 查本句含义」。收藏结果在词条详情的「原文出处」里查看。如需切换站点，先点「断开连接」撤销当前授权，再填写新地址。
 
 扩展管理页和工具栏使用 Freewing 书翼图标。在 `react-font/` 运行 `pnpm brand:generate --app browser-reading-extension`，可以从 `branding/freewing/symbol-source.png` 重新生成图标。已加载本地源码的扩展可在 `chrome://extensions` 点击重新加载查看效果。
 
-教学样例是在两篇页面中分别查询银行和河岸语境的 bank。两次主动保存后，词库里仍是同一词条，每个出处分别展示原句、释义和链接。服务端对同一词条、链接、原句和词位置去重，网络重试不会添加重复引用。
+0.1.0 和 0.2.0 的教学样例是在两篇页面中分别查询银行和河岸语境的 bank。两次主动保存后，词库里仍是同一词条，每个出处分别展示原句、释义和链接。服务端对同一词条、链接、原句和词位置去重，网络重试不会添加重复引用。
 
 也可以在 `Key Considerations` 这样的标题里选中 `Considerations`。词卡会展示「常见释义」和「原文片段」，保存后仍能从词库打开原页。这个场景需同时使用支持片段查询的扩展和后端。查词失败时，词卡会用中文提示，并提供「重试查询」。
 

@@ -1,12 +1,14 @@
 import { CLASSROOM_ENABLED } from "@font/ui/features";
 import { lazy, Suspense } from "react";
-import { Navigate, useLocation, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
+import { StarFilled } from "@ant-design/icons";
 import { getReadingNavKey, READING_NAV } from "@/page/englishWorld/navigation";
 
 const ReadingPracticeList = CLASSROOM_ENABLED
   ? lazy(() => import("./ReadingPracticeList").then(({ ReadingPracticeList }) => ({ default: ReadingPracticeList })))
   : null;
 const PersonalReading = lazy(() => import("@/page/englishWorld/contextLab/ContextLabPage").then(({ ContextLabPage }) => ({ default: ContextLabPage })));
+const Favorites = lazy(() => import("./favorites/ReadingFavorites"));
 
 export function ReadingWorkspace({ basePath }: { basePath: string }) {
   const [params, setParams] = useSearchParams();
@@ -14,6 +16,15 @@ export function ReadingWorkspace({ basePath }: { basePath: string }) {
   const desktop = !basePath.startsWith("/mobile/");
   const section = getReadingNavKey(params);
   const personal = section !== "readingAssigned";
+  const canReview = desktop && personal && mode === "practice";
+  const personalPath = basePath + READING_NAV.readingPersonal.search;
+  if (canReview && params.get("view") === "favorites") {
+    return (
+      <Suspense fallback={<p role="status">正在加载好题收藏…</p>}>
+        <Favorites personalPath={personalPath} />
+      </Suspense>
+    );
+  }
   const showSources = CLASSROOM_ENABLED && mode === "practice";
   const description = mode === "exam"
     ? "单篇限时模拟：左右分栏阅读与答题、倒计时、标记与交卷。当前材料为单篇训练，不是完整雅思套卷。"
@@ -37,7 +48,12 @@ export function ReadingWorkspace({ basePath }: { basePath: string }) {
   };
   if (desktop) return <section className="reading-workspace" aria-labelledby="reading-section-title">
     <header className="reading-workspace-heading">
-      <h1 id="reading-section-title">{READING_NAV[section]?.label}</h1>
+      <div className="reading-workspace-title">
+        <h1 id="reading-section-title">{READING_NAV[section]?.label}</h1>
+        {canReview && <Link to={personalPath + "&view=favorites"}>
+          <StarFilled aria-hidden="true" /> 好题收藏
+        </Link>}
+      </div>
       <p>{description}</p>
     </header>
     {content}

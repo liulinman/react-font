@@ -29,3 +29,11 @@
 
 
 [0.2.0 四项资料补全设计差异](revisions/r02/design.md)（沿用既有视觉）。
+
+[0.4.0 读完就练](revisions/r04b/design.md)（2026-12-17 确认按 r04b 至 r04e 开发）。[早期右键菜单示意](revisions/r04/design.md)保留供回看。
+
+[0.4.0 练习结果样式](revisions/r04c/design.md)（沿用 r04b 的段落练习流程）。
+
+[0.4.0 好题收藏和网站复习](revisions/r04d/design.md)（当前原型，承接 r04b 段落交互及 r04c 结果样式）。
+
+[0.4.0 从好题收藏回到原文章](revisions/r04e/design.md)（当前原型，保留 r04d 收藏复习流程）。
