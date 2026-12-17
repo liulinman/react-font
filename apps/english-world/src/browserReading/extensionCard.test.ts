@@ -13,7 +13,7 @@ it('shows phonetic, whole sentence meaning, editable notes, source and user-trig
  Object.defineProperty(Range.prototype,'getBoundingClientRect',{configurable:true,value:()=>({left:20,bottom:40})});
  const speak=vi.fn<(utterance: SpeechSynthesisUtterance) => void>();const cancel=vi.fn();vi.stubGlobal('speechSynthesis',{getVoices:()=>[{lang:'en-GB',name:'English'}],speak,cancel});
  vi.stubGlobal('SpeechSynthesisUtterance',class{constructor(public text:string){} });
- const send=vi.fn(async(message)=>message.kind==='explain'?{data:{lemma:'bank',phonetic:'/bæŋk/',meaning:'河岸',sentence:'We walked along the bank.',sentenceTranslation:'我们沿着河岸行走。',explanation:'这里指河流边缘。',source:{url:'https://example.test/article#river',title:'River walk'},previewToken:'preview',wordExists:false,saved:false}}:{data:{wordId:7}});
+ const send=vi.fn(async(message)=>message.kind==='explain'?{data:{supportsNoteReplacement:true,lemma:'bank',phonetic:'/bæŋk/',meaning:'河岸',sentence:'We walked along the bank.',sentenceTranslation:'我们沿着河岸行走。',explanation:'这里指河流边缘。',source:{url:'https://example.test/article#river',title:'River walk'},previewToken:'preview',wordExists:false,saved:false}}:{data:{status:'created',wordId:7}});
  let listener:(message:unknown,sender:unknown,reply:()=>void)=>void;
  vi.stubGlobal('chrome',{runtime:{sendMessage:send,onMessage:{addListener:(callback:typeof listener)=>{listener=callback;}}}});
  document.body.innerHTML='<p>We walked along the bank.</p>';
@@ -32,6 +32,6 @@ it('shows phonetic, whole sentence meaning, editable notes, source and user-trig
  const replacedSpeech = speak.mock.calls[0][0];
  replacedSpeech.onerror?.call(replacedSpeech, new Event('error') as SpeechSynthesisErrorEvent);
  fireEvent.input(note,{target:{value:'注意 bank 在这里是河岸。'}});fireEvent.click(ui.getByRole('button',{name:'加入词库'}));
- await waitFor(()=>expect(send).toHaveBeenCalledWith({kind:'save',payload:{previewToken:'preview',note:'注意 bank 在这里是河岸。'}}));
+ await waitFor(()=>expect(send).toHaveBeenCalledWith({kind:'save-v3',payload:{action:'create',previewToken:'preview',note:'注意 bank 在这里是河岸。'}}));
  fireEvent.click(ui.getByRole('button',{name:'关闭'}));expect(cancel).toHaveBeenCalledTimes(2);
 });

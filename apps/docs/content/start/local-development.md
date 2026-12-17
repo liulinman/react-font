@@ -76,7 +76,17 @@ pnpm build
 
 ## 调试 Chrome 阅读扩展
 
-生产环境可下载 [阅读扩展 0.2.0](https://124.223.157.129/docs/downloads/english-world-reading-extension-0.2.0.zip)，解压后在 Chrome 扩展管理页加载，并连接 `https://124.223.157.129`。
+[下载 0.3.0 阅读扩展](https://124.223.157.129/docs/downloads/english-world-reading-extension-0.3.0.zip) · 旧版下载 [0.2.0](https://124.223.157.129/docs/downloads/english-world-reading-extension-0.2.0.zip) / [0.1.0](https://124.223.157.129/docs/downloads/english-world-reading-extension-0.1.0.zip)
+
+解压后在 `chrome://extensions` 开启开发者模式，选择「加载已解压的扩展程序」，打开包含 `manifest.json` 的目录。升级前备份旧版目录，用新版文件替换原加载目录里的文件，点击重新加载，刷新阅读页。点击工具栏图标，确认显示 v0.3.0，连接 `https://124.223.157.129`。各版本共用一个扩展 ID，切回旧版不会恢复已覆盖的笔记。
+
+### 阅读扩展 0.3.0 的重复词提醒
+
+在文章中第一次查 bank，编辑笔记后点「加入词库」，词条详情可以查看原句和来源。换一篇文章查同一原形时，词卡提示「已在词库」。本次笔记是拟写入的新内容。点击「更新笔记」，选择「保留原笔记」可取消。选择「确认覆盖笔记」只替换笔记，不追加网页出处，原释义、音标、掌握程度和学习记录保留。按 Esc 可退出确认。
+
+从 0.2.0 升级无需数据库迁移。保存需要站点支持新版查重接口，详见[词条与笔记的保存规则](/frontend/requests#阅读扩展-0-3-0-的笔记覆盖)。发布新包时，先更新 `apps/browser-reading-extension/manifest.json` 的版本号，再从仓库根目录运行 `python3 scripts/package-reading-extension.py`。命令保留旧版，在相同版本的内容不一致时停止。
+
+### 本地连接
 
 先运行包含阅读扩展授权页和 API 的前后端。在新开发库先执行 `nestjs/migrations/create-browser-reading-source.sql`，再执行 `nestjs/migrations/browser-reading-020.sql`。从 0.1.0 升级时执行后一个迁移即可，历史出处保留。配置 `REDIS_URL` 和现有 DeepSeek 服务。扩展使用 Redis 保存短时授权和查词预览，因此这条路径需要 Redis 可用。
 
@@ -89,7 +99,7 @@ Chrome 中打开 `chrome://extensions` 并开启开发者模式，加载 `react-
 也可以在 `Key Considerations` 这样的标题里选中 `Considerations`。词卡会展示「常见释义」和「原文片段」，保存后仍能从词库打开原页。这个场景需同时使用支持片段查询的扩展和后端。查词失败时，词卡会用中文提示，并提供「重试查询」。
 
 
-### 阅读扩展 0.2.0 更新与资料
+### 阅读扩展 0.2.0 的历史行为
 
 已加载0.1.0的用户，将新包解压覆盖原扩展目录，在 `chrome://extensions` 点击该扩展的重新加载，然后刷新正在阅读的网页；必要时重新连接账号。扩展ID保持一致，已保存的词条与出处留在服务器。此安装包为解压加载版，不会通过应用商店自动更新。
 

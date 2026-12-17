@@ -32,7 +32,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 });
 
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
-  if (!sender.tab || !['explain', 'save', 'open-settings'].includes(message?.kind)) return;
+  if (!sender.tab || !['explain', 'save-v3', 'open-settings'].includes(message?.kind)) return;
   (async () => {
     if (message.kind === 'open-settings') {
       await chrome.runtime.openOptionsPage();
@@ -45,7 +45,7 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
   })().then(reply, (error) => reply({
     status: error.status,
     disconnected: error.status === 401,
-    expired: error.status === 404 && message.kind === 'save',
+    expired: error.status === 404 && message.kind === 'save-v3',
     error: error.message || '暂时无法连接，请重试',
   }));
   return true;

@@ -9,6 +9,7 @@ const originHint = document.querySelector('#origin-hint');
 const feedback = document.querySelector('#feedback');
 const disconnect = document.querySelector('#disconnect');
 const submit = form.querySelector('button[type=submit]');
+document.querySelector('#version').textContent = `v${chrome.runtime.getManifest().version}`;
 const base64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
 const random = () => base64url(crypto.getRandomValues(new Uint8Array(32)));
 
@@ -19,7 +20,7 @@ async function refresh() {
   field.readOnly = connected;
   disconnect.hidden = !connected;
   submit.textContent = connected ? '重新授权' : '连接账号';
-  originHint.textContent = connected ? '如需切换站点，请先断开连接。' : '填写 English World 的网页地址。';
+  originHint.textContent = connected ? '如需切换站点，请先断开连接。' : '填写你登录 English World 时使用的网址。';
   status.dataset.state = connected ? 'connected' : 'disconnected';
   statusTitle.textContent = connected ? '已连接' : '尚未连接';
   statusDetail.textContent = connected ? '可以回到网页查词。' : '登录并授权后即可在网页查词。';

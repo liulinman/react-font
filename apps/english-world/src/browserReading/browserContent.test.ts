@@ -86,3 +86,95 @@ it('shows a Chinese retry message for an internal server error and lets the read
   retry!.click();
   expect(sendMessage).toHaveBeenCalledTimes(2);
 });
+
+const bank = {
+  mode: 'context', lemma: 'bank', meaning: '河岸', phonetic: '/bæŋk/',
+  sentence: 'We rested by the river bank.', sentenceTranslation: '我们在河岸边休息。',
+  source: { url: 'https://example.test/river', title: 'River walk' },
+  explanation: '这里指河流的岸边。', previewToken: 'preview',
+  wordExists: true, saved: false, supportsNoteReplacement: true,
+};
+
+async function lookup(overrides: Partial<typeof bank> = {}) {
+  const { root, sendMessage, resolveQuery } = openCard('We rested by the river <b>bank</b>.');
+  resolveQuery({ data: { ...bank, ...overrides } });
+  await vi.waitFor(() => expect(root.textContent).toContain(bank.meaning));
+  const button = (label: string) => Array.from(root.querySelectorAll('button'))
+    .find(button => button.textContent?.trim() === label)!;
+  const edit = (value: string) => {
+    const input = root.querySelector('textarea')!;
+    input.value = value;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  return { root, sendMessage, button, edit };
+}
+
+it.each([false, true])('requires explicit confirmation even for an already saved citation (%s)', async (saved) => {
+  const { root, sendMessage, button, edit } = await lookup({ saved });
+  expect(root.textContent).toContain('已在词库');
+  expect(button('加入词库')).toBeUndefined();
+  edit('新的用法笔记');
+  button('更新笔记').click();
+  expect(root.textContent).toContain('覆盖');
+  button('保留原笔记').click();
+  expect(sendMessage).toHaveBeenCalledTimes(1);
+  expect(root.querySelector('textarea')!.value).toBe('新的用法笔记');
+  button('更新笔记').click();
+  sendMessage.mockResolvedValueOnce({ data: { status: 'note_replaced', wordId: 7 } });
+  const confirm = button('确认覆盖笔记');
+  confirm.click();
+  confirm.click();
+  await vi.waitFor(() => expect(root.textContent).toContain('笔记已更新'));
+  expect(sendMessage).toHaveBeenCalledTimes(2);
+  expect(sendMessage).toHaveBeenLastCalledWith({
+    kind: 'save-v3', payload: { action: 'replaceNote', previewToken: 'preview', note: '新的用法笔记' },
+  });
+});
+
+it('catches a new duplicate at save time and uses only the refreshed confirmation token', async () => {
+  const { root, sendMessage, button, edit } = await lookup({ wordExists: false });
+  edit('悬崖下的河岸');
+  sendMessage.mockResolvedValueOnce({ data: { status: 'duplicate', previewToken: 'checked' } });
+  button('加入词库').click();
+  await vi.waitFor(() => expect(button('确认覆盖笔记')).toBeDefined());
+  expect(sendMessage).toHaveBeenCalledTimes(2);
+  expect(root.querySelector('textarea')!.value).toBe('悬崖下的河岸');
+  sendMessage.mockResolvedValueOnce({ data: { status: 'stale' } });
+  button('确认覆盖笔记').click();
+  await vi.waitFor(() => expect(button('重新查询')).toBeDefined());
+  expect(sendMessage).toHaveBeenLastCalledWith({
+    kind: 'save-v3', payload: { action: 'replaceNote', previewToken: 'checked', note: '悬崖下的河岸' },
+  });
+  expect(root.textContent).not.toContain('笔记已更新');
+  sendMessage.mockResolvedValueOnce({ data: { ...bank, previewToken: 'refreshed' } });
+  button('重新查询').click();
+  await vi.waitFor(() => expect(root.querySelector('textarea')?.value).toBe('悬崖下的河岸'));
+  expect(button('确认覆盖笔记')).toBeUndefined();
+});
+
+it('rejects blank replacement, cancels confirmation with Escape and keeps the draft after a failed write', async () => {
+  const { root, sendMessage, button, edit } = await lookup();
+  edit('  ');
+  button('更新笔记').click();
+  expect(button('确认覆盖笔记')).toBeUndefined();
+  expect(sendMessage).toHaveBeenCalledTimes(1);
+  edit('仅替换笔记');
+  button('更新笔记').click();
+  root.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+  expect(root.host.isConnected).toBe(true);
+  expect(button('确认覆盖笔记')).toBeUndefined();
+  button('更新笔记').click();
+  sendMessage.mockRejectedValueOnce(new Error('offline'));
+  button('确认覆盖笔记').click();
+  await vi.waitFor(() => expect(root.textContent).toContain('保存失败'));
+  expect(root.querySelector('textarea')!.value).toBe('仅替换笔记');
+  expect(root.querySelector('textarea')!.disabled).toBe(false);
+});
+
+it('never falls back to legacy append on older servers', async () => {
+  const { button, root, sendMessage } = await lookup({ supportsNoteReplacement: false });
+  expect(root.textContent).toContain('服务端');
+  expect(button('更新笔记')).toBeUndefined();
+  expect(button('加入词库')).toBeUndefined();
+  expect(sendMessage).toHaveBeenCalledTimes(1);
+});
