@@ -11,8 +11,10 @@ export const SystemSettingsPage: React.FC = () => (
     <div className="system-settings-page">
       <EnglishWorldPageHeader compact title="系统设置" />
       <div className="settings-cards">
-        <AccountSecurityCard />
-        <ApplicationUpdateCard />
+        <div className="settings-account-panel">
+          <AccountSecurityCard />
+          <ApplicationUpdateCard />
+        </div>
         <McpAccessCard />
       </div>
     </div>

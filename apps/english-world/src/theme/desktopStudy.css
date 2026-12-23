@@ -1,0 +1,225 @@
+/* Learning website only. The phone shell and timed listening player have their own layouts. */
+.english-world-shell {
+  --ew-gutter: clamp(20px, 2.4vw, 40px);
+  --ew-page-title: clamp(23px, 1.65vw, 26px);
+  --ew-action: var(--ew-accent);
+}
+:root[data-theme="dark"] .english-world-shell {
+  --ew-action: color-mix(in srgb, var(--ew-accent) 43%, #0b2468);
+}
+.english-world-shell .english-world-context-bar { padding-inline: var(--ew-gutter); }
+.english-world-shell .english-world-context-actions { gap: 12px; }
+.english-world-context-actions > time { padding-right: 18px; border-right: 1px solid var(--ew-border); }
+.english-world-main > :is(.ai-listening, .ielts-listening.is-preparation, .reading-workspace,
+  .word-agent-page, .bulk-import-page, .overwrite-stats-page, .english-stats-page) {
+  width: min(100%, 1280px);
+  margin-inline: auto;
+  min-width: 0;
+}
+.english-world-main :is(.english-world-page-header, .bulk-import-hero, .overwrite-stats-hero,
+  .reading-workspace-heading, .rf-heading, .ai-listening > header, .word-agent-hero, .ielts-library-header) h1 {
+  font-size: var(--ew-page-title);
+  line-height: 1.35;
+  font-weight: 680;
+  letter-spacing: -.015em;
+  color: var(--ew-text);
+}
+.english-world-main :is(.english-stats-page, .bulk-import-page, .overwrite-stats-page) { gap: 20px; }
+.english-world-main :is(.english-stats-page .english-world-page-header, .bulk-import-hero, .overwrite-stats-hero) {
+  margin: 0;
+  padding: 0;
+}
+.english-world-main :is(.bulk-import-input-card, .bulk-import-result-card, .overwrite-stats-panel) .learning-cockpit-card-heading h3 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.5;
+}
+.english-world-main .bulk-import-empty {
+  display: block;
+  margin: 0;
+  min-height: auto;
+  color: var(--ew-text-secondary);
+  line-height: 1.7;
+}
+.bulk-import-empty h3 { margin: 28px 0 12px; font-size: 14px; color: var(--ew-text); }
+.bulk-import-empty p { margin: 0; }
+.bulk-import-format {
+  margin: 12px 0;
+  padding: 10px 18px;
+  border: 1px solid var(--ew-border);
+  border-radius: var(--ew-radius-md);
+  background: var(--ew-surface-muted);
+}
+.bulk-import-format p { display: grid; grid-template-columns: minmax(100px, 1fr) 2fr; gap: 12px; padding: 10px 0; color: var(--ew-text); font-weight: 600; }
+.bulk-import-format p + p { border-top: 1px solid var(--ew-border); }
+.bulk-import-format span { color: var(--ew-text-secondary); font-weight: 400; }
+
+.english-world-main .word-agent-page { max-width: 1020px; gap: 20px; }
+.english-world-main .word-agent-page :is(.word-agent-query-panel, .word-agent-results) {
+  padding: clamp(16px, 2vw, 24px);
+  border: 1px solid var(--ew-border);
+  border-radius: var(--ew-radius-lg);
+  box-shadow: var(--ew-shadow-soft);
+  background: var(--ew-surface);
+}
+.english-world-main .word-agent-query-panel textarea {
+  border: 1px solid var(--ew-border);
+  color: var(--ew-text);
+  background: var(--ew-surface-muted);
+  border-radius: var(--ew-radius-sm);
+  padding: 12px;
+}
+.english-world-main .word-agent-helper-row { margin-top: 14px; color: var(--ew-text-secondary); }
+.english-world-main :is(.word-agent-helper-row, .word-agent-suggestions) { flex-wrap: wrap; }
+.english-world-main .word-agent-query-panel textarea:focus { border-color: var(--ew-accent); }
+
+.english-world-main:has(.knowledge-desktop) { padding-bottom: 24px; }
+.english-world-main .knowledge-notes.knowledge-desktop {
+  height: calc(100dvh - 116px);
+  background: transparent;
+  border: 0;
+  gap: 20px;
+}
+.english-world-main .knowledge-workspace-header { padding: 0; background: transparent; border: 0; }
+.english-world-main .knowledge-workspace-header h1 { margin: 0; font-size: var(--ew-page-title); }
+.english-world-main .knowledge-workspace-columns {
+  background: var(--ew-surface);
+  border: 1px solid var(--ew-border);
+  border-radius: var(--ew-radius-lg);
+  overflow: hidden;
+}
+.english-world-main .knowledge-desktop.is-browsing .knowledge-list-pane { background: var(--ew-surface); }
+.knowledge-desktop.is-browsing .knowledge-folder-location { padding-top: 18px; }
+.knowledge-desktop.is-browsing .knowledge-empty { padding-block: clamp(48px,10vh,96px); }
+.knowledge-desktop.is-browsing .knowledge-empty h2 { font-size: 18px; }
+.english-world-main .knowledge-desktop.is-browsing .knowledge-search :is(input,select) { background: var(--ew-surface-muted); }
+.english-world-main .knowledge-desktop .knowledge-primary { background: var(--ew-action); color: white; }
+
+/* Let the work area own the horizontal gutter on both listening pages. */
+.english-world-main .ai-listening { padding: 0 0 24px; color: var(--ew-text); }
+.english-world-main .ai-listening > header { padding: 0 0 16px; }
+.english-world-main .ai-listening > header h1 { margin: 0 0 6px; }
+.english-world-main .ai-listening :is(header p, .ai-section-heading p, .ai-basket-help) { color: var(--ew-text-secondary); }
+.english-world-main .ai-listening :is(.ai-library-meta, .ai-basket-start p, .ai-basket-list li span) {
+  color: var(--ew-text-secondary);
+  font-size: 13px;
+}
+.english-world-main .ai-listening .ai-selection-list label > span { color: var(--ew-text-secondary); font-size: 14px; }
+.english-world-main .ai-listening .ai-selection-list > label.selected strong { color: var(--ew-accent); }
+.english-world-main .ai-listening :is(.ai-basket-start, .ai-basket-list li) { border-color: var(--ew-border); }
+.english-world-main .ai-listening .ai-basket-list button { color: var(--ew-text-secondary); }
+.english-world-main .ai-listening :is(.ai-quick-select, .ai-selection-basket button:not(.ai-primary-button)):hover:enabled {
+  background: var(--ew-accent-soft);
+  color: var(--ew-accent);
+}
+.english-world-main .ai-listening :is(.ai-selection-panel, .ai-history-panel, .ai-selection-list, .ai-word-search input) {
+  background: var(--ew-surface);
+  border-color: var(--ew-border);
+  color: var(--ew-text);
+  box-shadow: none;
+}
+.english-world-main .ai-listening :is(.ai-selection-panel,.ai-history-panel) { border-radius: var(--ew-radius-lg); }
+.english-world-main .ai-listening :is(.ai-selection-basket,.ai-quick-select) { background: var(--ew-surface-muted); border-color: var(--ew-border); }
+.english-world-main .ai-listening :is(.ai-basket-heading > span,.ai-selection-list label:has(input:checked)) { background: var(--ew-accent-soft); color: var(--ew-accent); }
+.english-world-main .ai-listening .ai-selection-list > label { border-color: var(--ew-border); }
+.english-world-main .ai-listening .ai-selection-list > label:hover { background: var(--ew-accent-soft); }
+.english-world-main .ai-listening :is(.ai-quick-select, .ai-basket-clear, .ai-listening-steps .current, header a) { color: var(--ew-accent); }
+.english-world-main .ai-listening .ai-listening-steps .current { border-color: var(--ew-accent); }
+.english-world-main .ai-listening :is(.ai-primary-button, .ai-listening-steps .current > span) { background: var(--ew-action); color: white; }
+.english-world-main .ai-listening input[type=checkbox] { accent-color: var(--ew-accent); }
+.english-world-main .ielts-listening.is-preparation { --accent: var(--ew-action); }
+.english-world-main .ielts-listening .ielts-recent {
+  background: var(--ew-accent-soft);
+  color: var(--ew-text);
+  border: 1px solid color-mix(in srgb, var(--ew-accent) 16%, var(--ew-border));
+}
+.english-world-main .ielts-recent .ielts-headphones { color: var(--ew-accent); background: var(--ew-surface); }
+.english-world-main .ielts-recent :is(h2,h3,strong) { color: var(--ew-text); }
+.english-world-main .ielts-recent :is(p,small) { color: var(--ew-text-secondary); }
+.english-world-main .ielts-recent button:enabled { background: var(--ew-action); color: white; }
+
+@media (max-width: 900px) {
+  .english-world-shell .english-world-context-bar { padding-inline: 0; }
+  .english-world-shell .english-world-context-actions { gap: 2px; }
+  .english-world-shell .english-world-main {
+    padding: 20px max(16px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  }
+  .english-world-main .knowledge-notes.knowledge-desktop { height: calc(100dvh - var(--ew-mobile-header-height) - 44px); }
+}
+@media (min-width: 700px) and (max-width: 1180px) {
+  .english-world-main .ai-listening .ai-selection-layout { grid-template-columns: minmax(0, 1fr) clamp(210px,26vw,260px); gap: 16px; }
+  .english-world-main .ai-listening .ai-selection-toolbar { display: flex; flex-flow: row wrap; }
+  .english-world-main .ai-listening .ai-word-search { flex: 1 1 180px; min-width: 0; }
+  .english-world-main .ai-listening .ai-selection-list > label { grid-template-columns: 20px minmax(0,1fr); gap: 3px 10px; }
+  .english-world-main .ai-listening .ai-selection-list > label > :last-child { grid-column: 2; }
+  .english-world-main .knowledge-desktop.has-folders:not(.is-browsing) .knowledge-workspace-columns { grid-template-columns: minmax(230px, 35%) minmax(0,1fr); }
+  .knowledge-desktop.has-folders:not(.is-browsing) .is-embedded.folders-visible { display: flex; flex-direction: column; }
+  .knowledge-desktop.has-folders:not(.is-browsing) .note-folders { max-height: 33dvh; overflow: auto; }
+}
+@media (any-pointer: coarse), (min-width: 700px) and (max-width: 1180px) {
+  .english-world-main .ai-listening .ai-basket-list button { min-width: 44px; }
+  .english-world-shell .english-world-main :is(.word-library-heading, .english-world-filter-actions, .word-agent-helper-row,
+    .bulk-import-page, .knowledge-desktop, .is-preparation, .ai-listening, .ew-stats-summary, .ew-stats-charts)
+    :is(button:not(.ant-switch,.ant-input-clear-icon,.ant-input-number-handler), .knowledge-primary, select,
+    input:not([type=checkbox],[type=radio],.ant-select-input), .ant-segmented-item-label) {
+    min-height: 44px;
+  }
+  .english-world-shell .word-dictionary-page .ant-segmented-item-label,
+  .english-world-shell .ew-stats-charts .ant-segmented-item-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 42px;
+  }
+  .english-world-shell .word-dictionary-page .ant-input-affix-wrapper { min-height: 44px; }
+  .english-world-main .word-dictionary-page .english-world-table-tools { width: auto; margin-left: auto; }
+  .english-world-main .word-dictionary-page .english-world-search-row { gap: 8px; }
+  .english-world-main .word-dictionary-page .english-world-search-row > div:nth-child(-n + 2) { min-width: 116px; flex-basis: 116px; }
+  .english-world-main .word-dictionary-page .word-library-heading .english-world-page-actions { gap: 5px; }
+  .english-world-main .word-dictionary-page .english-world-filter-actions .ant-btn-icon-only { min-width: 44px; }
+}
+
+
+.english-world-main .ew-stats-charts .ant-card-head { min-height: 62px; }
+.english-world-main .ew-stats-charts .ant-card-head-wrapper { flex-wrap: wrap; padding-block: 6px; }
+.english-world-main .word-agent-search-row .ant-input::placeholder {
+  color: var(--ew-text-secondary);
+  opacity: 1;
+}
+.english-world-main .word-agent-helper-row :is(span,p) { color: var(--ew-text-secondary); }
+.english-world-main .word-agent-suggestions button { color: var(--ew-accent); }
+.english-world-main .ai-listening .ai-listening-steps { border-color: var(--ew-border); }
+.english-world-main .ai-listening .ai-listening-steps li:not(.done,.current) > span {
+  background: var(--ew-surface);
+  color: var(--ew-text-secondary);
+}
+@media (any-pointer: coarse) {
+  .english-world-main :is(.word-dictionary-detail, .word-dictionary-index) :is(button, .ant-btn) { min-height: 44px; }
+  .english-world-main .ew-stats-summary .ant-select-selector { min-height: 44px; }
+}
+
+.english-world-main .knowledge-desktop .knowledge-editor select {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 38px;
+  max-width: 100%;
+  padding-inline: 12px 32px;
+  border-radius: 8px;
+  font-size: 15px;
+  background:
+    linear-gradient(45deg, transparent 50%, currentColor 50%) right 16px center / 5px 5px no-repeat,
+    linear-gradient(135deg, currentColor 50%, transparent 50%) right 11px center / 5px 5px no-repeat,
+    var(--ew-surface);
+  color: var(--ew-text);
+}
+.english-world-main .knowledge-desktop .knowledge-editor :is(input, textarea)::placeholder {
+  color: var(--ew-text-secondary);
+  opacity: 1;
+}
+@media (any-pointer: coarse) {
+  .english-world-main .knowledge-desktop .knowledge-editor select {
+    height: 44px;
+    font-size: 16px;
+  }
+}

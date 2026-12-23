@@ -1,5 +1,5 @@
 describe("Context Lab IELTS exam", () => {
-  it("opens from a practice pack, keeps independent panes and restores answers after reload", () => {
+  beforeEach(() => {
     cy.viewport(1440, 900);
     cy.intercept("GET", "**/notifications?*", {
       code: 200,
@@ -90,6 +90,39 @@ describe("Context Lab IELTS exam", () => {
         },
       });
     }).as("submit");
+  });
+
+  it("keeps generation in practice and switches to an independent exam library", () => {
+    cy.visit("/englishWorld/reading-practices?mode=practice&source=personal");
+    cy.wait("@history");
+    cy.contains("button", "生成练习包").should("be.visible");
+    cy.contains("button", "进入考试").should("not.exist");
+    for (const width of [1440, 1280, 1024, 820, 768]) {
+      cy.viewport(width, 1080);
+      cy.get(".desktop-reading-practice, .context-lab-generator-card, .context-lab-queue-card, .context-lab-history-item").each(($item) => {
+        expect($item[0].scrollWidth).to.be.at.most($item[0].clientWidth);
+      });
+      cy.get(".context-lab-generator-card").should(($generator) => {
+        expect($generator[0].offsetWidth).to.equal($generator[0].parentElement!.clientWidth);
+      });
+      if (width === 1280 || width === 768) cy.screenshot("practice-" + width, { capture: "viewport", scale: true });
+    }
+    cy.contains("button", "开始练习").click();
+    cy.get(".desktop-practice-modal").should("be.visible");
+    cy.get(".context-lab-reading-pane, .context-lab-question-pane").each(($pane) => {
+      expect($pane[0].clientHeight).to.be.within(220, 540);
+      expect($pane[0].scrollWidth).to.be.at.most($pane[0].clientWidth);
+    });
+    cy.get(".desktop-practice-modal").should("not.have.class", "ant-zoom-appear-active");
+    cy.screenshot("practice-ipad-panes", { capture: "viewport" });
+    cy.get(".desktop-practice-modal .ant-modal-close").click();
+    cy.viewport(1440, 900);
+    cy.contains(".english-world-nav a", "雅思考试").click();
+    cy.contains("button", "生成练习包").should("not.exist");
+    cy.contains("button", "进入考试").should("be.visible");
+  });
+
+  it("opens from the exam library, keeps independent panes and restores answers after reload", () => {
     cy.visit("/englishWorld/reading-practices?mode=exam&source=personal", {
       onBeforeLoad(win) {
         Object.defineProperty(win.crypto, "randomUUID", {
@@ -98,10 +131,13 @@ describe("Context Lab IELTS exam", () => {
         });
       },
     });
-    cy.wait("@history");
-    for (const width of [1920, 1440, 1280, 900, 390]) {
+    cy.wait("@history").its("request.body.status").should("eq", "succeeded");
+    cy.contains("单篇限时模拟").should("be.visible");
+    cy.get(".context-lab-generator-card").should("not.exist");
+    cy.contains("h3", "Urban gardens and the future of our cities").should("be.visible");
+    for (const width of [1920, 1440, 1280, 1024, 820, 768, 390]) {
       cy.viewport(width, 900);
-      cy.get(".context-lab-history-actions")
+      cy.get(".reading-exam-library article")
         .first()
         .should(($actions) => {
           const actions = $actions[0];
@@ -109,9 +145,8 @@ describe("Context Lab IELTS exam", () => {
           expect(buttons.some(button => button.textContent?.includes("进入考试"))).to.equal(true);
           for (const button of buttons) {
             const rect = button.getBoundingClientRect();
-            const card = actions
-              .closest(".context-lab-history-item")!
-              .getBoundingClientRect();
+            const card = actions.getBoundingClientRect();
+            expect(rect.height, "touch target").to.be.at.least(44);
             expect(rect.right, "button inside card").to.be.at.most(card.right);
             expect(rect.bottom, "button inside card").to.be.at.most(
               card.bottom,
@@ -142,6 +177,19 @@ describe("Context Lab IELTS exam", () => {
     cy.viewport(1440, 900);
     cy.contains("button", "进入考试").click();
     cy.contains("button", "开始考试").click();
+    for (const width of [768, 820]) {
+      cy.viewport(width, 1080);
+      cy.get(".ielts-exam-passage").should("be.visible");
+      cy.contains("button", "作答题目").click();
+      cy.get(".ielts-exam-questions").should("be.visible");
+      cy.get(".ielts-exam-passage").should("not.be.visible");
+      cy.get(".ielts-exam").should(($exam) => {
+        expect($exam[0].scrollWidth).to.be.at.most(width);
+      });
+      cy.screenshot("ielts-ipad-" + width, { capture: "viewport" });
+      cy.contains("button", "阅读文章").click();
+    }
+    cy.viewport(1440, 900);
     cy.get('[data-testid="exam-text-article"]')
       .then(($text) => {
         const element = $text[0];
@@ -210,9 +258,11 @@ describe("Context Lab IELTS exam", () => {
     cy.viewport(1440, 900);
     cy.contains("button", "退出考试界面").click();
     cy.contains("button", "保存并退出").click();
+    cy.contains("button", "继续作答").should("be.visible");
     cy.reload();
     cy.wait("@history");
-    cy.contains("button", "进入考试").click();
+    cy.contains("已答 1 / 13 题").should("be.visible");
+    cy.contains("button", "继续作答").click();
     cy.get(".ielts-exam-question")
       .first()
       .find("input[type=radio]")
@@ -242,5 +292,8 @@ describe("Context Lab IELTS exam", () => {
       .find("input[type=radio]")
       .first()
       .should("be.disabled");
+    cy.contains("button", "退出考试界面").click();
+    cy.contains("button", "查看结果").click();
+    cy.contains("考试已完成").should("be.visible");
   });
 });

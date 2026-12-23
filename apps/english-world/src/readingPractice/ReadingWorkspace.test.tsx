@@ -17,15 +17,15 @@ function DesktopReading() {
 it("opens personal practice by default and switches to and from the IELTS exam", async () => {
   const user = userEvent.setup();
   render(<MemoryRouter initialEntries={["/englishWorld/reading-practices"]}><DesktopReading /></MemoryRouter>);
-  expect(screen.queryByRole("menuitem", { name: "老师发的题" })).not.toBeInTheDocument();
-  const personal = screen.getByRole("menuitem", { name: "自主练习" });
-  const exam = screen.getByRole("menuitem", { name: "雅思考试" });
+  expect(screen.queryByRole("link", { name: "老师发的题" })).not.toBeInTheDocument();
+  const personal = screen.getByRole("link", { name: "自主练习" });
+  const exam = screen.getByRole("link", { name: "雅思考试" });
   expect(exam.parentElement).toBe(personal.parentElement);
-  expect(personal).toHaveClass("ant-menu-item-selected");
+  expect(personal).toHaveAttribute("aria-current", "page");
   expect(await screen.findByText("工作区模式：practice")).toBeInTheDocument();
   await user.click(exam);
   expect(await screen.findByText("工作区模式：exam")).toBeInTheDocument();
-  expect(exam).toHaveClass("ant-menu-item-selected");
+  expect(exam).toHaveAttribute("aria-current", "page");
   expect(screen.getByRole("status")).toHaveTextContent("mode=exam");
   await user.click(personal);
   expect(await screen.findByText("工作区模式：practice")).toBeInTheDocument();
@@ -41,7 +41,7 @@ it("opens personal practice even when a bookmark specifies the retired source", 
 
 it("restores personal practice and its selected sidebar item from an existing source link", async () => {
   render(<MemoryRouter initialEntries={["/englishWorld/reading-practices?mode=practice&source=word-library&taskId=12"]}><DesktopReading /></MemoryRouter>);
-  expect(screen.getByRole("menuitem", { name: "自主练习" })).toHaveClass("ant-menu-item-selected");
+  expect(screen.getByRole("link", { name: "自主练习" })).toHaveAttribute("aria-current", "page");
   expect(await screen.findByText("工作区模式：practice")).toBeInTheDocument();
 });
 

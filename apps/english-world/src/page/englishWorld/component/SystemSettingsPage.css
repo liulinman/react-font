@@ -1,41 +1,57 @@
-.system-settings-page {
+.english-world-shell .system-settings-page {
+  width: min(100%, 1040px);
+  min-width: 0;
+  margin-inline: auto;
+  display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
+  gap: 20px;
+  color: var(--ew-text);
+}
+
+.english-world-shell .system-settings-page .english-world-page-header,
+.english-world-shell .system-settings-page .english-world-page-header h1 {
+  margin-bottom: 0;
 }
 
 .system-settings-page .settings-cards {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: 20px;
+  container-type: inline-size;
 }
 
-.settings-card {
-  color: var(--ew-text, #24354b);
-  background: var(--ew-surface, #fff);
-  border: 1px solid var(--ew-border, #e3eaf3);
-  border-radius: 16px;
-  padding: 24px;
+.settings-cards > :is(.settings-account-panel, .mcp-access-card) {
+  padding: clamp(18px, 2.2vw, 26px);
+  background: var(--ew-surface);
+  border: 1px solid var(--ew-border);
+  border-radius: var(--ew-radius-lg, 14px);
+  box-shadow: var(--ew-shadow-soft);
 }
 
-.settings-card h2 {
+.settings-cards h2 {
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin: 0 0 6px;
-  font-size: 18px;
+  gap: 10px;
+  margin: 0 0 5px;
+  font-size: 17px;
+  line-height: 1.5;
   font-weight: 650;
+  color: var(--ew-text);
+}
+
+.settings-cards h2 .anticon {
+  color: var(--ew-accent);
+  font-size: 18px;
 }
 
 .settings-card p,
-.settings-description {
+.settings-description,
+.mcp-access-heading p {
   margin: 0;
-  color: var(--ew-text-secondary, #586b83);
-  font-size: 13px;
+  color: var(--ew-text-secondary);
+  font-size: 14px;
   line-height: 1.65;
-}
-
-.settings-description {
-  margin-top: 8px;
 }
 
 .settings-card-row,
@@ -46,14 +62,24 @@
   gap: 16px;
 }
 
+.settings-card-row > div {
+  min-width: 0;
+}
+
+.settings-card-row > div > p,
+.mcp-access-heading p {
+  margin-inline-start: 28px;
+}
+
 .account-avatar-controls {
-  margin-top: 16px;
+  margin-top: 14px;
+  margin-inline-start: 28px;
 }
 
 .account-avatar-controls .ant-avatar {
   flex: 0 0 auto;
-  color: var(--ew-accent, #285fc0);
-  background: var(--ew-accent-soft, #eaf2ff);
+  color: var(--ew-accent);
+  background: var(--ew-accent-soft);
 }
 
 .settings-profile-name {
@@ -64,37 +90,78 @@
 
 .settings-profile-name strong {
   display: block;
-  margin-bottom: 3px;
-  font-size: 17px;
+  margin-bottom: 2px;
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .settings-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
 }
 
-.settings-password-row {
-  border-top: 1px solid var(--ew-border, #e3eaf3);
-  padding-top: 18px;
+.settings-account-panel .settings-card-row {
+  border-top: 1px solid var(--ew-border);
+  padding-top: 20px;
   margin-top: 20px;
 }
 
-.settings-cards > .mcp-access-card {
-  margin: 0;
+.system-settings-page .settings-cards .ant-btn,
+.settings-dialog .ant-modal-footer .ant-btn,
+.settings-dialog .ant-input:not(textarea),
+.settings-dialog .ant-input-number {
+  min-height: 44px;
+  border-radius: 8px;
 }
 
-.account-security [role="status"] {
+.settings-dialog .ant-modal-content {
+  padding: 24px;
+  border-radius: var(--ew-radius-lg, 14px);
+}
+
+.settings-dialog .ant-modal-close {
+  width: 44px;
+  height: 44px;
+  inset-inline-end: 14px;
+  top: 14px;
+}
+
+.settings-dialog #settings-display-name {
+  margin-top: 6px;
+}
+
+.settings-dialog .ant-modal-body {
+  padding-block: 12px;
+}
+
+.settings-description {
   margin-top: 8px;
+  font-size: 13px;
 }
 
-@media (max-width: 700px) {
-  .settings-card {
-    padding: 18px;
-  }
+.settings-dialog .ant-input-number-input {
+  height: 44px;
+}
 
+.settings-dialog .ant-checkbox-wrapper {
+  min-height: 44px;
+  align-items: center;
+}
+
+@container (max-width: 620px) {
   .settings-card-row,
   .account-avatar-controls {
     flex-wrap: wrap;
+  }
+
+  .account-avatar-controls,
+  .settings-card-row > div > p,
+  .mcp-access-heading p {
+    margin-inline-start: 0;
+  }
+
+  .account-avatar-controls .settings-actions {
+    flex-basis: 100%;
   }
 }

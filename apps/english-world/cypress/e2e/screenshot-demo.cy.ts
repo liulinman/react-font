@@ -1,4 +1,4 @@
-describe("cypress syntax demo", () => {
+describe("Daily learning dashboard", () => {
   const user = {
     id: 1,
     username: "tester",
@@ -36,19 +36,17 @@ describe("cypress syntax demo", () => {
       data: {},
     }).as("settings");
 
-    cy.intercept("POST", "/api/recite/start", {
+    cy.intercept("POST", "/api/learning-session/capabilities", {
+      code: 200, data: { modes: [{ mode: "listening", status: "enabled" }] },
+    });
+    cy.intercept("POST", "/api/learning-session/preview", {
       code: 200,
-      message: "ok",
       data: {
-        questions: [
-          { wordId: 1, question: "网络摄像头", direction: 0 },
-          { wordId: 2, question: "恶作剧", direction: 0 },
-          { wordId: 3, question: "蛋白质", direction: 0 },
-        ],
-        direction: 0,
-        totalCount: 3,
+        wordCount: 3, estimatedSeconds: 105,
+        words: [1, 2, 3].map((wordId) => ({ wordId, adaptationStatus: "adapted" })),
       },
-    }).as("startReview");
+    }).as("preview");
+    cy.intercept("POST", "/api/learning-session/create", { statusCode: 409 }).as("create");
 
     cy.intercept("POST", "/api/daily-coach/summary", {
       code: 200,
@@ -60,11 +58,13 @@ describe("cypress syntax demo", () => {
         levelDistribution: [
           { level: 0, count: 18 },
           { level: 1, count: 37 },
+          { level: 2, count: 328 },
+          { level: 3, count: 130 },
         ],
         weakWords: [
-          { id: 1, word: "memorable", level: 0 },
-          { id: 2, word: "gradient", level: 1 },
-          { id: 3, word: "resilient", level: 0 },
+          { id: 1, word: "memorable", meaning: "难忘的", level: 0 },
+          { id: 2, word: "gradient", meaning: "坡度，斜率", level: 1 },
+          { id: 3, word: "resilient", meaning: "有韧性的，能迅速恢复的", level: 0 },
         ],
         suggestedActions: [
           {
@@ -92,14 +92,39 @@ describe("cypress syntax demo", () => {
         levels: [
           { level: 0, count: 18 },
           { level: 1, count: 37 },
+          { level: 2, count: 328 },
+          { level: 3, count: 130 },
         ],
-        dueWords: [{ id: 1, word: "memorable", level: 0 }],
-        weakWords: [{ id: 3, word: "resilient", level: 0 }],
-        recentMistakes: [{ id: 2, word: "gradient", level: 1 }],
+        dueWords: [{ id: 1, word: "memorable", meaning: "难忘的", level: 0 }],
+        weakWords: [{ id: 3, word: "resilient", meaning: "有韧性的，能迅速恢复的", level: 0 }],
+        recentMistakes: [{ id: 2, word: "gradient", meaning: "坡度，斜率", level: 1 }],
         streakLikeStats: { recentSessions: 6, recentAccuracy: 72 },
       },
     }).as("memoryMap");
   });
+
+  for (const [width, height] of [[768, 1024], [820, 1180], [1024, 768]]) {
+    it(`opens a listening preview from the dashboard at ${width} × ${height}`, () => {
+      cy.viewport(width, height);
+      cy.visit("/englishWorld");
+      cy.wait(["@dailyCoach", "@memoryMap"]);
+      cy.get(".ew-today-words li").should("have.length", 3);
+      cy.get(".ew-today a, .ew-today button").each(($control) => {
+        expect($control[0].getBoundingClientRect().height).to.be.at.least(44);
+      });
+      cy.document().then((doc) => expect(doc.documentElement.scrollWidth).to.be.at.most(width));
+      cy.get("@words.all").should("have.length", 0);
+      cy.screenshot(`today-${width}`, { capture: "viewport" });
+      cy.contains("button", "开始记忆").click();
+      cy.wait("@preview").its("request.body").should("deep.equal", {
+        selectedModes: ["listening"], wordIds: [1, 2, 3],
+      });
+      cy.contains('[role="dialog"]', "范围：今日推荐").should("be.visible");
+      cy.contains("button", "开始听写").should("be.enabled");
+      cy.get("@create.all").should("have.length", 0);
+      cy.location("pathname").should("eq", "/englishWorld");
+    });
+  }
 
   it("captures the desktop focus studio", () => {
     cy.viewport(1440, 960);
@@ -108,10 +133,10 @@ describe("cypress syntax demo", () => {
     cy.location("pathname").should("eq", "/englishWorld");
     cy.wait("@dailyCoach");
     cy.wait("@memoryMap");
-    cy.contains("今天先做这一步").should("be.visible");
+    cy.contains("h1", "今日学习").should("be.visible");
+    cy.contains("button", "开始记忆").should("be.enabled");
     cy.screenshot("focus-studio-today", { capture: "viewport" });
-    cy.contains(".ant-menu-submenu", "学习").then(menu=>{if(!menu.hasClass("ant-menu-submenu-open"))cy.wrap(menu).find(".ant-menu-submenu-title").click();});
-    cy.contains('[role="menuitem"]', "场景听力").click();
+    cy.contains(".english-world-nav a", "场景听力").click();
     cy.location("pathname").should("eq", "/englishWorld/ai-listening");
     cy.contains("h1", "场景听力").should("be.visible");
     cy.wait("@words");

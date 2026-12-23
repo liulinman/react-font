@@ -1,4 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import {
+  EyeInvisibleOutlined,
+  EyeOutlined,
+  LeftOutlined,
+  ReloadOutlined,
+} from "@ant-design/icons";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useMutation } from "@font/api";
 import { useAuth } from "@/contexts/AuthContext";
@@ -10,6 +16,7 @@ import {
 } from "@/server/user/user";
 import "../englishWorldMobile/styles/mobile-tokens.css";
 import "./Login.css";
+import "./DesktopLogin.css";
 import { readableError, validPassword } from "@/server/user/account-validation";
 export type LocationState = {
   from?: { pathname?: string; search?: string; hash?: string };
@@ -33,7 +40,7 @@ export function resolveAfterLoginPath(
   if (
     !path.startsWith("/") ||
     path.startsWith("//") ||
-    /[\\\u0000-\u0020]/.test(full) ||
+    Array.from(full).some((char) => char === "\\" || char <= " ") ||
     /^\/login(?:[/?#]|$)/i.test(path)
   )
     return fallback;
@@ -52,6 +59,18 @@ export function resolveAfterLoginPath(
   }
   return full;
 }
+function captchaLoadError(error: unknown) {
+  if (
+    error && typeof error === "object" &&
+    !("code" in error && error.code === "CORS_ERROR") &&
+    "message" in error && typeof error.message === "string" &&
+    /\p{Script=Han}/u.test(error.message)
+  ) {
+    return error.message;
+  }
+  return "图形验证码加载失败，请点击右侧刷新。";
+}
+
 type Mode = "login" | "register" | "forgot" | "reset" | "success";
 export default function Login() {
   const auth = useAuth();
@@ -68,7 +87,8 @@ export default function Login() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
-  const [captchaBusy, setCaptchaBusy] = useState(false);
+  const [captchaBusy, setCaptchaBusy] = useState(true);
+  const [captchaError, setCaptchaError] = useState("");
   const [captcha, setCaptcha] = useState<{
     captchaId: string;
     imageDataUrl: string;
@@ -80,18 +100,22 @@ export default function Login() {
   const captchaEpoch = useRef(0);
   const currentCaptcha = useRef("");
   const title = useRef<HTMLHeadingElement>(null);
-  const { mutateAsync: getCaptcha } = useMutation(accountCaptcha);
+  const { mutateAsync: getCaptcha } = useMutation(
+    (data: Parameters<typeof accountCaptcha>[0]) => ({
+      ...accountCaptcha(data),
+      config: { suppressErrorMessage: true },
+    }),
+  );
   const { mutateAsync: sendCode } = useMutation(accountEmailCode);
   const { mutateAsync: register } = useMutation(userRegister);
   const { mutateAsync: reset } = useMutation(accountResetPassword);
   const requiresCaptcha = mode === "login" || mode === "register" || mode === "forgot";
-  const target = resolveAfterLoginPath(
-    location.state,
-    isMobileLoginSurface(location.state),
-  );
+  const mobile = isMobileLoginSurface(location.state);
+  const target = resolveAfterLoginPath(location.state, mobile);
   async function refresh() {
     const n = ++captchaEpoch.current;
     setCaptchaBusy(true);
+    setCaptchaError("");
     setCode("");
     try {
       const result = await getCaptcha({
@@ -104,14 +128,18 @@ export default function Login() {
     } catch (e) {
       if (n === captchaEpoch.current) {
         setCaptcha(null);
-        setError(readableError(e));
+        setCaptchaError(captchaLoadError(e));
       }
     } finally {
       if (n === captchaEpoch.current) setCaptchaBusy(false);
     }
   }
   useEffect(() => {
-    void refresh();
+    // 首次挂载被回放，或用户已切换表单时，跳过过期的验证码请求。
+    const initialEpoch = captchaEpoch.current;
+    queueMicrotask(() => {
+      if (captchaEpoch.current === initialEpoch) void refresh();
+    });
     return () => {
       epoch.current++;
       captchaEpoch.current++;
@@ -250,6 +278,16 @@ export default function Login() {
       setBusy(false);
     }
   }
+  const forgotLink = (
+    <button
+      type="button"
+      className="link-button"
+      disabled={busy}
+      onClick={() => change("forgot")}
+    >
+      忘记密码？
+    </button>
+  );
   function field(
     label: string,
     value: string,
@@ -287,11 +325,19 @@ export default function Login() {
               type="button"
               onClick={() => setVisible((v) => !v)}
               aria-label={`${visible ? "隐藏" : "显示"}${label}`}
+              aria-controls={id}
             >
-              {visible ? "隐藏" : "显示"}
+              {mobile ? (
+                visible ? "隐藏" : "显示"
+              ) : visible ? (
+                <EyeInvisibleOutlined />
+              ) : (
+                <EyeOutlined />
+              )}
             </button>
           )}
         </div>
+        {!mobile && mode === "login" && options.type === "password" && forgotLink}
       </div>
     );
   }
@@ -309,6 +355,7 @@ export default function Login() {
           disabled={busy || captchaBusy}
         />
         <div className="captcha-image">
+          {!mobile && !captcha && !captchaBusy && <span>未加载</span>}
           {captcha && !captchaBusy && (
             <img src={captcha.imageDataUrl} alt="图形验证码" />
           )}
@@ -318,17 +365,23 @@ export default function Login() {
           className="refresh"
           aria-label="刷新图形验证码"
           data-cy="account-captcha-refresh"
+          aria-describedby={captchaError ? "captcha-load-error" : undefined}
           disabled={busy || captchaBusy}
           onClick={() => void refresh()}
         >
-          ↻
+          {mobile ? "↻" : <ReloadOutlined spin={captchaBusy} />}
         </button>
       </div>
+      {captchaError && (
+        <div id="captcha-load-error" className="message" role="alert">
+          {captchaError}
+        </div>
+      )}
     </div>
   );
   return (
     <div
-      className={`account-access ${isMobileLoginSurface(location.state) ? "account-access-mobile" : ""}`}
+      className={mobile ? "account-access account-access-mobile" : "desktop-login"}
     >
       <header className="site-header">
         <a className="brand" href="/login">
@@ -340,10 +393,11 @@ export default function Login() {
       <main className="workspace">
         <section className="form-column" aria-label="账号操作">
           {(mode === "login" || mode === "register") && (
-            <nav className="switcher">
+            <nav className="switcher" aria-label="账号操作方式">
               <button
                 type="button"
                 className={mode === "login" ? "active" : ""}
+                aria-current={mode === "login" ? "page" : undefined}
                 disabled={busy}
                 onClick={() => change("login")}
               >
@@ -352,6 +406,7 @@ export default function Login() {
               <button
                 type="button"
                 className={mode === "register" ? "active" : ""}
+                aria-current={mode === "register" ? "page" : undefined}
                 disabled={busy}
                 onClick={() => change("register")}
               >
@@ -365,6 +420,7 @@ export default function Login() {
               type="button"
               onClick={() => change("login")}
             >
+              {!mobile && <LeftOutlined aria-hidden />}
               返回登录
             </button>
           )}
@@ -381,7 +437,7 @@ export default function Login() {
           </h1>
           <p className="subtitle">
             {mode === "login"
-              ? "接着上次，继续学。"
+              ? mobile ? "接着上次，继续学。" : "登录后继续学习，查看你的词库和练习记录。"
               : mode === "register"
                 ? "注册后使用用户名和密码登录。"
                 : mode === "forgot"
@@ -472,17 +528,8 @@ export default function Login() {
                   </div>
                 </>
               )}
-              {mode === "login" && (
-                <div className="field-bottom">
-                  <button
-                    type="button"
-                    className="link-button"
-                    disabled={busy && mode === "login"}
-                    onClick={() => change("forgot")}
-                  >
-                    忘记密码？
-                  </button>
-                </div>
+              {mobile && mode === "login" && (
+                <div className="field-bottom">{forgotLink}</div>
               )}
               <button
                 className="primary"
@@ -506,21 +553,25 @@ export default function Login() {
             </form>
           )}
         </section>
-        <aside className="companion" aria-label="帮助与学习">
+        <aside className="companion" aria-label={mobile ? "帮助与学习" : "Freewing"}>
           <img
             src="/brand/freewing-logo-transparent.png"
             className="brand-art"
             alt="Freewing 品牌图案"
           />
-          <div className="companion-copy">
-            <h2>接着上次，继续学。</h2>
-            <p>你的词库、阅读和学习记录，都属于同一个账号。</p>
-          </div>
+          {mobile && (
+            <div className="companion-copy">
+              <h2>接着上次，继续学。</h2>
+              <p>你的词库、阅读和学习记录，都属于同一个账号。</p>
+            </div>
+          )}
         </aside>
       </main>
-      <footer className="page-footer">
-        Freewing · Learn freely. Explore the world.
-      </footer>
+      {mobile && (
+        <footer className="page-footer">
+          Freewing · Learn freely. Explore the world.
+        </footer>
+      )}
     </div>
   );
 }

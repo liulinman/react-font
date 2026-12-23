@@ -209,14 +209,15 @@ describe("desktop document workspace", () => {
   it("gives browsing the whole workspace and returns to it with the search preserved", async () => {
     setup("/englishWorld/knowledge-notes?q=第一行");
     const title = await screen.findByRole("heading", { name: "形式宾语", level: 2 });
-    expect(screen.queryByRole("main", { name: "笔记阅读区" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "笔记阅读区" })).not.toBeInTheDocument();
     fireEvent.click(title);
     await screen.findByRole("heading", { name: "形式宾语", level: 1 });
+    expect(screen.getByRole("region", { name: "笔记阅读区" })).toBeVisible();
     expect(screen.queryByRole("complementary", { name: "笔记浏览" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("link", { name: "返回列表" }));
     await screen.findByRole("heading", { name: "形式宾语", level: 2 });
     expect(screen.getByRole("complementary", { name: "笔记浏览" })).toBeVisible();
     expect(screen.getByLabelText("搜索知识笔记")).toHaveValue("第一行");
-    expect(screen.queryByRole("main", { name: "笔记阅读区" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "笔记阅读区" })).not.toBeInTheDocument();
   });
 });

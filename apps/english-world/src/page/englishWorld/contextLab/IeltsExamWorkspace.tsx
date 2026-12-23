@@ -16,6 +16,7 @@ import "./ieltsExam.css";
 
 type Props = {
   task: ExamTask;
+  desktop?: boolean;
   userId: number;
   onSubmit: (params: ExamSubmission) => Promise<ExamResult>;
   storageNamespace?: string;
@@ -39,7 +40,7 @@ function clock(seconds: number) {
     .padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`;
 }
 
-export function IeltsExamWorkspace({ task, userId, onSubmit, onExit, storageNamespace = "context-lab", allowRestart = true, initialResult, initialAnswers, onStart, defaultDuration = 20, renderQuestionFooter, resultDetails }: Props) {
+export function IeltsExamWorkspace({ task, desktop, userId, onSubmit, onExit, storageNamespace = "context-lab", allowRestart = true, initialResult, initialAnswers, onStart, defaultDuration = 20, renderQuestionFooter, resultDetails }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const storageKey = examStorageKey(userId, task.taskId, storageNamespace);
   const [storageError, setStorageError] = useState(false);
@@ -446,7 +447,7 @@ export function IeltsExamWorkspace({ task, userId, onSubmit, onExit, storageName
           setAnnotationMode(null);
         }
       }}
-      className={`ielts-exam${contrast ? " ielts-exam-contrast" : ""}`}
+      className={`ielts-exam${desktop ? " desktop-reading-exam" : ""}${contrast ? " ielts-exam-contrast" : ""}`}
       style={
         {
           "--exam-font-size": `${fontSize}px`,
@@ -458,7 +459,7 @@ export function IeltsExamWorkspace({ task, userId, onSubmit, onExit, storageName
       <header className="ielts-exam-header">
         <div>
           <strong>IELTS Reading</strong>
-          <span>普通雅思学术类 · 单篇训练</span>
+          <span>{desktop ? "雅思阅读 · 单篇限时模拟" : "普通雅思学术类 · 单篇训练"}</span>
         </div>
         {started && (
           <div
@@ -525,7 +526,7 @@ export function IeltsExamWorkspace({ task, userId, onSubmit, onExit, storageName
             60 分钟、3 个部分、40 题；当前是单篇模拟。
           </p>
           <ul>
-            <li>左侧阅读文章，右侧作答；底部题号可直接跳转。</li>
+            <li>{desktop ? "宽屏下左右分栏，窄屏可切换文章和题目。点击底部题号即可跳题。" : "左侧阅读文章，右侧作答；底部题号可直接跳转。"}</li>
             <li>
               选中文章、题干或选项文字可高亮、添加笔记；不确定的题可以标记待检查。
             </li>
@@ -607,7 +608,7 @@ export function IeltsExamWorkspace({ task, userId, onSubmit, onExit, storageName
               </strong>
             ) : (
               <span>
-                选中文字后右键：Highlight / Notes · 点击笔记标记可再次打开
+                {desktop ? "触屏长按选词，鼠标选词后右键，可添加高亮或笔记。" : "选中文字后右键：Highlight / Notes · 点击笔记标记可再次打开"}
               </span>
             )}
             {annotationNotice && !locked && <span>{annotationNotice}</span>}

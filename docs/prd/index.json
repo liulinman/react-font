@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-17",
+  "updated": "2026-12-23",
   "purpose": "需求来源索引；不是已实现功能或自动化覆盖承诺",
   "modules": [
     {
@@ -16,7 +16,8 @@
         "mcp-access",
         "freewing-brand",
         "mcp-notes",
-        "teacher-classroom"
+        "teacher-classroom",
+        "desktop-learning-nav"
       ],
       "designReferences": []
     },
@@ -29,7 +30,9 @@
         "mcp-access",
         "dictionary-workspace",
         "browser-reading-extension",
-        "word-review-download"
+        "word-review-download",
+        "bulk-import",
+        "word-statistics"
       ],
       "relatedFeatures": [
         "weak-word-repair",
@@ -39,7 +42,10 @@
         "unified-workspace",
         "readable-notes",
         "ai-listening",
-        "ielts-listening"
+        "ielts-listening",
+        "desktop-learning-nav",
+        "word-card",
+        "learning-session"
       ],
       "designReferences": [
         "docs/superpowers/specs/2026-07-16-word-library-query-pagination-consistency-design.md",
@@ -55,11 +61,14 @@
         "weak-word-repair",
         "word-journey",
         "ai-listening",
-        "ielts-listening"
+        "ielts-listening",
+        "learning-session"
       ],
       "relatedFeatures": [
         "readable-notes",
-        "desktop-learning-nav"
+        "desktop-learning-nav",
+        "bulk-import",
+        "word-statistics"
       ],
       "designReferences": [
         "docs/superpowers/specs/2026-06-26-recite-short-review-loop-design.md"
@@ -102,7 +111,8 @@
       ],
       "relatedFeatures": [
         "browser-reading-extension",
-        "teacher-classroom"
+        "teacher-classroom",
+        "desktop-learning-nav"
       ],
       "designReferences": [
         "docs/superpowers/specs/2026-10-12-shared-ai-reading-practice-design.md"
@@ -122,7 +132,8 @@
       "relatedFeatures": [
         "word-book",
         "dictionary-workspace",
-        "ielts-listening"
+        "ielts-listening",
+        "desktop-learning-nav"
       ],
       "designReferences": []
     },
@@ -168,7 +179,8 @@
         "mcp-access",
         "account-access",
         "mcp-notes",
-        "ielts-listening"
+        "ielts-listening",
+        "learning-session"
       ],
       "designReferences": [
         "docs/superpowers/specs/2026-08-17-english-world-mobile-pwa-full-redesign-design.md"
@@ -355,12 +367,16 @@
     },
     {
       "id": "desktop-learning-nav",
-      "title": "电脑端学习导航精简与名称统一",
+      "title": "个人学习 Web 功能与导航（电脑和 iPad）",
       "primaryModule": "settings",
       "relatedModules": [
         "review",
         "word-books",
-        "intensive-reading"
+        "intensive-reading",
+        "auth",
+        "vocabulary",
+        "reading",
+        "notes"
       ],
       "prd": "settings/features/desktop-learning-nav/prd.md"
     },
@@ -484,6 +500,37 @@
         "auth"
       ],
       "prd": "classroom/features/teacher-classroom/prd.md"
+    },
+    {
+      "id": "learning-session",
+      "title": "个人选词记忆与听写",
+      "primaryModule": "review",
+      "relatedModules": [
+        "vocabulary",
+        "settings"
+      ],
+      "prd": "review/features/learning-session/prd.md",
+      "status": "draft"
+    },
+    {
+      "id": "bulk-import",
+      "title": "个人词库批量导入",
+      "primaryModule": "vocabulary",
+      "relatedModules": [
+        "review"
+      ],
+      "prd": "vocabulary/features/bulk-import/prd.md",
+      "status": "draft"
+    },
+    {
+      "id": "word-statistics",
+      "title": "词库覆盖与学习数据统计",
+      "primaryModule": "vocabulary",
+      "relatedModules": [
+        "review"
+      ],
+      "prd": "vocabulary/features/word-statistics/prd.md",
+      "status": "draft"
     }
   ]
 }

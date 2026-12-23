@@ -40,8 +40,8 @@ describe("Reading workspace usability", () => {
     cy.contains("h2", "自己出题").should("be.visible");
     cy.get("@assigned.all").should("have.length", 0);
     cy.reload();
-    cy.contains('.english-world-reading-menu .ant-menu-item-selected', "自主练习").should("be.visible");
-    cy.contains('.english-world-reading-menu [role="menuitem"]', "雅思考试").click();
+    cy.contains('.english-world-nav a[aria-current="page"]', "自主练习").should("be.visible");
+    cy.contains('.english-world-nav a', "雅思考试").click();
     cy.contains("button", "进入考试").should("be.visible");
     cy.screenshot("reading-workspace-desktop", { capture: "viewport" });
     cy.contains("button", "进入考试").click();

@@ -8,12 +8,14 @@ import { IeltsExamWorkspace } from "./IeltsExamWorkspace";
 
 export function ContextLabExam({
   task,
+  desktop,
   onExit,
   onCompleted,
 }: {
   task: ContextLabTask;
+  desktop?: boolean;
   onExit: () => void;
-  onCompleted: () => void;
+  onCompleted?: () => void;
 }) {
   const { user } = useAuth();
   useEffect(() => {
@@ -27,12 +29,13 @@ export function ContextLabExam({
   return createPortal(
     <IeltsExamWorkspace
       key={`${user.id}:${task.taskId}`}
+      desktop={desktop}
       userId={user.id}
       task={task}
       onExit={onExit}
       onSubmit={async (params) => {
         const response = await request(contextLabSubmit({ sessionId: params.sessionId, elapsedSeconds: params.elapsedSeconds, answers: params.answers.flatMap(answer => typeof answer.selectedIndex === "number" ? [{questionId: answer.questionId, selectedIndex: answer.selectedIndex}] : []) }));
-        onCompleted();
+        onCompleted?.();
         return response;
       }}
     />,

@@ -16,7 +16,7 @@ describe("WordAgentTab", () => {
   it("renders a compact word lookup command panel", () => {
     render(<WordAgentTab />);
 
-    expect(screen.getByRole("heading", { name: "查词" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "AI 查词" })).toBeInTheDocument();
     expect(screen.queryByText("AI 单词查询")).not.toBeInTheDocument();
     expect(
       screen.queryByText(

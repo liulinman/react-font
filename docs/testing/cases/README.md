@@ -4,6 +4,7 @@ JSON 是 Case 的维护来源。draft 是待 AI 细化的需求候选，ready �
 
 | 模块 / 功能 | Case 文件 | 候选 | ready |
 |---|---|---|---|
+| settings / 个人学习 Web 与平板 | [desktop-learning-nav](settings/desktop-learning-nav.json) | 0 | 5 |
 | review / 薄弱词语境修复闭环 | [weak-word-repair](review/weak-word-repair.json) | 18 | 0 |
 | review / 可解释词汇掌握轨迹 | [word-journey](review/word-journey.json) | 12 | 0 |
 | notes / 长笔记编辑与独立知识笔记 | [knowledge-notes](notes/knowledge-notes.json) | 26 | 1 |

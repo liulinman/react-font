@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "featureId": "settings/desktop-learning-nav",
+  "changeId": "2026-12-22-web-study",
+  "cases": [
+    {
+      "id": "settings/desktop-learning-nav/CASE-01",
+      "requirementIds": [
+        "settings/desktop-learning-nav/FR-08",
+        "settings/desktop-learning-nav/FR-09",
+        "settings/desktop-learning-nav/AC-07",
+        "settings/desktop-learning-nav/AC-09"
+      ],
+      "bindings": [
+        {
+          "suite": "desktop-learning-nav",
+          "title": "Web learning navigation > redirects retired bookmarks without loading their data and separates the three reading destinations"
+        }
+      ]
+    },
+    {
+      "id": "settings/desktop-learning-nav/CASE-02",
+      "requirementIds": [
+        "settings/desktop-learning-nav/FR-10",
+        "settings/desktop-learning-nav/AC-08"
+      ],
+      "bindings": [
+        {
+          "suite": "desktop-learning-nav",
+          "title": "Web learning navigation > preserves the current page and explicit sidebar preference through tablet rotation"
+        }
+      ]
+    },
+    {
+      "id": "settings/desktop-learning-nav/CASE-03",
+      "requirementIds": [
+        "settings/desktop-learning-nav/FR-11",
+        "settings/desktop-learning-nav/AC-10"
+      ],
+      "bindings": [
+        {
+          "suite": "word-library-batch-context-lab",
+          "title": "word-library batch Context Lab generation > creates and focuses a configured pending task"
+        }
+      ]
+    },
+    {
+      "id": "settings/desktop-learning-nav/CASE-04",
+      "requirementIds": [
+        "settings/desktop-learning-nav/AC-07"
+      ],
+      "bindings": [
+        {
+          "suite": "learning-listening-session",
+          "title": "listening learning session > completes a selected-word listening journey with refresh and idempotent retry"
+        }
+      ]
+    },
+    {
+      "id": "settings/desktop-learning-nav/CASE-05",
+      "requirementIds": [
+        "settings/desktop-learning-nav/FR-09",
+        "settings/desktop-learning-nav/AC-09"
+      ],
+      "bindings": [
+        {
+          "suite": "context-lab-ielts-exam",
+          "title": "Context Lab IELTS exam > keeps generation in practice and switches to an independent exam library"
+        }
+      ]
+    }
+  ]
+}

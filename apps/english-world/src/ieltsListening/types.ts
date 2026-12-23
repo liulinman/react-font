@@ -26,12 +26,17 @@ export type Material = {
   id: string;
   title: string;
   topic?: string;
+  kind?: string;
   status: string;
   source: string;
   requestedParts: number[];
+  reviewedParts?: number;
   completedParts: number;
+  textRetryAfterMs?: number;
+  audioProgress?: { completed: number; total: number; retryAfterMs: number };
   error?: string;
   canPrepare?: boolean;
+  generationExhausted?: boolean;
   owner?: boolean;
   canResume?: boolean;
   completed?: boolean;
@@ -40,6 +45,7 @@ export type Material = {
     part: number;
     title: string;
     audioCount: number;
+    audioVolumes?: number[];
     audioSeconds?: number;
     groups: Group[];
   }[];
@@ -75,6 +81,7 @@ export type Attempt = {
 };
 export type History = {
   id: string;
+  materialId?: string;
   title: string;
   mode: string;
   status: string;

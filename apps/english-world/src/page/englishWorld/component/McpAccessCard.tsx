@@ -98,7 +98,7 @@ export function McpAccessCard() {
   };
   const config = info ? JSON.stringify({ mcpServers: { englishWorld: { type: "http", url: info.endpoint, headers: { Authorization: "Bearer <填入创建时保存的密钥>" } } } }, null, 2) : "";
   return <section className="mcp-access-card" aria-labelledby="mcp-access-title">
-    <div className="mcp-access-heading"><div><h2 id="mcp-access-title"><ApiOutlined /> MCP 授权管理</h2><p>让支持 MCP 的 AI 客户端管理你的词库和知识笔记，每个授权独立控制权限。</p></div><div className="mcp-access-actions"><Button icon={<ReloadOutlined />} loading={loading} onClick={() => void load()}>刷新</Button><Button type="primary" icon={<PlusOutlined />} onClick={() => { setError(""); setCreating(true); }}>创建授权</Button></div></div>
+    <div className="mcp-access-heading"><div><h2 id="mcp-access-title"><ApiOutlined aria-hidden /> MCP 授权管理</h2><p>为每个 AI 客户端单独设置词库和知识笔记的访问权限。</p></div><div className="mcp-access-actions"><Button icon={<ReloadOutlined />} loading={loading} onClick={() => void load()}>刷新</Button><Button type="primary" icon={<PlusOutlined />} onClick={() => { setError(""); setCreating(true); }}>创建授权</Button></div></div>
     {error && <Alert type="error" showIcon message={error} />}
     {notice && <Alert type="success" showIcon message={notice} closable afterClose={() => setNotice("")} />}
     {info && <div className="mcp-access-connection"><span className="mcp-access-label">连接地址 · Streamable HTTP · Bearer</span><div><code>{info.endpoint}</code><span className="mcp-access-copy-action"><Button icon={<CopyOutlined />} onClick={() => void copy(info.endpoint, "endpoint")}>复制地址</Button>{copyStatus("endpoint")}</span></div><details><summary>查看客户端配置示例</summary><p>适用于支持手动 Bearer 密钥的客户端；具体配置字段以客户端说明为准。</p><pre>{config}</pre><div className="mcp-access-copy-action"><Button onClick={() => void copy(config, "config")}>复制配置模板</Button>{copyStatus("config")}</div></details></div>}
@@ -107,7 +107,7 @@ export function McpAccessCard() {
       {tokens.map(token => <article className="mcp-access-token" key={token.id}><div className="mcp-access-token-main"><div className="mcp-access-token-title"><strong>{token.name}</strong><Tag color={active(token) ? "green" : "default"}>{token.revokedAt ? "已撤销" : active(token) ? "有效" : "已过期"}</Tag></div><div className="mcp-access-scopes">{token.scopes.map(scope => <Tag key={scope}>{scopeOptions.find(option => option.value === scope)?.label || scope}</Tag>)}</div><div className="mcp-access-meta"><span>创建 {date(token.createdAt)}</span><span>到期 {date(token.expiresAt)}</span><span>最近使用 {date(token.lastUsedAt)}</span></div></div><Button danger disabled={!active(token)} onClick={() => setRevoking(token)}>撤销授权</Button></article>)}
     </div>
     <details className="mcp-access-audit"><summary>最近访问记录{audit.length ? ` · ${audit.length} 条` : ""}</summary><p>仅展示操作摘要，不记录密钥、笔记或单词正文。</p>{!audit.length ? <p>暂无访问记录</p> : <div className="mcp-access-audit-list">{audit.map(row => <div key={row.id}><span>{row.tokenName || "MCP 客户端"}{row.tokenId && <code className="mcp-access-token-id" title={row.tokenId}> #{row.tokenId.slice(0, 8)}</code>} · {actionLabels[row.action] || "MCP 操作"}</span><span>{outcomeLabels[row.outcome || ""] || "未完成"} · {date(row.createdAt)}</span></div>)}</div>}</details>
-    <Modal title="创建 MCP 授权" open={creating} onCancel={() => !busy && setCreating(false)} onOk={() => void create()} confirmLoading={busy} okText="创建授权" cancelText="取消" destroyOnHidden maskClosable={!busy}>
+    <Modal wrapClassName="settings-dialog" title="创建 MCP 授权" open={creating} onCancel={() => !busy && setCreating(false)} onOk={() => void create()} confirmLoading={busy} okText="创建授权" cancelText="取消" destroyOnHidden maskClosable={!busy}>
       {error && <Alert type="error" showIcon message={error} />}
       <Form form={form} layout="vertical" initialValues={{ scopes: ["words:read"], expiresInDays: 30 }} className="mcp-access-create">
         <Form.Item name="name" label="授权名称" rules={[{ required: true, whitespace: true, message: "为这个客户端起个名字" }, { max: 60, message: "最多 60 个字符" }]}><Input placeholder="例如：我的 AI 助手" maxLength={60} /></Form.Item>
@@ -116,11 +116,11 @@ export function McpAccessCard() {
         <Form.Item name="expiresInDays" label="有效天数" rules={[{ required: true, type: "number", min: 1, max: 365, message: "请输入 1～365 天" }]}><InputNumber min={1} max={365} precision={0} /></Form.Item>
       </Form>
     </Modal>
-    {!!secret && <Modal title="保存你的授权密钥" open={!!secret} onCancel={closeSecret} footer={<Button type="primary" onClick={closeSecret}>我已保存，关闭</Button>} destroyOnHidden maskClosable={false}>
+    {!!secret && <Modal wrapClassName="settings-dialog" title="保存你的授权密钥" open={!!secret} onCancel={closeSecret} footer={<Button type="primary" onClick={closeSecret}>我已保存，关闭</Button>} destroyOnHidden maskClosable={false}>
       <Alert type="warning" showIcon message="密钥仅在本次显示，关闭后无法再次查看。请妥善保存，不要分享给他人。" />
       <Input.TextArea aria-label="新授权密钥" value={secret} readOnly autoSize={{ minRows: 3 }} className="mcp-access-secret" />
       <div className="mcp-access-copy-action"><Button icon={<CopyOutlined />} onClick={() => void copy(secret, "secret")}>复制密钥</Button>{copyStatus("secret")}</div><Typography.Paragraph type="secondary">将它填写到客户端的 Bearer Token 中。遗失后请撤销旧授权，再创建新授权。</Typography.Paragraph>
     </Modal>}
-    <Modal title="撤销这个授权？" open={!!revoking} onCancel={() => !busy && setRevoking(undefined)} onOk={() => void revoke()} confirmLoading={busy} okButtonProps={{ danger: true }} okText="确认撤销" cancelText="取消">{error && <Alert type="error" showIcon message={error} />}<p>撤销「{revoking?.name}」后，该客户端将无法继续访问你的词库和知识笔记。已有内容不会被删除。</p></Modal>
+    <Modal wrapClassName="settings-dialog" title="撤销这个授权？" open={!!revoking} onCancel={() => !busy && setRevoking(undefined)} onOk={() => void revoke()} confirmLoading={busy} okButtonProps={{ danger: true }} okText="确认撤销" cancelText="取消">{error && <Alert type="error" showIcon message={error} />}<p>撤销「{revoking?.name}」后，该客户端将无法继续访问你的词库和知识笔记。已有内容不会被删除。</p></Modal>
   </section>;
 }

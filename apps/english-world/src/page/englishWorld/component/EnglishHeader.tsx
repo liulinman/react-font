@@ -1,71 +1,45 @@
 import { brand } from "@/brand";
 import {
-  BookFilled,
-  CloudUploadOutlined,
-  UnorderedListOutlined,
-  BarChartOutlined,
-  DashboardOutlined,
-  FileTextOutlined,
-  FireOutlined,
-  LeftOutlined,
-  MenuOutlined,
-  ReadOutlined,
-  SoundOutlined,
-  RightOutlined,
+  BarChartOutlined, BookOutlined, CalendarOutlined, ClockCircleOutlined,
+  CloudUploadOutlined, CustomerServiceOutlined, FileTextOutlined,
+  LineChartOutlined, MenuFoldOutlined, MenuOutlined, MenuUnfoldOutlined,
+  QuestionCircleOutlined, ReadOutlined, SoundOutlined, StarOutlined,
 } from "@ant-design/icons";
-import { Drawer, Menu } from "antd";
-import type { MenuProps } from "antd";
-import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Drawer, Tooltip } from "antd";
+import { useEffect, useState, type ReactNode } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { getPathForNav, getReadingNavKey, normalizeActiveKey, READING_NAV } from "../navigation";
 
-const navItems: MenuProps["items"] = [
-  { key: "cockpit", icon: <DashboardOutlined />, label: "今天", title: "今天" },
-  {
-    key: "vocabulary",
-    icon: <UnorderedListOutlined />,
-    label: <span title="词库">词库</span>,
-    title: "词库",
-    children: [
-      { key: "words", icon: <UnorderedListOutlined />, label: "词库列表" },
-      { key: "bulkImport", icon: <CloudUploadOutlined />, label: "批量导入" },
-      { key: "overwriteStats", icon: <FireOutlined />, label: "覆盖统计" },
-    ],
-  },
-  {
-    key: "learning",
-    icon: <BookFilled />,
-    label: <span title="学习">学习</span>,
-    title: "学习",
-    children: [
-      { key: "intensiveReading", icon: <ReadOutlined />, label: "文章精读" },
-      {
-        key: "readingPractices",
-        icon: <ReadOutlined />,
-        label: "阅读练习",
-        className: "english-world-reading-menu",
-        children: Object.entries(READING_NAV).flatMap(([key, item]) =>
-          item ? [{ key, label: item.label }] : [],
-        ),
-      },
-      { key: "ieltsListening", icon: <SoundOutlined />, label: "雅思听力" },
-      { key: "aiListening", icon: <ReadOutlined />, label: "场景听力" },
-      { key: "wordBooks", icon: <BookFilled />, label: "复习手册" },
-    ],
-  },
-  { key: "knowledgeNotes", icon: <FileTextOutlined />, label: "知识笔记", title: "知识笔记" },
-  { key: "stats", icon: <BarChartOutlined />, label: "数据统计", title: "数据统计" },
-  { key: "docs", icon: <FileTextOutlined />, label: <a href="/docs/">文档中心</a>, title: "文档中心" },
+type Destination = { key: string; label: string; icon: ReactNode };
+const groups: { title: string; items: Destination[] }[] = [
+  { title: "", items: [
+    { key: "cockpit", label: "今天", icon: <CalendarOutlined /> },
+  ] },
+  { title: "词库", items: [
+    { key: "words", label: "词库列表", icon: <BookOutlined /> },
+    { key: "bulkImport", label: "批量导入", icon: <CloudUploadOutlined /> },
+    { key: "overwriteStats", label: "覆盖统计", icon: <LineChartOutlined /> },
+  ] },
+  { title: "阅读练习", items: [
+    { key: "readingPersonal", label: READING_NAV.readingPersonal.label, icon: <ReadOutlined /> },
+    { key: "readingExam", label: READING_NAV.readingExam.label, icon: <ClockCircleOutlined /> },
+    { key: "readingFavorites", label: READING_NAV.readingFavorites.label, icon: <StarOutlined /> },
+  ] },
+  { title: "听力练习", items: [
+    { key: "ieltsListening", label: "雅思听力", icon: <CustomerServiceOutlined /> },
+    { key: "aiListening", label: "场景听力", icon: <SoundOutlined /> },
+  ] },
+  { title: "学习记录", items: [
+    { key: "knowledgeNotes", label: "知识笔记", icon: <FileTextOutlined /> },
+    { key: "stats", label: "数据统计", icon: <BarChartOutlined /> },
+  ] },
 ];
 
 function getSelectedNavKey(activeKey: string, search: string) {
-  const normalizedKey = normalizeActiveKey(activeKey);
-  if (normalizedKey === "contextLab") return "readingPersonal";
-  if (normalizedKey === "readingPractices") return getReadingNavKey(new URLSearchParams(search));
-  if (normalizedKey === "aiWord" || normalizedKey === "memoryMap") {
-    return "words";
-  }
-  return normalizedKey;
+  const key = normalizeActiveKey(activeKey);
+  if (key === "contextLab") return "readingPersonal";
+  if (key === "readingPractices") return getReadingNavKey(new URLSearchParams(search));
+  return key === "aiWord" || key === "memoryMap" ? "words" : key;
 }
 
 type EnglishHeaderProps = {
@@ -81,99 +55,75 @@ export const EnglishHeader = ({
   onCollapsedChange,
   onNavClick,
 }: EnglishHeaderProps) => {
-  const navigate = useNavigate();
   const location = useLocation();
-  const selectedNavKey = getSelectedNavKey(activeKey, location.search);
-  const [mobileNavLocation, setMobileNavLocation] = useState<string>();
-  const mobileNavOpen = mobileNavLocation === location.key;
-  const closeMobileNav = () => setMobileNavLocation(undefined);
+  const selected = getSelectedNavKey(activeKey, location.search);
+  const [drawerLocation, setDrawerLocation] = useState<string>();
+  const open = drawerLocation === location.key;
+  const close = () => setDrawerLocation(undefined);
 
   useEffect(() => {
-    const narrowScreen = window.matchMedia?.("(max-width: 900px)");
+    const narrow = window.matchMedia?.("(max-width: 900px)");
     const handleResize = (event: MediaQueryListEvent) => {
-      if (!event.matches) setMobileNavLocation(undefined);
+      if (!event.matches) setDrawerLocation(undefined);
     };
-    narrowScreen?.addEventListener("change", handleResize);
-    return () => narrowScreen?.removeEventListener("change", handleResize);
+    narrow?.addEventListener("change", handleResize);
+    return () => narrow?.removeEventListener("change", handleResize);
   }, []);
 
-  const handleNavClick: MenuProps["onClick"] = ({ key }) => {
-    if (key === "learning" || key === "vocabulary" || key === "docs") return;
-    const normalizedKey = normalizeActiveKey(key);
-    navigate(getPathForNav(normalizedKey));
-    onNavClick?.(normalizedKey);
-  };
-
-  const menuProps: MenuProps = {
-    defaultOpenKeys: ["vocabulary", "learning", "readingPractices"],
-    items: navItems,
-    mode: "inline",
-    selectedKeys: [selectedNavKey],
-  };
+  const navigation = (compact: boolean) => (
+    <nav className="english-world-nav english-world-nav-menu" aria-label="学习导航">
+      {groups.map(({ title, items }) => (
+        <div key={title} className="ew-nav-group" role="group" aria-label={title || "首页"}>
+          {title && <div className="ew-nav-label" aria-hidden="true">{title}</div>}
+          {items.map(({ key, icon, label }) => {
+            const link = (
+              <Link key={key} to={getPathForNav(key)} className="ew-nav-link"
+                aria-current={selected === key ? "page" : undefined} aria-label={label}
+                onClick={event => {
+                  if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.button !== 0) return;
+                  close();
+                  onNavClick?.(key);
+                }}>
+                {icon}<span className="ew-nav-copy">{label}</span>
+              </Link>
+            );
+            return compact ? <Tooltip placement="right" key={key} title={label}>{link}</Tooltip> : link;
+          })}
+        </div>
+      ))}
+      <div className="ew-nav-support">
+        <a href="/docs/" className="ew-nav-link" aria-label="文档中心" title="文档中心">
+          <QuestionCircleOutlined /><span className="ew-nav-copy">文档中心</span>
+        </a>
+      </div>
+    </nav>
+  );
 
   return (
-    <aside
-      className={`english-world-header${
-        collapsed ? " english-world-header-collapsed" : ""
-      }`}
-    >
+    <aside className={`english-world-header${collapsed ? " english-world-header-collapsed" : ""}`}>
       <div className="english-world-header-inner">
-        <button
-          type="button"
-          className="english-world-mobile-nav-toggle"
-          aria-label="打开导航"
-          aria-haspopup="dialog"
-          aria-expanded={mobileNavOpen}
-          onClick={() => setMobileNavLocation(location.key)}
-        >
+        <button type="button" className="english-world-mobile-nav-toggle"
+          aria-label="打开导航" aria-haspopup="dialog" aria-expanded={open}
+          onClick={() => setDrawerLocation(location.key)}>
           <MenuOutlined aria-hidden="true" />
         </button>
         <div className="english-world-brand">
           <span className="english-world-brand-mark" aria-hidden="true"><img src={brand.symbol} alt="" /></span>
           <span className="english-world-brand-copy">
             <span className="english-world-brand-title">{brand.name}</span>
-            <span className="english-world-brand-subtitle">专注词汇成长</span>
           </span>
+          <button type="button" className="english-world-sidebar-toggle"
+            aria-label={collapsed ? "展开侧栏" : "收起侧栏"} aria-expanded={!collapsed}
+            title={collapsed ? "展开侧栏" : "收起侧栏"}
+            onClick={() => onCollapsedChange?.(!collapsed)}>
+            {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+          </button>
         </div>
-
-        <nav className="english-world-nav">
-          <Menu
-            {...menuProps}
-            className="english-world-nav-menu"
-            inlineCollapsed={collapsed}
-            onClick={handleNavClick}
-          />
-        </nav>
-
+        {navigation(collapsed)}
       </div>
-      <button
-        type="button"
-        className="english-world-sidebar-toggle"
-        aria-label={collapsed ? "展开侧栏" : "收起侧栏"}
-        title={collapsed ? "展开侧栏" : "收起侧栏"}
-        onClick={() => onCollapsedChange?.(!collapsed)}
-      >
-        {collapsed ? <RightOutlined /> : <LeftOutlined />}
-      </button>
-      <Drawer
-        title="导航"
-        aria-label="导航"
-        placement="left"
-        width="min(320px, 90vw)"
-        open={mobileNavOpen}
-        onClose={closeMobileNav}
-        rootClassName="english-world-mobile-nav-drawer"
-      >
-        <nav aria-label="学习导航">
-          <Menu
-            {...menuProps}
-            className="english-world-nav-menu"
-            onClick={(info) => {
-              closeMobileNav();
-              handleNavClick(info);
-            }}
-          />
-        </nav>
+      <Drawer title="导航" aria-label="导航" placement="left" width="min(320px, 90vw)"
+        open={open} onClose={close} rootClassName="english-world-mobile-nav-drawer">
+        {navigation(false)}
       </Drawer>
     </aside>
   );

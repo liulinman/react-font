@@ -1,3 +1,7 @@
+.word-dictionary-edit-modal {
+  top: min(4dvh, 32px);
+  padding-bottom: 16px;
+}
 .word-dictionary-edit-modal .ant-modal-content {
   padding: 0;
   overflow: hidden;
@@ -20,6 +24,42 @@
 }
 .word-dictionary-edit-modal .ant-form-item-label {
   font-weight: 550;
+}
+.word-dictionary-edit-modal .word-part-choice {
+  cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 34px;
+  margin: 0;
+  padding: 4px 12px;
+  border: 1px solid var(--ew-border);
+  background: var(--ew-surface);
+  color: var(--ew-text);
+  border-radius: 8px;
+  font-size: 14px;
+}
+.word-dictionary-edit-modal .word-part-choice[aria-pressed=true] {
+  border-color: var(--ew-accent);
+  background: var(--ew-accent-soft);
+  color: var(--ew-accent);
+  font-weight: 600;
+}
+.word-dictionary-edit-modal .word-part-choice:is(:hover, :focus-visible) {
+  border-color: var(--ew-accent);
+}
+@media (any-pointer: coarse) {
+  .word-dictionary-edit-modal { top: 16px; }
+  .word-dictionary-edit-modal :is(.ant-select, .ant-btn, .ant-input-affix-wrapper, .word-part-choice, input.ant-input),
+  .word-note-focus-modal .ant-modal-footer .ant-btn { min-height: 44px; }
+  .word-dictionary-edit-modal .ant-input-affix-wrapper input.ant-input { min-height: 0; }
+  .word-dictionary-edit-modal :is(.ant-input, .ant-select) { font-size: 16px; }
+  :is(.word-dictionary-edit-modal, .word-note-focus-modal) .ant-modal-close {
+    width: 44px;
+    height: 44px;
+    top: 6px;
+    inset-inline-end: 10px;
+  }
 }
 .word-dictionary-browser-sources {
   list-style: none;
@@ -457,6 +497,8 @@
   border-radius: var(--ew-radius-sm);
 }
 .word-dictionary-meaning strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
   white-space: pre-wrap;
   font-size: 18px;
   font-weight: 500;
@@ -553,6 +595,10 @@
   outline-offset: 2px;
 }
 @media (max-width: 1150px) {
+  .word-dictionary-meaning strong {
+    font-size: 17px;
+    line-break: strict;
+  }
   .word-dictionary-detail {
     padding: 18px 22px;
   }
@@ -573,5 +619,22 @@
   }
   .word-library-divider {
     display: none;
+  }
+}
+@media (any-pointer: coarse), (min-width: 700px) and (max-width: 1180px) {
+  .word-dictionary-row {
+    gap: 0;
+    padding-inline-start: 0;
+  }
+  .word-dictionary-index > header {
+    padding-block: 0;
+  }
+  .word-dictionary-index .ant-checkbox-wrapper {
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+  }
+  .word-dictionary-row > .ant-checkbox-wrapper {
+    flex: 0 0 44px;
   }
 }

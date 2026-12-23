@@ -1,4 +1,6 @@
 import "../EnglishWorld.css";
+import "./desktopReading.css";
+import { ReadingExamLibrary } from "./ReadingExamLibrary";
 import {
   useCallback,
   useEffect,
@@ -75,7 +77,6 @@ import {
 } from "../server/learning";
 import type {
   ContextLabGenerateParams,
-  ContextLabModelProvider,
   ContextLabPastedQuestionMode,
   ContextLabQuestionType,
   ContextLabSubmitResult,
@@ -399,7 +400,9 @@ function ContextLabPageContent({
   onBackToToday,
   readingMode,
   onExamTaskChange,
+  desktopPractice,
 }: {
+  desktopPractice?: boolean;
   readingMode?: "exam" | "practice";
   onExamTaskChange?: (taskId: number | null) => void;
   initialSearch: string;
@@ -423,9 +426,6 @@ function ContextLabPageContent({
   );
   const [ieltsBand, setIeltsBand] = useState<number | null>(
     DEFAULT_IELTS_BAND,
-  );
-  const [modelProvider, setModelProvider] = useState<ContextLabModelProvider>(
-    DEFAULT_CONTEXT_LAB_MODEL_PROVIDER,
   );
   const [creating, setCreating] = useState(false);
   const [historyLoading, setHistoryLoading] = useState(false);
@@ -551,6 +551,7 @@ function ContextLabPageContent({
   const focusedTaskRequestGenerationRef = useRef(0);
   const userTaskNavigationGenerationRef = useRef(0);
   const importPreviewRequestIdRef = useRef(0);
+  const generatorRef = useRef<HTMLElement>(null);
 
   const closeSelectionMenu = () => {
     setSelectionMenu((prev) => ({ ...prev, open: false }));
@@ -570,7 +571,6 @@ function ContextLabPageContent({
       customWords,
       proficiencyLevels,
       ieltsBand,
-      modelProvider,
       pastedContent,
       pastedQuestionMode,
       pastedQuestionTypes,
@@ -581,7 +581,6 @@ function ContextLabPageContent({
     customWords,
     ieltsBand,
     microEntry,
-    modelProvider,
     pastedContent,
     pastedQuestionCount,
     pastedQuestionMode,
@@ -1210,6 +1209,14 @@ function ContextLabPageContent({
     results.length,
   ]);
 
+  const returnToSourcePicker = () => {
+    const generator = generatorRef.current;
+    generator?.scrollIntoView?.({ block: "start" });
+    generator?.querySelector<HTMLInputElement>('input[type="radio"]:checked')
+      ?.focus({ preventScroll: true });
+    message.info("请核对当前选材和设置，再点击「生成练习包」。");
+  };
+
   const handleGenerate = async () => {
     if (sourceMode === "pasted-article" && !pastedContent.trim()) {
       message.warning("请先粘贴英文文章或文章加题目。");
@@ -1670,7 +1677,10 @@ function ContextLabPageContent({
     setArticleTranslationLoading(true);
     try {
       const response = await request(
-        contextLabTranslateArticle({ article, modelProvider }),
+        contextLabTranslateArticle({
+          article,
+          modelProvider: DEFAULT_CONTEXT_LAB_MODEL_PROVIDER,
+        }),
       );
       setArticleTranslationArticle(article);
       setArticleTranslations(response.translations ?? []);
@@ -1972,7 +1982,8 @@ function ContextLabPageContent({
             return (
               <>
                 <div className="context-lab-article-topic-wrap">
-                  <Text className="learning-cockpit-label">雅思阅读</Text>
+                  {!desktopPractice && <Text className="learning-cockpit-label">雅思阅读</Text>}
+                  {desktopPractice && !articleContent.topic && <h4 className="context-lab-article-topic">阅读文章</h4>}
                   {articleContent.topic && (
                     <>
                       <Text className="context-lab-topic-label">文章主题</Text>
@@ -2131,7 +2142,7 @@ function ContextLabPageContent({
           <section aria-label="题目作答区" className="context-lab-question-pane">
             <div className="context-lab-question-toolbar">
               <div>
-                <Text className="learning-cockpit-label">Questions</Text>
+                {!desktopPractice && <Text className="learning-cockpit-label">Questions</Text>}
                 <Title level={4}>题目</Title>
               </div>
               <div className="context-lab-timer">
@@ -2252,6 +2263,15 @@ function ContextLabPageContent({
     );
   };
 
+  const refreshHistoryButton = (
+    <Button type={desktopPractice ? "text" : "default"} icon={<ReloadOutlined aria-hidden />}
+      loading={historyLoading} onClick={loadHistory}>刷新</Button>
+  );
+  const downloadTemplateButton = (
+    <Button type={desktopPractice ? "text" : "default"} icon={<DownloadOutlined aria-hidden />}
+      loading={downloading} onClick={handleDownloadTemplate}>下载 PDF 模板</Button>
+  );
+
   return (
     <>
       <div
@@ -2360,8 +2380,8 @@ function ContextLabPageContent({
             )}
           </section>
         ) : (
-          <div className="context-lab-shell">
-            <header
+          <div className={desktopPractice ? "context-lab-shell desktop-reading-practice" : "context-lab-shell"}>
+            {!desktopPractice && <header
               aria-label="AI 语境实验室工具栏"
               className="context-lab-utility-header"
             >
@@ -2372,39 +2392,34 @@ function ContextLabPageContent({
                 </div>
               </div>
               <Space size={8}>
-                <Button
-                  icon={<ReloadOutlined aria-hidden="true" />}
-                  loading={historyLoading}
-                  onClick={loadHistory}
-                >
-                  刷新
-                </Button>
-                <Button
-                  icon={<DownloadOutlined aria-hidden="true" />}
-                  loading={downloading}
-                  onClick={handleDownloadTemplate}
-                >
-                  下载 PDF 模板
-                </Button>
+                {refreshHistoryButton}
+                {downloadTemplateButton}
               </Space>
-            </header>
+            </header>}
 
             <div className="context-lab-shell-body">
               <aside
+                ref={generatorRef}
                 aria-label="新建语境练习"
                 className="context-lab-sidebar"
               >
         <section
           className="context-lab-generator-card"
         >
-          <div className="learning-cockpit-card-heading">
-            <div>
-              <Title level={3}>生成练习</Title>
+          {desktopPractice ? (
+            <header className="context-lab-utility-header">
+              <div className="context-lab-utility-title"><h2>自己出题</h2></div>
+              {downloadTemplateButton}
+            </header>
+          ) : (
+            <div className="learning-cockpit-card-heading">
+              <div><Title level={3}>生成练习</Title></div>
             </div>
-          </div>
+          )}
 
           <Radio.Group
             aria-label="词汇来源"
+            name={desktopPractice ? "desktop-practice-source" : undefined}
             buttonStyle="solid"
             className="context-lab-source-mode"
             optionType="button"
@@ -2437,21 +2452,6 @@ function ContextLabPageContent({
                 />
               </Space>
             )}
-
-            <Space direction="vertical" size={6}>
-              <Text>生成模型</Text>
-              <Segmented
-                aria-label="生成模型"
-                value={modelProvider}
-                onChange={(value) =>
-                  setModelProvider(value as ContextLabModelProvider)
-                }
-                options={[
-                  { label: "DeepSeek", value: "deepseek" },
-                  { label: "GPT-5.6", value: "gpt" },
-                ]}
-              />
-            </Space>
 
             <Space
               className="context-lab-ielts-band-field"
@@ -2614,18 +2614,23 @@ function ContextLabPageContent({
         <section
           className="context-lab-queue-card"
         >
-          <div className="learning-cockpit-card-heading">
-            <div>
-              <Title level={3}>练习包</Title>
+          {desktopPractice ? (
+            <header className="context-lab-utility-header">
+              <h2>我的练习包</h2>
+              {refreshHistoryButton}
+            </header>
+          ) : (
+            <div className="learning-cockpit-card-heading">
+              <div><Title level={3}>练习包</Title></div>
             </div>
-          </div>
+          )}
 
           <div className="context-lab-history-search">
             <Input
               allowClear
               aria-label="搜索练习包"
               className="context-lab-history-search-input"
-              placeholder="搜索练习包、单词、来源、状态"
+              placeholder={desktopPractice ? "搜索单词或文章" : "搜索练习包、单词、来源、状态"}
               prefix={<SearchOutlined aria-hidden />}
               value={historyKeyword}
               onChange={(event) => setHistoryKeyword(event.target.value)}
@@ -2683,7 +2688,7 @@ function ContextLabPageContent({
               description={
                 historySearchActive
                   ? "没有找到相关练习包"
-                  : "还没有生成记录。先提交一组词。"
+                  : desktopPractice ? "生成第一份练习包后，来这里开始练习。" : "还没有生成记录。先提交一组词。"
               }
             >
               {historySearchActive && (
@@ -2727,6 +2732,7 @@ function ContextLabPageContent({
                     )}
                   </div>
                   <h4 className="context-lab-history-title">
+                    {desktopPractice && !task.words.length && (task.article?.trim().split("\n", 1)[0] || "阅读练习")}
                     {task.words.slice(0, 5).join(" / ")}
                     {task.words.length > 5 ? " / ..." : ""}
                   </h4>
@@ -2737,9 +2743,9 @@ function ContextLabPageContent({
                 <div className="context-lab-history-actions">
                   {task.status === "succeeded" && (
                     <Button
-                      type="primary"
+                      type={desktopPractice && !draftTaskIds.includes(task.taskId) ? "default" : "primary"}
                       size="small"
-                      icon={<PlayCircleOutlined aria-hidden="true" />}
+                      icon={desktopPractice ? undefined : <PlayCircleOutlined aria-hidden="true" />}
                       onClick={(event) => {
                         event.stopPropagation();
                         handleOpenTask(task);
@@ -2769,10 +2775,14 @@ function ContextLabPageContent({
                       type="primary"
                       onClick={(event) => {
                         event.stopPropagation();
+                        if (desktopPractice) {
+                          returnToSourcePicker();
+                          return;
+                        }
                         void handleGenerate();
                       }}
                     >
-                      重新生成
+                      {desktopPractice ? "重新选材" : "重新生成"}
                     </Button>
                   )}
                   <Dropdown
@@ -2859,7 +2869,7 @@ function ContextLabPageContent({
 
       <Modal
         aria-label={isMicroMode ? "错词语境巩固" : "AI 语境练习"}
-        className={`context-lab-practice-modal${
+        className={`context-lab-practice-modal${desktopPractice ? " desktop-practice-modal" : ""}${
           practiceFullscreen ? " context-lab-practice-modal-fullscreen" : ""
         }`}
         destroyOnHidden={false}
@@ -3237,27 +3247,32 @@ function ContextLabPageContent({
 function ContextLabPageRouter({ readingMode }: { readingMode?: "exam" | "practice" }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const desktop = !location.pathname.startsWith("/mobile/");
+  if (desktop && readingMode === "exam") return <ReadingExamLibrary />;
   return (
-    <ContextLabPageContent
-      initialSearch={location.search}
-      readingMode={readingMode}
-      onExamTaskChange={(taskId) => {
-        const params = new URLSearchParams(location.search);
-        if (taskId === null) params.delete("taskId");
-        else params.set("taskId", String(taskId));
-        navigate(`${location.pathname}?${params.toString()}`, { replace: true });
-      }}
-      onOpenWordLibrary={() => navigate("/englishWorld/words")}
-      onBackToReciteResult={(sessionId) =>
-        navigate(`/englishWorld/recite?view=result&sessionId=${sessionId}`)
-      }
-      onMicroTaskReady={(taskId) => {
-        const params = new URLSearchParams(location.search);
-        params.set("taskId", String(taskId));
-        navigate(`${location.pathname}?${params.toString()}`, { replace: true });
-      }}
-      onBackToToday={() => navigate("/englishWorld")}
-    />
+    <ConfigProvider theme={CONTEXT_LAB_LIGHT_THEME}>
+      <ContextLabPageContent
+        desktopPractice={desktop && readingMode === "practice"}
+        initialSearch={location.search}
+        readingMode={readingMode}
+        onExamTaskChange={(taskId) => {
+          const params = new URLSearchParams(location.search);
+          if (taskId === null) params.delete("taskId");
+          else params.set("taskId", String(taskId));
+          navigate(`${location.pathname}?${params.toString()}`, { replace: true });
+        }}
+        onOpenWordLibrary={() => navigate("/englishWorld/words")}
+        onBackToReciteResult={(sessionId) =>
+          navigate(`/englishWorld/recite?view=result&sessionId=${sessionId}`)
+        }
+        onMicroTaskReady={(taskId) => {
+          const params = new URLSearchParams(location.search);
+          params.set("taskId", String(taskId));
+          navigate(`${location.pathname}?${params.toString()}`, { replace: true });
+        }}
+        onBackToToday={() => navigate("/englishWorld")}
+      />
+    </ConfigProvider>
   );
 }
 
@@ -3265,11 +3280,7 @@ export function ContextLabPage({ readingMode }: { readingMode?: "exam" | "practi
   const inRouterContext = useInRouterContext();
 
   if (inRouterContext) {
-    return (
-      <ConfigProvider theme={CONTEXT_LAB_LIGHT_THEME}>
-        <ContextLabPageRouter readingMode={readingMode} />
-      </ConfigProvider>
-    );
+    return <ContextLabPageRouter readingMode={readingMode} />;
   }
 
   const initialSearch =

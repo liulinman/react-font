@@ -1,6 +1,13 @@
 import { useRef, useState } from "react";
 import { Avatar, Button, Input, Modal } from "antd";
-import { CameraOutlined, EditOutlined, LockOutlined } from "@ant-design/icons";
+import {
+  CameraOutlined,
+  EditOutlined,
+  EyeInvisibleOutlined,
+  EyeOutlined,
+  LockOutlined,
+  UserOutlined,
+} from "@ant-design/icons";
 import { useMutation } from "@font/api";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -34,7 +41,7 @@ export function AccountSecurityCard() {
       setAvatarBusy(false);
     }
   }
-  const displayName = user?.displayName || user?.username || "";
+  const displayName = user?.displayName?.trim() || user?.username?.trim() || "";
   const [nameDraft, setNameDraft] = useState<string | null>(null);
   const [nameBusy, setNameBusy] = useState(false);
   const [nameError, setNameError] = useState("");
@@ -105,9 +112,9 @@ export function AccountSecurityCard() {
     <section aria-label="账号安全" className="account-security settings-card">
       {user && (
         <>
-          <h2>个人资料</h2>
+          <h2><UserOutlined aria-hidden /> 个人资料</h2>
           <div className="account-avatar-controls">
-            <Avatar src={user.avatar} size={56} aria-hidden="true">
+            <Avatar src={user.avatar?.trim() || undefined} alt="" size={56} aria-hidden="true">
               {Array.from(displayName)[0]?.toUpperCase()}
             </Avatar>
             <input
@@ -144,6 +151,7 @@ export function AccountSecurityCard() {
           {avatarFeedback.saved && <p role="status">头像已更新</p>}
           {nameSaved && <p role="status">昵称已更新</p>}
           <Modal
+            wrapClassName="settings-dialog"
             title="修改昵称"
             open={nameDraft !== null}
             okText="保存昵称"
@@ -162,7 +170,7 @@ export function AccountSecurityCard() {
               onChange={(event) => setNameDraft(event.target.value)}
               onPressEnter={() => void saveName()}
             />
-            <p className="settings-description">用于个人资料和管理端选人。登录时继续使用原用户名。</p>
+            <p className="settings-description">修改昵称不影响登录，登录时请继续使用原用户名。</p>
             {nameError && <p role="alert">{nameError}</p>}
           </Modal>
         </>
@@ -177,7 +185,7 @@ export function AccountSecurityCard() {
       {done ? (
         <p role="status">密码已修改，所有学习设备已退出。请重新登录。</p>
       ) : open ? (
-        <form onSubmit={submit}>
+        <form onSubmit={submit} aria-label="修改密码">
           {error && <p role="alert">{error}</p>}
           {[
             ["当前密码", current, setCurrent, "current-password"],
@@ -199,6 +207,7 @@ export function AccountSecurityCard() {
                 <button
                   type="button"
                   aria-label={`${visible[label as string] ? "隐藏" : "显示"}${label}`}
+                  aria-controls={`security-${label}`}
                   onClick={() =>
                     setVisible((v) => ({
                       ...v,
@@ -206,29 +215,31 @@ export function AccountSecurityCard() {
                     }))
                   }
                 >
-                  {visible[label as string] ? "隐藏" : "显示"}
+                  {visible[label as string] ? <EyeInvisibleOutlined /> : <EyeOutlined />}
                 </button>
               </div>
             </div>
           ))}
           <p>新密码 8～64 个字符，支持空格与粘贴。</p>
-          <Button type="primary" htmlType="submit" disabled={busy}>
-            {busy ? "正在保存…" : "保存新密码"}
-          </Button>{" "}
-          <Button
-            htmlType="button"
-            disabled={busy}
-            onClick={() => {
-              setOpen(false);
-              setCurrent("");
-              setPassword("");
-              setConfirm("");
-              setError("");
-              setVisible({});
-            }}
-          >
-            取消
-          </Button>
+          <div className="settings-actions">
+            <Button type="primary" htmlType="submit" disabled={busy}>
+              {busy ? "正在保存…" : "保存新密码"}
+            </Button>
+            <Button
+              htmlType="button"
+              disabled={busy}
+              onClick={() => {
+                setOpen(false);
+                setCurrent("");
+                setPassword("");
+                setConfirm("");
+                setError("");
+                setVisible({});
+              }}
+            >
+              取消
+            </Button>
+          </div>
         </form>
       ) : null}
     </section>

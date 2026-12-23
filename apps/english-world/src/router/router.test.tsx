@@ -123,7 +123,6 @@ vi.mock("@/readingPractice/ReadingWorkspace", () => ({
  LegacyReadingEntry: () => <Navigate replace to="/englishWorld/reading-practices?mode=practice&source=personal" />,
  ReadingWorkspace: () => <div>reading-workspace-page</div>,
 }));
-vi.mock("@/intensiveReading/IntensiveReadingPage", () => ({default: () => <div>intensive-reading-page</div>}));
 
 describe("application router mobile branch", () => {
   afterEach(() => {
@@ -200,6 +199,18 @@ describe("application router desktop branch", () => {
     },
   );
 
+  it.each([
+    ["/englishWorld/intensive-reading", "/englishWorld/reading-practices"],
+    ["/englishWorld/intensive-reading/7/review?taskId=12", "/englishWorld/reading-practices"],
+    ["/englishWorld/word-books", "/englishWorld/words"],
+    ["/englishWorld/word-books/34", "/englishWorld/words"],
+  ])("redirects retired Web address %s without passing old identifiers", async (path, target) => {
+    renderRouter();
+    await router.navigate(path);
+    await waitFor(() => expect(router.state.location.pathname).toBe(target));
+    expect(router.state.location.search).toBe(target.endsWith("/words") ? "" : "?mode=practice&source=personal");
+  });
+
   it("preserves plain desktop pages and the learning-session parameter", async () => {
     renderRouter();
 
@@ -223,7 +234,6 @@ describe("application router desktop branch", () => {
       ["/englishWorld/bulk-import", "bulkImport", "bulk-import-page"],
       ["/englishWorld/overwrite-stats", "overwriteStats", "overwrite-stats-page"],
       ["/englishWorld/context-lab", "readingPractices", "reading-workspace-page"],
-      ["/englishWorld/intensive-reading", "intensiveReading", "intensive-reading-page"],
 
       ["/englishWorld/memory-map", "memoryMap", "memory-map-page"],
     ]) {

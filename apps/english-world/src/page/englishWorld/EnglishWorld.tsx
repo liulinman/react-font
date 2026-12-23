@@ -1,5 +1,4 @@
 import { listeningWordPrefill } from "@/ieltsListening/wordHandoff";
-import { WordBookCreate } from "./wordBook/WordBookCreate";
 import { WordReviewDownload } from "./wordReview/WordReviewDownload";
 import zhCN from "antd/locale/zh_CN";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -47,7 +46,7 @@ import {
   contextLabDetail,
   contextLabTranslateArticle,
 } from "./server/learning";
-import type { ContextLabModelProvider, ContextLabTask } from "./types/learning";
+import type { ContextLabTask } from "./types/learning";
 import {
   DEFAULT_CONTEXT_LAB_MODEL_PROVIDER,
   DEFAULT_IELTS_BAND,
@@ -65,7 +64,6 @@ import {
   FilterOutlined,
   SearchOutlined,
   ReloadOutlined,
-  BookOutlined,
   FullscreenExitOutlined,
   FullscreenOutlined,
   MoreOutlined,
@@ -156,7 +154,6 @@ const EnglishWorld: React.FC = () => {
   }, []);
 
   const [form] = Form.useForm();
-  const [bookCreateOpen, setBookCreateOpen] = useState(false);
   const [reviewSource, setReviewSource] = useState<{
     ids: number[];
     filters: Record<string, unknown>;
@@ -188,8 +185,6 @@ const EnglishWorld: React.FC = () => {
   const [batchContextIeltsBand, setBatchContextIeltsBand] = useState<
     number | null
   >(DEFAULT_IELTS_BAND);
-  const [batchContextModelProvider, setBatchContextModelProvider] =
-    useState<ContextLabModelProvider>(DEFAULT_CONTEXT_LAB_MODEL_PROVIDER);
   const batchContextCreateInFlightRef = useRef(false);
   const batchContextCreateOperationRef = useRef(0);
   const [sourcePreviewOpen, setSourcePreviewOpen] = useState(false);
@@ -242,7 +237,7 @@ const EnglishWorld: React.FC = () => {
     refresh,
     changePage,
     updateWordLevels,
-  } = useWordList(10);
+  } = useWordList(10, activeNav === "words");
 
   const scopeVersion = useRef(0);
   useLayoutEffect(() => {
@@ -475,7 +470,10 @@ const EnglishWorld: React.FC = () => {
     setSourcePreviewTranslationLoading(true);
     try {
       const response = await request(
-        contextLabTranslateArticle({ article, modelProvider: "deepseek" }),
+        contextLabTranslateArticle({
+          article,
+          modelProvider: DEFAULT_CONTEXT_LAB_MODEL_PROVIDER,
+        }),
       );
       setSourcePreviewTranslations(response.translations ?? []);
       setSourcePreviewTranslationVisible(true);
@@ -739,7 +737,6 @@ const EnglishWorld: React.FC = () => {
     if (selectedCardRecords.length < 3) return;
 
     setBatchContextIeltsBand(DEFAULT_IELTS_BAND);
-    setBatchContextModelProvider(DEFAULT_CONTEXT_LAB_MODEL_PROVIDER);
     setBatchContextModalOpen(true);
   };
 
@@ -763,7 +760,7 @@ const EnglishWorld: React.FC = () => {
           sourceType: "custom",
           words: selectedCardRecords.map((record) => record.englishWord),
           ieltsBand: normalizeIeltsBand(batchContextIeltsBand),
-          modelProvider: batchContextModelProvider,
+          modelProvider: DEFAULT_CONTEXT_LAB_MODEL_PROVIDER,
         }),
       );
       if (
@@ -1213,42 +1210,22 @@ const EnglishWorld: React.FC = () => {
               >
                 记忆地图
               </Button>
-              <Dropdown
-                trigger={["click"]}
-                menu={{
-                  items: [
-                    {
-                      key: "book",
-                      label: "制作复习手册",
-                      icon: <BookOutlined />,
-                    },
-                    !narrowWordLibrary
-                      ? {
-                          key: "download",
-                          label: "下载单词",
-                          icon: <DownloadOutlined />,
-                          disabled: loading,
-                        }
-                      : null,
-                  ],
-                  onClick: ({ key }) => {
-                    if (key === "book") setBookCreateOpen(true);
-                    if (key === "download")
-                      setReviewSource({
-                        ids: selectedCardIds,
-                        filters: getLastSuccessfulFilters(),
-                      });
-                  },
-                }}
-              >
+              {!narrowWordLibrary && (
                 <Button
                   type="text"
-                  aria-label="更多工具"
-                  icon={<MoreOutlined />}
+                  aria-label="下载单词"
+                  icon={<DownloadOutlined />}
+                  disabled={loading}
+                  onClick={() =>
+                    setReviewSource({
+                      ids: selectedCardIds,
+                      filters: getLastSuccessfulFilters(),
+                    })
+                  }
                 >
-                  更多
+                  下载单词
                 </Button>
-              </Dropdown>
+              )}
               <span className="word-library-divider" aria-hidden />
               <Tooltip
                 title={
@@ -1739,22 +1716,6 @@ const EnglishWorld: React.FC = () => {
                 ))}
               </div>
               <Space direction="vertical" size={6}>
-                <Text>生成模型</Text>
-                <Segmented
-                  aria-label="生成模型"
-                  options={[
-                    { label: "DeepSeek", value: "deepseek" },
-                    { label: "GPT-5.6", value: "gpt" },
-                  ]}
-                  value={batchContextModelProvider}
-                  onChange={(value) =>
-                    setBatchContextModelProvider(
-                      value as ContextLabModelProvider,
-                    )
-                  }
-                />
-              </Space>
-              <Space direction="vertical" size={6}>
                 <Text>雅思分数等级</Text>
                 <InputNumber
                   aria-label="雅思分数等级"
@@ -1871,17 +1832,6 @@ const EnglishWorld: React.FC = () => {
         <WordReviewDownload
           {...reviewSource}
           onClose={() => setReviewSource(undefined)}
-        />
-      )}
-      {bookCreateOpen && (
-        <WordBookCreate
-          ids={selectedCardIds}
-          filters={getLastSuccessfulFilters()}
-          onClose={() => setBookCreateOpen(false)}
-          onCreated={(id) => {
-            setBookCreateOpen(false);
-            navigate(`/englishWorld/word-books/${id}`);
-          }}
         />
       )}
     </EnglishWorldLayout>

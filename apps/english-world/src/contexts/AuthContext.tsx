@@ -66,7 +66,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [user, setUser] = useState<UserInfo | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
-  const { mutateAsync: checkCurrentUser } = useMutation(getCurrentUser, {
+  const { mutateAsync: checkCurrentUser } = useMutation(() => ({
+    ...getCurrentUser(),
+    // 登录页由验证码字段提供可重试的错误提示。
+    config: { suppressErrorMessage: /^\/login\/?$/i.test(window.location.pathname) },
+  }), {
     onSuccess: (userData: UserInfo) => {
       setUser(userData);
       setLoading(false);

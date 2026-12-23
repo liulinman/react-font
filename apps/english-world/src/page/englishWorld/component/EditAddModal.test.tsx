@@ -108,7 +108,13 @@ describe("EditAddModal AI completion", () => {
     render(<EditAddModal isModalVisible type="edit" currentRecord={{id:7, englishWord:"find", englishLevel:0, englishType:0, englishChinese:"原释义", englishNote:"第一行\n第二行"}} onOk={onOk} onCancel={vi.fn()} />);
     await waitFor(() => expect(screen.getByLabelText("中文")).toHaveValue("原释义"));
     fireEvent.change(screen.getByLabelText("中文"), {target:{value:"新释义"}});
+    const verb = screen.getByRole("button", { name: "动词" });
+    fireEvent.click(verb);
+    expect(verb).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(verb);
+    expect(verb).toHaveAttribute("aria-pressed", "false");
     fireEvent.click(screen.getByRole("button",{name:"展开编辑"}));
+    expect(screen.getByText(/返回表单后，点击“保存词条”/)).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("完整笔记"),{target:{value:"修改后\n完整的长笔记"}});
     expect(onOk).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button",{name:"返回表单"}));
@@ -147,9 +153,7 @@ describe("EditAddModal AI completion", () => {
       expect(screen.getByLabelText("音标")).toHaveValue("/kənˈfrʌnt/");
       expect(screen.getByLabelText("中文")).toHaveValue("面对；对抗");
     });
-    expect(screen.getByText("动词").closest(".ant-tag")).toHaveClass(
-      "ant-tag-checkable-checked",
-    );
+    expect(screen.getByRole("button", { name: "动词" })).toHaveAttribute("aria-pressed", "true");
   });
 
   it("does not query AI for consonant-only gibberish", async () => {
@@ -215,9 +219,7 @@ describe("EditAddModal AI completion", () => {
     expect(screen.getByLabelText("单词名")).toHaveValue("illustrate");
     expect(screen.getByLabelText("音标")).toHaveValue("");
     expect(screen.getByLabelText("中文")).toHaveValue("");
-    expect(screen.getByText("感叹词").closest(".ant-tag")).not.toHaveClass(
-      "ant-tag-checkable-checked",
-    );
+    expect(screen.getByRole("button", { name: "感叹词" })).toHaveAttribute("aria-pressed", "false");
   });
 
   it("shows an inflection decision and applies it only after explicit use", async () => {
@@ -594,9 +596,7 @@ describe("EditAddModal AI completion", () => {
     expect(screen.getByLabelText("单词名")).toHaveValue("colour");
     expect(screen.getByLabelText("音标")).toHaveValue("");
     expect(screen.getByLabelText("中文")).toHaveValue("");
-    expect(screen.getByText("名词").closest(".ant-tag")).not.toHaveClass(
-      "ant-tag-checkable-checked",
-    );
+    expect(screen.getByRole("button", { name: "名词" })).toHaveAttribute("aria-pressed", "false");
   });
 
   it("ignores an unrecognized runtime status without exposing correction actions", async () => {

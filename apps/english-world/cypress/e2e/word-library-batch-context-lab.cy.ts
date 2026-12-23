@@ -47,7 +47,7 @@ describe("word-library batch Context Lab generation", () => {
         sourceType: "custom",
         words: ["fragile", "resilient", "steady"],
         ieltsBand: 7.5,
-        modelProvider: "gpt",
+        modelProvider: "deepseek",
       });
       request.reply({ code: 200, message: "ok", data: pendingTask });
     }).as("createContextTask");
@@ -76,7 +76,7 @@ describe("word-library batch Context Lab generation", () => {
 
     cy.contains(".ant-modal-title", "生成语境练习").should("be.visible");
     cy.contains("已选 3/20").should("be.visible");
-    cy.contains(".ant-segmented-item", "GPT-5.6").click();
+    cy.contains(".ant-modal", /生成模型|GPT/i).should("not.exist");
     cy.get('input[aria-label="雅思分数等级"]').clear().type("7.5");
     cy.contains("button", "开始生成").click();
     cy.wait("@createContextTask");

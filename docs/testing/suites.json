@@ -3,6 +3,13 @@
   "note": "所有用例在隔离环境执行；real 表示业务接口真实，外部 AI 为本地替身。此目录不代表 PRD 全覆盖。",
   "suites": [
     {
+      "id": "desktop-learning-nav",
+      "modules": ["settings", "reading"],
+      "spec": "cypress/e2e/desktop-learning-nav.cy.ts",
+      "evidence": "mock",
+      "externalAI": "none"
+    },
+    {
       "id": "word-review-download",
       "modules": [
         "vocabulary"

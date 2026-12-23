@@ -1,0 +1,46 @@
+.desktop-theme-settings .ant-modal-content {
+  border-radius: var(--ew-radius-lg, 14px);
+  background: var(--ew-surface);
+  color: var(--ew-text);
+  padding: 24px;
+}
+
+.desktop-theme-settings .ant-modal-close {
+  width: 44px;
+  height: 44px;
+  inset-inline-end: 14px;
+  top: 14px;
+}
+
+.desktop-theme-settings .theme-settings-section {
+  padding: 18px 0;
+  color: var(--ew-text);
+}
+
+.desktop-theme-settings .theme-settings-section:last-child {
+  padding-bottom: 0;
+}
+
+.desktop-theme-settings .ant-segmented {
+  padding: 4px;
+  background: var(--ew-page-bg);
+  border-radius: 10px;
+}
+
+.desktop-theme-settings .ant-segmented-item-label,
+.desktop-theme-settings .theme-accent-options .ant-radio-button-wrapper {
+  height: 44px;
+  line-height: 44px;
+  border-radius: 8px;
+}
+
+.desktop-theme-settings .ant-segmented-item-selected,
+.desktop-theme-settings .theme-accent-options .ant-radio-button-wrapper-checked {
+  color: var(--ew-accent);
+  font-weight: 600;
+}
+
+.desktop-theme-settings .theme-accent-swatch {
+  display: inline-block;
+  margin-inline-end: 8px;
+}

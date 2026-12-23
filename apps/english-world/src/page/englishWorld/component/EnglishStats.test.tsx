@@ -101,6 +101,41 @@ describe("EnglishStats", () => {
     expect(chartOptions[0]?.series?.[0]?.itemStyle?.color).toBe("#6f4bf2");
   });
 
+  it("distinguishes a failed request from an empty library and supports retry", async () => {
+    statsMock.mockRejectedValueOnce(new Error("503")).mockResolvedValueOnce({
+      levelCount: 1,
+      percentage: 50,
+      totalCount: 2,
+      dailyStats: [],
+      partSpeechStatisticalClass: {},
+    });
+    render(<MemoryRouter><EnglishStats /></MemoryRouter>);
+    const retry = await screen.findByRole("button", { name: "重新加载" });
+    expect(screen.queryByText("还没有学习数据")).not.toBeInTheDocument();
+    await userEvent.click(retry);
+    expect(await screen.findByText("暂无词性标注")).toBeInTheDocument();
+    expect(statsMock).toHaveBeenCalledTimes(2);
+    expect(screen.getAllByTestId("chart")).toHaveLength(1);
+  });
+
+  it("shows readable counts and shares for terms with multiple parts of speech", async () => {
+    statsMock.mockResolvedValue({
+      levelCount: 1,
+      percentage: 50,
+      totalCount: 2,
+      dailyStats: [{ date: "2026-07-15", count: 2 }],
+      partSpeechStatisticalClass: { 1: 2, 2: 1 },
+    });
+    render(<MemoryRouter><EnglishStats /></MemoryRouter>);
+    expect(await screen.findByText("一般词条占比")).toBeInTheDocument();
+    expect(screen.getByText("50%")).toBeInTheDocument();
+    const verb = screen.getByRole("button", { name: /动词.*2.*66.7%/ });
+    expect(verb).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(verb);
+    expect(verb).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByText("33.3%")).toBeInTheDocument();
+  });
+
   it("defaults a year of history to a readable monthly view and keeps every granularity available", async () => {
     const user = userEvent.setup();
     const dailyStats = Array.from({ length: 365 }, (_, index) => ({

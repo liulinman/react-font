@@ -14,7 +14,7 @@ export function EnglishUserMenu() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const [themeSettingsOpen, setThemeSettingsOpen] = useState(false);
-  const username = user?.displayName || user?.username || "管理员";
+  const username = user?.displayName?.trim() || user?.username?.trim() || "用户";
 
   const handleLogout = () => {
     Modal.confirm({
@@ -87,7 +87,12 @@ export function EnglishUserMenu() {
           aria-label={`用户菜单：${username}`}
         >
           <span className="english-world-user-avatar" aria-hidden="true">
-            <Avatar src={user?.avatar} size="small">
+            <Avatar
+              src={user?.avatar?.trim() || undefined}
+              alt=""
+              size="small"
+              style={{ background: "transparent", color: "inherit" }}
+            >
               {Array.from(username)[0]?.toUpperCase()}
             </Avatar>
           </span>
@@ -96,6 +101,7 @@ export function EnglishUserMenu() {
       </Dropdown>
       {themeSettingsOpen && (
         <ThemeSettingsModal
+          desktop
           open
           onClose={() => setThemeSettingsOpen(false)}
         />

@@ -1,3 +1,4 @@
+import { ListeningTaskCenter } from "@/ieltsListening/ListeningTaskCenter";
 import { brand } from "@/brand";
 import {
   formatEnglishWorldDate,
@@ -26,6 +27,7 @@ export function EnglishWorldContextBar({
         <time className="english-world-context-date" dateTime={now.toISOString()}>
           {formatEnglishWorldDate(now)}
         </time>
+        <ListeningTaskCenter />
         <NotificationBell />
         <EnglishUserMenu />
       </div>

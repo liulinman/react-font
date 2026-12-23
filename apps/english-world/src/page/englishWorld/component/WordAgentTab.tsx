@@ -248,7 +248,7 @@ export const WordAgentTab: React.FC = () => {
   return (
     <div className="word-agent-page">
       <section className="word-agent-hero" aria-label="AI 单词查询">
-        <h1>查词</h1>
+        <h1>AI 查词</h1>
       </section>
 
       <section className="word-agent-workspace">

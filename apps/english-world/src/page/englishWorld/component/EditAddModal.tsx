@@ -10,7 +10,6 @@ import {
   Select,
   Button,
   message,
-  Tag,
   Spin,
 } from "antd";
 import request from "@font/api";
@@ -19,7 +18,7 @@ import TextArea from "antd/es/input/TextArea";
 import { WordList } from "@/server/word/word.type";
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { enumToOptions } from "@font/utils";
-import { EnglishAbsorb, EnglishType } from "../enum";
+import { EnglishAbsorb, EnglishPartSpeech, EnglishType } from "../enum";
 import {
   wordAgentQuery,
   type WordAgentResponse,
@@ -113,18 +112,7 @@ export const EditAddModal = (props: Props) => {
   const completedLookupWordRef = useRef<string | null>(null);
   const englishTypeManuallyChangedRef = useRef(false);
 
-  // 词性选项
-  const partSpeechOptions = [
-    { value: 1, label: "动词", color: "blue" },
-    { value: 2, label: "名词", color: "green" },
-    { value: 3, label: "形容词", color: "orange" },
-    { value: 4, label: "副词", color: "purple" },
-    { value: 5, label: "代词", color: "red" },
-    { value: 6, label: "介词", color: "cyan" },
-    { value: 7, label: "连词", color: "volcano" },
-    { value: 8, label: "感叹词", color: "magenta" },
-    { value: 9, label: "未分类", color: "default" },
-  ];
+  const partSpeechOptions = enumToOptions(EnglishPartSpeech);
 
   // 编辑时预填 currentRecord；新增时若有 addInitialValues 则预填
   useLayoutEffect(() => {
@@ -345,7 +333,7 @@ export const EditAddModal = (props: Props) => {
       width={noteFocused ? "min(1100px, calc(100vw - 24px))" : 800}
       styles={{
         body: {
-          maxHeight: noteFocused ? "calc(100dvh - 160px)" : "calc(100dvh - 240px)",
+          maxHeight: "calc(100dvh - 172px)",
           overflowY: "auto",
           padding: "20px",
         },
@@ -353,7 +341,7 @@ export const EditAddModal = (props: Props) => {
     >
       {dataRouter && isModalVisible && <div className="knowledge-notes" style={{padding:0,minHeight:0}}><UnsavedNoteGuard dirty={dirty || saving} busy={saving} allowLeave={allowNavigation}/></div>}
       {noteFocused && <div className="word-note-focus-content" ref={noteEditorRef}>
-        <p>修改尚未保存，返回表单后点击“确认”保存单词。</p>
+        <p>修改尚未保存。返回表单后，点击“保存词条”。</p>
         <label htmlFor="full-word-note">完整笔记</label>
         <NoteEditor id="full-word-note" aria-label="完整笔记" rows={18} value={noteValue ?? ""} onChange={(event) => { form.setFieldValue("englishNote",event.target.value); setDirty(true); }} />
       </div>}
@@ -415,45 +403,19 @@ export const EditAddModal = (props: Props) => {
         {/* 词性 - 独立一行 */}
         <Form.Item label="词性" name="englishPartSpeech">
           <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-            {partSpeechOptions.map((option) => {
-              const isSelected = selectedPartSpeech.includes(option.value);
-
-              // 定义颜色映射（使用实际的颜色值）
-              const colorMap: Record<string, string> = {
-                blue: "#1677ff",
-                green: "#52c41a",
-                orange: "#fa8c16",
-                purple: "#722ed1",
-                red: "#f5222d",
-                cyan: "#13c2c2",
-                volcano: "#fa541c",
-                magenta: "#eb2f96",
-                default: "#d9d9d9",
-              };
-
-              const bgColor = colorMap[option.color] || "#d9d9d9";
-
+            {partSpeechOptions.map(({ label, value }) => {
+              const id = Number(value);
+              const selected = selectedPartSpeech.includes(id);
               return (
-                <Tag.CheckableTag
-                  key={option.value}
-                  checked={isSelected}
-                  onChange={() => handlePartSpeechClick(option.value)}
-                  style={{
-                    padding: "4px 12px",
-                    fontSize: "14px",
-                    border: isSelected
-                      ? `1px solid ${bgColor}`
-                      : "1px solid #d9d9d9",
-                    borderRadius: "4px",
-                    cursor: "pointer",
-                    backgroundColor: isSelected ? bgColor : "transparent",
-                    color: isSelected ? "#fff" : "#666",
-                    fontWeight: isSelected ? 500 : 400,
-                    transition: "all 0.3s ease",
-                  }}
+                <button
+                  type="button"
+                  key={id}
+                  className="word-part-choice"
+                  aria-pressed={selected}
+                  onClick={() => handlePartSpeechClick(id)}
                 >
-                  {option.label}
-                </Tag.CheckableTag>
+                  {label}
+                </button>
               );
             })}
           </div>

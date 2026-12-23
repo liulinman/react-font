@@ -55,6 +55,20 @@ describe("EnglishWorldLayout sidebar state", () => {
     window.localStorage.clear();
   });
 
+  it.each([["", true], ["?attempt=sheet-1", false]] as const)(
+    "gives an IELTS attempt the full window and keeps navigation available in the library %s",
+    (query, visible) => {
+      render(
+        <MemoryRouter initialEntries={["/englishWorld/ielts-listening" + query]}>
+          <EnglishWorldLayout activeKey="ieltsListening">content</EnglishWorldLayout>
+        </MemoryRouter>,
+      );
+      expect(!!screen.queryByRole("banner")).toBe(visible);
+      expect(screen.getByRole("main")).toHaveClass(visible ? "english-world-main" : "english-world-listening-main");
+      expect(localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY)).toBeNull();
+    },
+  );
+
   it("uses the reading workspace without changing the saved navigation preference", async () => {
     const user = userEvent.setup();
     render(

@@ -115,6 +115,10 @@ export function ExamAnnotationText({
       data-testid={`exam-text-${block}`}
       className="ielts-exam-text"
       style={{ display: inline ? "inline" : "block" }}
+      onTouchEnd={(event) => {
+        // iPad text selection does not always dispatch the desktop contextmenu event.
+        if (event.currentTarget.closest(".desktop-reading-exam")) capture({ left: 0, top: 0 });
+      }}
       onContextMenu={(event) => {
         if (capture({ left: event.clientX, top: event.clientY }))
           event.preventDefault();

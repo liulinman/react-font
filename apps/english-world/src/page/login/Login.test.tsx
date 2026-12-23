@@ -8,6 +8,8 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { StrictMode } from "react";
 import { MemoryRouter } from "react-router-dom";
 import Login, { resolveAfterLoginPath } from "./Login";
 const mocks = vi.hoisted(() => ({ login: vi.fn(), api: vi.fn() }));
@@ -47,6 +49,8 @@ it("rejects external, backslash and login-loop return routes", () => {
     "https://evil.test",
     "//evil.test",
     "/\\evil.test",
+    "/hello there",
+    "/hello\u0000there",
     "/login",
     "/login/",
     "/safe/../login",
@@ -55,6 +59,78 @@ it("rejects external, backslash and login-loop return routes", () => {
       "/englishWorld/words",
     );
 });
+it("keeps username and password adjacent in the keyboard order", async () => {
+  const user = userEvent.setup();
+  render(
+    <MemoryRouter>
+      <Login />
+    </MemoryRouter>,
+  );
+  await screen.findByAltText("图形验证码");
+  await user.click(screen.getByLabelText("用户名"));
+  await user.tab();
+  expect(screen.getByLabelText("密码")).toHaveFocus();
+  await user.click(screen.getByRole("button", { name: "显示密码" }));
+  expect(screen.getByLabelText("密码")).toHaveAttribute("type", "text");
+  expect(screen.getByRole("button", { name: "隐藏密码" })).toBeEnabled();
+});
+
+it("loads one captcha when React replays the mount effect", async () => {
+  render(
+    <StrictMode>
+      <MemoryRouter>
+        <Login />
+      </MemoryRouter>
+    </StrictMode>,
+  );
+  await screen.findByAltText("图形验证码");
+  expect(mocks.api).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+  new Error("Request failed with status code 500"),
+  { code: "CORS_ERROR", message: "跨域请求失败，请检查后端 CORS 配置" },
+  "Bad Gateway",
+])("shows one actionable captcha error and clears it on retry (%#)", async (failure) => {
+  mocks.api.mockRejectedValueOnce(failure);
+  render(
+    <MemoryRouter>
+      <Login />
+    </MemoryRouter>,
+  );
+  const refresh = screen.getByRole("button", { name: "刷新图形验证码" });
+  const submit = screen.getByRole("button", { name: "登录" });
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "图形验证码加载失败，请点击右侧刷新。",
+  );
+  expect(mocks.api).toHaveBeenCalledWith(expect.objectContaining({
+    url: "/user/captcha",
+    config: { suppressErrorMessage: true },
+  }));
+  expect(submit).toBeDisabled();
+  expect(refresh).toBeEnabled();
+  fireEvent.click(refresh);
+  await screen.findByAltText("图形验证码");
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  expect(submit).toBeEnabled();
+});
+
+it("preserves login feedback through a captcha rate limit and retry", async () => {
+  mocks.login.mockRejectedValue({ message: "用户名或密码错误" });
+  const { container } = render(
+    <MemoryRouter>
+      <Login />
+    </MemoryRouter>,
+  );
+  await screen.findByAltText("图形验证码");
+  mocks.api.mockRejectedValueOnce({ message: "获取验证码过于频繁，请稍后再试" });
+  fireEvent.submit(container.querySelector("form")!);
+  await screen.findByText("获取验证码过于频繁，请稍后再试");
+  fireEvent.click(screen.getByRole("button", { name: "刷新图形验证码" }));
+  await screen.findByAltText("图形验证码");
+  expect(screen.getByRole("alert")).toHaveTextContent("用户名或密码错误");
+});
+
 it("shows the approved full logo and sends a real captcha with login; failed login refreshes it", async () => {
   mocks.login.mockRejectedValue({ message: "用户名或密码错误" });
   const { container } = render(

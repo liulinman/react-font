@@ -51,6 +51,16 @@ describe("applyWordLevelUpdates", () => {
 });
 
 describe("useWordList", () => {
+  it("loads the word list only after opening the library", async () => {
+    requestMock.mockResolvedValue({ list: [], total: 0, totalPages: 0 });
+    const { rerender } = renderHook((enabled) => useWordList(10, enabled), {
+      initialProps: false,
+    });
+    expect(requestMock).not.toHaveBeenCalled();
+    rerender(true);
+    await waitFor(() => expect(requestMock).toHaveBeenCalledTimes(1));
+  });
+
   it("keeps only the checked words still present after a list refresh", async () => {
     requestMock
       .mockResolvedValueOnce({ list: [{ id: 1 }, { id: 2 }], total: 2, totalPages: 1 })

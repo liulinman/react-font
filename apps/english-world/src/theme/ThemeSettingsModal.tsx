@@ -1,4 +1,5 @@
 import { Modal, Radio, Segmented } from "antd";
+import "./DesktopThemeSettings.css";
 import {
   useTheme,
   type ThemeAccent,
@@ -6,6 +7,7 @@ import {
 } from "./ThemeContext";
 
 type ThemeSettingsModalProps = {
+  desktop?: boolean;
   open: boolean;
   onClose: () => void;
 };
@@ -30,6 +32,7 @@ const accentOptions: Array<{
 ];
 
 export function ThemeSettingsModal({
+  desktop = false,
   open,
   onClose,
 }: ThemeSettingsModalProps) {
@@ -37,6 +40,7 @@ export function ThemeSettingsModal({
 
   return (
     <Modal
+      wrapClassName={desktop ? "desktop-theme-settings" : undefined}
       open={open}
       title="主题设置"
       footer={null}
@@ -47,6 +51,7 @@ export function ThemeSettingsModal({
       <div className="theme-settings-section">
         <strong>外观</strong>
         <Segmented
+          aria-label="外观"
           block
           value={appearance}
           options={appearanceOptions}
@@ -57,6 +62,7 @@ export function ThemeSettingsModal({
       <div className="theme-settings-section">
         <strong>主题色</strong>
         <Radio.Group
+          aria-label="主题色"
           className="theme-accent-options"
           value={accent}
           onChange={(event) => setAccent(event.target.value as ThemeAccent)}

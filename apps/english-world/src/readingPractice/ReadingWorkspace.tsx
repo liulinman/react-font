@@ -1,7 +1,6 @@
 import { CLASSROOM_ENABLED } from "@font/ui/features";
 import { lazy, Suspense } from "react";
-import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
-import { StarFilled } from "@ant-design/icons";
+import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { getReadingNavKey, READING_NAV } from "@/page/englishWorld/navigation";
 
 const ReadingPracticeList = CLASSROOM_ENABLED
@@ -16,9 +15,8 @@ export function ReadingWorkspace({ basePath }: { basePath: string }) {
   const desktop = !basePath.startsWith("/mobile/");
   const section = getReadingNavKey(params);
   const personal = section !== "readingAssigned";
-  const canReview = desktop && personal && mode === "practice";
   const personalPath = basePath + READING_NAV.readingPersonal.search;
-  if (canReview && params.get("view") === "favorites") {
+  if (desktop && section === "readingFavorites") {
     return (
       <Suspense fallback={<p role="status">正在加载好题收藏…</p>}>
         <Favorites personalPath={personalPath} />
@@ -50,11 +48,8 @@ export function ReadingWorkspace({ basePath }: { basePath: string }) {
     <header className="reading-workspace-heading">
       <div className="reading-workspace-title">
         <h1 id="reading-section-title">{READING_NAV[section]?.label}</h1>
-        {canReview && <Link to={personalPath + "&view=favorites"}>
-          <StarFilled aria-hidden="true" /> 好题收藏
-        </Link>}
       </div>
-      <p>{description}</p>
+      <p>{mode === "exam" ? "单篇限时模拟。选择一篇文章，设定时长后开始作答。" : personal ? "用词库中的单词或自己的文章出题，按自己的节奏练习。" : description}</p>
     </header>
     {content}
   </section>;

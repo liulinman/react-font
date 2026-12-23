@@ -220,7 +220,7 @@ export function KnowledgeNoteEditor({
             value={values.body}
             onChange={(e) => field("body", e.target.value)}
             aria-invalid={!!validation.body}
-            placeholder="粘贴老师的解释，或写下自己的理解……"
+            placeholder={desktop ? "记录用法、例句或自己的理解…" : "粘贴老师的解释，或写下自己的理解……"}
           />
           <small>{values.body.length.toLocaleString()} / 30,000 字符</small>
           {validation.body && <p role="alert">{validation.body}</p>}

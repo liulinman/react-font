@@ -232,7 +232,7 @@
     {
       "id": "review/ielts-listening/AC-04/CASE-01",
       "title": "单选可替换清除并用键盘完成",
-      "status": "draft",
+      "status": "ready",
       "requirementIds": [
         "review/ielts-listening/AC-04"
       ],
@@ -242,10 +242,10 @@
         "tour Q3单选A Monday/B Tuesday。"
       ],
       "steps": [
-        "A切B、清空；focus后真实DOWN和TAB。"
+        "Q3 鼠标选择 A，替换为 B，再次点击 B 清空。聚焦 A 并按空格。"
       ],
       "expectedResults": [
-        "替换为B、清空为空；键盘最终A。"
+        "切换到 B 后 A 未选中，再点 B 后取消选择。键盘重新选中 A，全卷交卷 10/10。"
       ],
       "cleanup": "由隔离运行器停止服务并在下例前resetDatabase；不连接生产、不提交部署；保留本次Cloud/运行证据。",
       "bindings": [
@@ -254,12 +254,12 @@
           "title": "IELTS listening acceptance boundaries > AC03 and AC04 preserve text-map positions and support clearing, selection counts and keyboard matching"
         }
       ],
-      "reviewNote": "已逐条核对正式PRD全文与当前源码；本轮新Cypress尚未执行，保持draft。 AI/语音供应商替身仅证明交互和持久化契约。"
+      "reviewNote": "已核对真实 HTTP、MySQL 与桌面键盘操作断言。出题、配音为本地替身，结果仅覆盖作答交互和持久化。"
     },
     {
       "id": "review/ielts-listening/AC-04/CASE-02",
-      "title": "多选固定两位并对重复选择给出提示",
-      "status": "draft",
+      "title": "共享题干的多选题限制两项，支持鼠标、键盘修改与题号定位",
+      "status": "ready",
       "requirementIds": [
         "review/ielts-listening/AC-04"
       ],
@@ -269,10 +269,12 @@
         "tour Q4/Q5共享A Pencil/B Notebook/C Camera，需选2。"
       ],
       "steps": [
-        "检查提示及恰好2个select；两位均A后第二位改B。"
+        "核对 Q4–5 只有一个题干、三个选项。勾选 A，再勾选 C，检查剩余选项和数量提示。",
+        "取消 C，聚焦 B 按空格。点击底部 Q4–5 跳转后交卷。"
       ],
       "expectedResults": [
-        "显示需选2且仅两答题位不能超选；重复时role=status提示；修正后全卷10/10。"
+        "已答一项时导航显示部分已答。选满时显示 2/2 和 Deselect one，第三项禁用。",
+        "取消 C 后 B 可用，键盘选中 B 后保留 A，C 禁用且未选中。题号显示已答并将焦点定位至选中项，整卷 10/10。"
       ],
       "cleanup": "由隔离运行器停止服务并在下例前resetDatabase；不连接生产、不提交部署；保留本次Cloud/运行证据。",
       "bindings": [
@@ -281,12 +283,12 @@
           "title": "IELTS listening acceptance boundaries > AC03 and AC04 preserve text-map positions and support clearing, selection counts and keyboard matching"
         }
       ],
-      "reviewNote": "已逐条核对正式PRD全文与当前源码；本轮新Cypress尚未执行，保持draft。 AI/语音供应商替身仅证明交互和持久化契约。"
+      "reviewNote": "已核对真实 HTTP、MySQL 与桌面键盘操作断言。出题、配音为本地替身，结果仅覆盖作答交互和持久化。"
     },
     {
       "id": "review/ielts-listening/AC-04/CASE-03",
       "title": "可重复及不可重复配对都有鼠标和键盘替代",
-      "status": "draft",
+      "status": "ready",
       "requirementIds": [
         "review/ielts-listening/AC-04"
       ],
@@ -308,11 +310,11 @@
           "title": "IELTS listening acceptance boundaries > AC03 and AC04 preserve text-map positions and support clearing, selection counts and keyboard matching"
         }
       ],
-      "reviewNote": "已逐条核对正式PRD全文与当前源码；本轮新Cypress尚未执行，保持draft。 AI/语音供应商替身仅证明交互和持久化契约。"
+      "reviewNote": "已核对真实 HTTP、MySQL 与桌面键盘操作断言。出题、配音为本地替身，结果仅覆盖作答交互和持久化。"
     },
     {
       "id": "review/ielts-listening/AC-05/CASE-01",
-      "title": "真实四部分40题七音轨逐段一次播放且不能用户暂停跳播倍速",
+      "title": "历史四部分40题八段音频逐段一次播放且不能用户暂停跳播倍速",
       "status": "draft",
       "requirementIds": [
         "review/ielts-listening/AC-05"
@@ -434,14 +436,19 @@
         "simulation已开始并保存输入。"
       ],
       "steps": [
-        "保存后离开页面，重新进入原attempt继续播放并交卷。"
+        "模拟中保存 Q1，确认服务端未记录中断。访问词库后重新打开原 attempt，继续播放并提交。"
       ],
       "expectedResults": [
-        "已保存输入保留；中断身份不会恢复为严格一次听。"
+        "Q1 在页面与服务端均保留，interrupted 变为 true，交卷后明确不计为严格一次听。"
       ],
       "cleanup": "由隔离运行器停止服务并在下例前resetDatabase；不连接生产、不提交部署；保留本次Cloud/运行证据。",
-      "bindings": [],
-      "reviewNote": "仍缺专门离开页面分支断言；media error和刷新通过不能替代，本例保持draft。"
+      "bindings": [
+        {
+          "suite": "ielts-listening-real-paper",
+          "title": "IELTS listening real golden paper playback > AC06 independently marks a saved simulation interrupted only after leaving for words and reopening it"
+        }
+      ],
+      "reviewNote": "独立回放测试需要 2026-10-29 完整原卷与 2026-10-28 地图卷的历史音频，缺文件时保留待验。"
     },
     {
       "id": "review/ielts-listening/AC-07/CASE-01",
@@ -683,25 +690,30 @@
     },
     {
       "id": "review/ielts-listening/AC-09/CASE-03",
-      "title": "双击并发及旧revision超时重试只产生首次结果",
-      "status": "draft",
+      "title": "同一版本并发交卷与旧版本重试只产生一个首次结果",
+      "status": "ready",
       "requirementIds": [
         "review/ielts-listening/AC-09"
       ],
       "preconditions": [
         "仅127.0.0.1:13316/english_world_automation_test，一次性合成账号；测试前受保护resetDatabase。",
         "角色：学生automation_learner（另注明管理员/第二学生时使用独立会话）",
-        "同一attempt start后同revision分别Monday/Tuesday并发submit。"
+        "学生在 Original UI acceptance tour 中开始训练，已取得 attempt 与当前 revision。"
       ],
       "steps": [
-        "并发发送两个HTTP；再用旧revision提交Changed；查询attempt列表。"
+        "浏览器同时发送两次提交，Q1 分别填 library 和 changed。读取原记录，用相同旧 revision 提交 stale overwrite，再取列表。"
       ],
       "expectedResults": [
-        "两响应相同result/revision；重试仍相同；仅一个attempt。"
+        "并发提交均成功，返回的结果与版本相同。回读与旧版本重试均返回首次结果，列表只有一条尝试。"
       ],
       "cleanup": "由隔离运行器停止服务并在下例前resetDatabase；不连接生产、不提交部署；保留本次Cloud/运行证据。",
-      "bindings": [],
-      "reviewNote": "已逐条核对正式PRD全文与当前源码；本轮新Cypress尚未执行，保持draft。 待补Cypress：后端Jest AC09覆盖行锁；Cypress未双击并发。"
+      "bindings": [
+        {
+          "suite": "ielts-listening-acceptance",
+          "title": "IELTS listening acceptance boundaries > AC09 serializes two truly concurrent first submits and preserves their shared result against stale revision retries"
+        }
+      ],
+      "reviewNote": "真实并发 HTTP 与 MySQL 验证提交幂等，浏览器双击行为与截止恢复需分别验收。"
     },
     {
       "id": "review/ielts-listening/AC-09/CASE-04",
@@ -1078,7 +1090,7 @@
     },
     {
       "id": "review/ielts-listening/AC-14/CASE-03",
-      "title": "腾讯双人台词与原文完全一致",
+      "title": "豆包 3.0 英式双人台词与原文完全一致",
       "status": "draft",
       "requirementIds": [
         "review/ielts-listening/AC-14"
@@ -1087,10 +1099,10 @@
         "仅使用隔离数据库和测试账号；真实供应商额外记录额度和费用。"
       ],
       "steps": [
-        "在隔离环境启用已测试腾讯语音，生成 Part 1 和 Part 3，检查说话人交替、原文、评分证据与顺序播放。"
+        "在隔离环境测试雅思双音色，生成 Part 1 和 Part 3，逐段对照原文、角色、日期、金额及评分证据，检查换段与复盘回听。"
       ],
       "expectedResults": [
-        "行为符合腾讯双人语音修订，失败及未覆盖项保留证据。"
+        "Tobias 和 Stokie 以英式英语按序朗读，拼接台词逐字匹配，日期、时刻、金额与币种可听辨。"
       ],
       "cleanup": "停止隔离服务，保留报告；不删除生产数据。",
       "bindings": [],
@@ -1098,7 +1110,7 @@
     },
     {
       "id": "review/ielts-listening/AC-14/CASE-04",
-      "title": "腾讯音色权限和用量限制",
+      "title": "豆包 3.0 音色权限与共享用量限制",
       "status": "draft",
       "requirementIds": [
         "review/ielts-listening/AC-14"
@@ -1107,10 +1119,10 @@
         "仅使用隔离数据库和测试账号；真实供应商额外记录额度和费用。"
       ],
       "steps": [
-        "独立设置腾讯与豆包的次数和频率上限，模拟超时和重试，检查独立计数、不泄露密钥。"
+        "用普通听力消耗部分豆包限额，再生成雅思对话。模拟分钟限额、日限额、未开通 3.0 及超时，检查等待、错误提示和重试计数。"
       ],
       "expectedResults": [
-        "行为符合腾讯双人语音修订，失败及未覆盖项保留证据。"
+        "应用分钟限额恢复后从下一段继续，日限额、未授权和超时不自动重发或切换模型。两种语音共用豆包计数，密钥不可见。"
       ],
       "cleanup": "停止隔离服务，保留报告；不删除生产数据。",
       "bindings": [],
@@ -1118,7 +1130,7 @@
     },
     {
       "id": "review/ielts-listening/AC-14/CASE-05",
-      "title": "旧材料及导入兼容",
+      "title": "独白和管理员导入的配音",
       "status": "draft",
       "requirementIds": [
         "review/ielts-listening/AC-14"
@@ -1127,10 +1139,10 @@
         "仅使用隔离数据库和测试账号；真实供应商额外记录额度和费用。"
       ],
       "steps": [
-        "检查旧材料和缺双人台词的管理员导入，原音频和成绩保持可访问。"
+        "分别生成 Part 2、4，导入没有角色的原文及有完整 A/B 的 Part 1，检查配音请求与试听。"
       ],
       "expectedResults": [
-        "行为符合腾讯双人语音修订，失败及未覆盖项保留证据。"
+        "独白和没有角色的导入材料使用单声，完整对话按角色合成，三种情况均仅调用豆包 3.0。"
       ],
       "cleanup": "停止隔离服务，保留报告；不删除生产数据。",
       "bindings": [],
@@ -1297,6 +1309,64 @@
       "cleanup": "清理隔离测试数据，不连接生产；真实付费沿用既有配置和限额。",
       "bindings": [],
       "reviewNote": "防止一个局部浏览器Case冒充复合AC全覆盖。已有Jest/MySQL证据记入本轮sidecar；待完成对应真实材料及端到端映射。"
+    },
+    {
+      "id": "review/ielts-listening/AC-15/CASE-03",
+      "title": "四部分混合题纸一次只展开一个 Part，题号覆盖全部40个计分位",
+      "status": "ready",
+      "requirementIds": [
+        "review/ielts-listening/AC-15"
+      ],
+      "preconditions": [
+        "仅127.0.0.1:13316/english_world_automation_test，一次性合成账号；测试前受保护resetDatabase。",
+        "角色：学生automation_learner（另注明管理员/第二学生时使用独立会话）",
+        "隔离管理员启用本地出题及配音替身，学生选择四部分混合题。"
+      ],
+      "steps": [
+        "生成并打开混合卷，依次点击 Part 1 至 4，检查当前题纸、题号与可视宽度。",
+        "展开题号范围后逐项核对每部分的十个计分位。"
+      ],
+      "expectedResults": [
+        "仅当前 Part 按钮处于展开状态，只有一份题纸，可访问名称与标题均指向当前 Part，题纸没有横向溢出。",
+        "各部分计分位依次为 1–10、11–20、21–30 和 31–40，无重复或缺号。"
+      ],
+      "cleanup": "使用既有受保护resetDatabase；运行器清理一次性数据库；不访问生产。",
+      "bindings": [
+        {
+          "suite": "ielts-listening",
+          "title": "IELTS listening closed loop > prepares a four-part mixed paper with 40 numbered slots and no answer leak"
+        }
+      ],
+      "reviewNote": "只验证本次混合卷的计分位与题纸导航。每部分三套候选和生成质量需另验。"
+    },
+    {
+      "id": "review/ielts-listening/AC-05/CASE-03",
+      "title": "单部分模拟按服务端实际截止时间触发自动交卷",
+      "status": "ready",
+      "requirementIds": [
+        "review/ielts-listening/AC-05"
+      ],
+      "preconditions": [
+        "仅127.0.0.1:13316/english_world_automation_test，一次性合成账号；测试前受保护resetDatabase。",
+        "角色：学生automation_learner（另注明管理员/第二学生时使用独立会话）",
+        "仅开启本地供应商替身，学生生成 Part 1 填空题模拟，十题均留空。"
+      ],
+      "steps": [
+        "打开 Part 1 填空模拟并播放，检查倒计时和服务端 checking 状态。",
+        "记录服务器的音轨结束和截止时间，浏览器 Date 调到截止前 1 秒，核对仍可输入，再推进 1 秒。"
+      ],
+      "expectedResults": [
+        "最后音轨结束后进入两分钟检查，没有慢速操作，结果为空。",
+        "倒计时 0:01 时 Q1 仍可输入。到时不点击交卷也能看到本次结果 0 / 10。"
+      ],
+      "cleanup": "由隔离运行器停止服务并在下例前resetDatabase；不连接生产、不提交部署；保留本次Cloud/运行证据。",
+      "bindings": [
+        {
+          "suite": "ielts-listening",
+          "title": "IELTS listening closed loop > automatically submits a played simulation after the two-minute check window"
+        }
+      ],
+      "reviewNote": "浏览器 Date 加速只证明单部分交卷边界。AC09 使用真实倒计时校验故障恢复，完整录音的实时时长仍依赖原卷。"
     }
   ]
 }

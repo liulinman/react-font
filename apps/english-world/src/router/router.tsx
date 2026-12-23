@@ -104,9 +104,6 @@ const memoryMapRoute = protectedDesktopLayoutRoute("memoryMap", () =>
   ),
 );
 
-const wordBooksRoute = protectedDesktopLayoutRoute("wordBooks", () => import("@/page/englishWorld/wordBook/WordBookPage"));
-const wordBookReaderRoute = protectedDesktopRoute(() => import("@/page/englishWorld/wordBook/BookReaderPage"));
-
 const knowledgeNotesRoute = protectedDesktopLayoutRoute("knowledgeNotes", () =>
   import("@/page/englishWorld/knowledgeNotes/KnowledgeNotesPage").then(({ KnowledgeNotesPage }) => ({ default: KnowledgeNotesPage })),
 );
@@ -118,8 +115,6 @@ const classroomRoutes = CLASSROOM_ENABLED
     }))
   : [{ path: "/englishWorld/classrooms/*", element: <Navigate replace to="/englishWorld/reading-practices" /> }];
 const readingPracticeRoute = protectedDesktopLayoutRoute("readingPractices", () => import("@/readingPractice/ReadingPracticePage"));
-
-const intensiveReadingRoute = protectedDesktopLayoutRoute("intensiveReading", () => import("@/intensiveReading/IntensiveReadingPage"));
 
 const ieltsListeningRoute = protectedDesktopLayoutRoute("ieltsListening", () => import("@/ieltsListening/IeltsListeningPage"));
 
@@ -138,7 +133,7 @@ export const router = createBrowserRouter([
     },
   },
   ...["/englishWorld/reading-practices", "/englishWorld/reading-practices/:id", "/englishWorld/reading-practices/:id/result"].map(path => ({ path, lazy: readingPracticeRoute })),
-  ...["/englishWorld/intensive-reading", "/englishWorld/intensive-reading/:id", "/englishWorld/intensive-reading/:id/review"].map(path => ({path, lazy: intensiveReadingRoute})),
+  { path: "/englishWorld/intensive-reading/*", element: <Navigate replace to="/englishWorld/reading-practices?mode=practice&source=personal" /> },
   { path: "/englishWorld", lazy: englishWorldRoute },
   { path: "/englishWorld/words", lazy: englishWorldRoute },
   {
@@ -147,8 +142,7 @@ export const router = createBrowserRouter([
       Component: (await import("@/page/englishWorld/BrowserReadingConnect")).BrowserReadingConnect,
     }),
   },
-  { path: "/englishWorld/word-books", lazy: wordBooksRoute },
-  { path: "/englishWorld/word-books/:id", lazy: wordBookReaderRoute },
+  { path: "/englishWorld/word-books/*", element: <Navigate replace to="/englishWorld/words" /> },
   { path: "/englishWorld/knowledge-notes/*", lazy: knowledgeNotesRoute },
   { path: "/englishWorld/stats", lazy: englishWorldRoute },
   { path: "/englishWorld/settings", lazy: settingsRoute },

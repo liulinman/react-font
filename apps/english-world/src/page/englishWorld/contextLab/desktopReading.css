@@ -1,0 +1,373 @@
+/* Web reading tools. The mobile workspace keeps its original controls. */
+.desktop-reading-practice.context-lab-shell {
+  container: reading-practice / inline-size;
+  background: transparent;
+  border: 0;
+  overflow: visible;
+}
+
+.desktop-reading-practice .context-lab-shell-body {
+  align-items: start;
+  grid-template-columns: clamp(322px, 28vw, 392px) minmax(0, 1fr);
+  gap: 20px;
+  overflow: visible;
+}
+
+.desktop-reading-practice .context-lab-sidebar {
+  scroll-margin-top: calc(var(--ew-mobile-header-height, 0px) + 12px);
+}
+
+.reading-exam-library,
+.desktop-reading-practice :is(.context-lab-sidebar, .context-lab-pack-workspace) {
+  background: var(--ew-surface);
+  border: 1px solid var(--ew-border);
+  border-radius: var(--ew-radius-lg, 14px);
+  min-height: 0;
+  color: var(--ew-text);
+}
+
+.desktop-reading-practice :is(.context-lab-generator-card, .context-lab-queue-card) {
+  padding: 16px 20px 20px;
+  align-self: stretch;
+  overflow: visible;
+}
+
+.desktop-reading-practice .context-lab-utility-header,
+.reading-exam-library > header,
+.reading-exam-library > footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  margin-bottom: 14px;
+  flex: none;
+}
+
+.desktop-reading-practice h2,
+.reading-exam-library h2 {
+  color: var(--ew-text);
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.desktop-reading-practice .context-lab-utility-header .ant-btn {
+  color: var(--ew-text-secondary);
+  padding: 0 4px;
+}
+
+.desktop-reading-practice .context-lab-source-mode.ant-radio-group {
+  gap: 8px;
+}
+
+.desktop-reading-practice .context-lab-source-mode .ant-radio-button-wrapper {
+  grid-column: auto;
+  height: 44px;
+  line-height: 42px;
+  border-color: var(--ew-border);
+  color: var(--ew-text);
+  background: transparent;
+  border-radius: 8px !important;
+}
+
+.desktop-reading-practice .context-lab-source-mode .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
+  border-color: var(--ew-accent);
+  background: var(--ew-accent-soft);
+  color: var(--ew-accent);
+  font-weight: 600;
+}
+
+.desktop-reading-practice .context-lab-source-panel {
+  margin: 20px 0;
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--ew-border);
+}
+
+.desktop-reading-practice .context-lab-ielts-band-field {
+  display: grid;
+  grid-template-columns: 1fr 104px;
+  align-items: center;
+}
+
+.desktop-reading-practice .context-lab-ielts-band-field > :last-child {
+  grid-column: 1 / -1;
+}
+
+.desktop-reading-practice .context-lab-generator-card .ant-typography-secondary {
+  color: var(--ew-text-secondary);
+  font-size: 13px;
+  max-width: none;
+}
+
+.desktop-reading-practice .ant-checkbox-wrapper {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.desktop-reading-practice .context-lab-generator-actions {
+  position: static;
+  padding: 0;
+  background: transparent;
+}
+
+.desktop-reading-practice .context-lab-history-search {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.desktop-reading-practice .ant-segmented-item-label {
+  font-size: 14px;
+  line-height: 38px;
+  min-height: 38px;
+}
+
+.desktop-reading-practice .context-lab-history-list {
+  overflow: visible;
+  max-height: none;
+  padding: 0;
+  gap: 0;
+}
+
+.desktop-reading-practice .context-lab-history-item {
+  padding: 16px 0;
+  gap: 12px;
+  min-height: auto;
+  align-items: center;
+  border: 0;
+  border-top: 1px solid var(--ew-border);
+  background: transparent;
+  border-radius: 0;
+}
+
+.desktop-reading-practice .context-lab-history-item:last-child {
+  padding-bottom: 0;
+}
+
+.desktop-reading-practice .context-lab-history-item:hover h4,
+.desktop-reading-practice .context-lab-history-item-selected h4 {
+  color: var(--ew-accent);
+}
+
+.desktop-reading-practice .context-lab-history-item .context-lab-history-kicker {
+  display: flex;
+  font-weight: 400;
+  gap: 8px;
+}
+
+.desktop-reading-practice .context-lab-history-kicker .ant-tag {
+  font-size: 12px;
+}
+
+.desktop-reading-practice .context-lab-history-title {
+  color: var(--ew-text);
+  font-size: 16px;
+  line-height: 1.55;
+  font-weight: 600;
+}
+
+.desktop-reading-practice :is(.context-lab-history-kicker, .context-lab-history-metrics, .context-lab-history-search-summary) {
+  color: var(--ew-text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.desktop-reading-practice .context-lab-history-actions .ant-btn,
+.desktop-reading-practice .context-lab-history-actions .ant-btn:not(.ant-btn-primary),
+.desktop-reading-practice .context-lab-utility-header .ant-btn,
+.desktop-reading-practice .context-lab-generator-actions .ant-btn,
+.reading-exam-library .ant-btn {
+  min-width: 44px;
+  height: 44px;
+  font-size: 14px;
+  border-radius: 8px;
+}
+
+.desktop-reading-practice .ant-input-number-input {
+  height: 42px;
+}
+
+.desktop-reading-practice .context-lab-history-search .context-lab-history-search-input,
+.reading-exam-library .ant-input-affix-wrapper {
+  height: 44px;
+}
+
+.reading-exam-library > header,
+.reading-exam-library > footer {
+  padding: 18px 24px;
+  margin: 0;
+}
+
+.reading-exam-library form,
+.reading-exam-library nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.reading-exam-library form {
+  width: min(340px, 100%);
+}
+
+.reading-exam-library > article {
+  padding: 20px 24px;
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  border-top: 1px solid var(--ew-border);
+}
+
+.reading-exam-library > article.is-active {
+  background: var(--ew-accent-soft);
+}
+
+.reading-exam-library > article > .anticon {
+  font-size: 22px;
+  color: var(--ew-accent);
+}
+
+.reading-exam-library h3 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.reading-exam-library p {
+  color: var(--ew-text-secondary);
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 6px 0 0;
+}
+
+.reading-exam-library article p {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.reading-exam-library article strong,
+.reading-exam-library > footer a {
+  color: var(--ew-accent);
+  font-weight: 500;
+}
+
+.reading-exam-library > footer {
+  border-top: 1px solid var(--ew-border);
+}
+
+.reading-exam-library > footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.reading-exam-message {
+  padding: 42px 20px;
+  text-align: center;
+}
+
+.reading-exam-message > .anticon {
+  color: var(--ew-text-secondary);
+  font-size: 32px;
+  margin-bottom: 12px;
+}
+
+.reading-exam-message .ant-btn {
+  margin: 12px 4px 0;
+}
+
+@media (min-width: 1520px) {
+  .desktop-reading-practice .context-lab-history-search {
+    grid-template-columns: minmax(0, 1fr) minmax(384px, 1.25fr);
+  }
+}
+
+/* Measure the space left after navigation so landscape iPads can show both panels. */
+@container reading-practice (max-width: 839px) {
+  .desktop-reading-practice .context-lab-shell-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .desktop-reading-practice .context-lab-source-mode.ant-radio-group {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .desktop-reading-practice .context-lab-source-mode.ant-radio-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .desktop-reading-practice .context-lab-history-item,
+  .reading-exam-library > article {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reading-exam-library > article > .anticon {
+    display: none;
+  }
+
+  .desktop-reading-practice .context-lab-history-search .ant-segmented-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.desktop-practice-modal :is(.context-lab-topic-label, .context-lab-topic-divider) {
+  display: none;
+}
+
+.desktop-practice-modal .context-lab-article-topic {
+  font-size: 20px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.desktop-practice-modal .context-lab-question-toolbar {
+  display: flex;
+  justify-content: space-between;
+}
+
+.desktop-practice-modal :is(.context-lab-question-actions, .context-lab-article-toolbar) .ant-btn,
+.desktop-practice-modal .context-lab-question-card .ant-radio-wrapper {
+  min-height: 44px;
+  align-items: center;
+}
+
+/* In portrait the passage and answers scroll independently, without a third scroll area. */
+@media (min-width: 761px) and (max-width: 991px) {
+  .desktop-practice-modal.context-lab-practice-modal .ant-modal-body {
+    height: calc(100dvh - 88px);
+    overflow: hidden;
+  }
+
+  .desktop-practice-modal .context-lab-practice-pack {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .desktop-practice-modal .context-lab-question-actions {
+    margin: 0;
+  }
+
+  .desktop-practice-modal .context-lab-active-practice .context-lab-practice-workspace {
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    overflow: hidden;
+  }
+
+  .desktop-practice-modal .context-lab-active-practice :is(.context-lab-reading-pane, .context-lab-question-pane) {
+    height: auto;
+    min-height: 0;
+  }
+}

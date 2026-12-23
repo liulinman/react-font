@@ -24,15 +24,13 @@
 .reading-favorites a:hover { text-decoration: underline; }
 .reading-favorites :is(button, a, summary, input):focus-visible,
 .rf-option:has(input:focus-visible) { outline: 2px solid var(--ew-accent); outline-offset: 3px; }
-.rf-path, .rf-meta, .rf-heading, .rf-filterbar, .rf-actions, .rf-origin, .rf-summary, .rf-undo, .rf-alert {
+.rf-meta, .rf-heading, .rf-filterbar, .rf-actions, .rf-origin, .rf-summary, .rf-undo, .rf-alert {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px 12px;
 }
-.rf-meta, .rf-path, .rf-muted, .rf-tip { color: var(--rf-muted); font-size: 13px; }
-.rf-path { margin-bottom: 12px; gap: 8px; }
-.rf-path span { color: var(--ew-text-secondary); opacity: .65; }
+.rf-meta, .rf-muted, .rf-tip { color: var(--rf-muted); font-size: 13px; }
 .rf-heading, .rf-filterbar, .rf-origin, .rf-summary { justify-content: space-between; }
 .rf-heading { margin-bottom: 20px; }
 .rf-heading h1 { font-size: 26px; font-weight: 650; }
@@ -59,7 +57,7 @@
 }
 .reading-favorites .rf-button.plain { border-color: transparent; color: var(--ew-accent); padding-inline: 8px; background: transparent; }
 .reading-favorites .rf-button:not(.primary):enabled:hover { border-color: var(--ew-accent); background: var(--ew-accent-soft); color: var(--ew-accent); }
-.reading-favorites .rf-button.primary { border-color: transparent; background: var(--rf-primary); color: white; }
+.reading-favorites .rf-button.primary { border-color: transparent; background: var(--ew-action, var(--rf-primary)); color: white; }
 .reading-favorites .rf-button.primary:enabled:is(:hover, :focus-visible) {
   background: color-mix(in srgb, var(--rf-primary) 88%, black);
   color: white;

@@ -13,6 +13,7 @@ describe('Readable notes', () => {
     cy.intercept('GET', '**/api/knowledge-notes/7', { code: 200, data: note });
     cy.intercept('POST', '**/api/english/findWordList', { code: 200, data: { list: [word], total: 1, totalPages: 1 } });
     cy.intercept('POST', '**/api/english/filterWordList', { code: 200, data: { list: [word], total: 1, totalPages: 1 } });
+    cy.intercept('GET', '**/api/browser-reading/words/1/sources', { code: 200, data: [] });
   });
   it('renders saved notes and keeps the exact source through preview and save', () => {
     cy.viewport(1280, 850);
@@ -47,19 +48,21 @@ describe('Readable notes', () => {
     cy.visit('/mobile/words/1');
     cy.get('[aria-label="释义与笔记"] .note-content h2').should('contain', '用法说明');
   });
-  it('renders notes in the review book on screen and in print media', () => {
-    cy.viewport(1280, 850);
-    cy.intercept('GET', '**/api/word-books/demo', { code: 200, data: { id: 'demo', title: '排版复习册', mode: 'organized', scope: 'all', wordCount: 1, words: [{ ...word, keyPoints: ['**重点**：保留原文', '普通要点'] }], groups: [{ id: 'g1', title: '常见用法', wordIds: [1], notes: [{ text: '> 不改变原意', sourceWordIds: [1] }] }], progress: { groupId: 'g1' } } });
-    cy.visit('/englishWorld/word-books/demo');
-    cy.get('.book-screen .book-key-points strong').should('have.text', '重点');
-    cy.get('.book-screen .book-group-notes blockquote').should('contain', '不改变原意');
-    cy.get('.book-screen .book-source summary').click();
-    cy.get('.book-screen .book-source h2').should('have.text', '用法说明');
-    cy.then(() => Cypress.automation('remote:debugger:protocol', { command: 'Emulation.setEmulatedMedia', params: { media: 'print' } }));
-    cy.get('.book-print-only').should('be.visible');
-    cy.get('.book-print-only .book-key-points strong').should('have.text', '重点');
-    cy.get('.book-print-only .book-group-notes blockquote').should('contain', '不改变原意');
-    cy.screenshot('notes-book-print', { capture: 'viewport' });
-    cy.then(() => Cypress.automation('remote:debugger:protocol', { command: 'Emulation.setEmulatedMedia', params: { media: '' } }));
-  });
+  for (const { path, width, height } of [
+    { path: '/englishWorld/word-books', width: 1280, height: 850 },
+    { path: '/englishWorld/word-books/demo', width: 820, height: 1180 },
+  ]) {
+    it(`keeps word notes readable after redirecting ${path} to the library`, () => {
+      cy.viewport(width, height);
+      cy.intercept({ pathname: /^\/api\/word-books(?:\/|$)/ }, { statusCode: 410 }).as('retiredBooks');
+      cy.visit(path);
+      cy.location('pathname').should('eq', '/englishWorld/words');
+      cy.get('.word-dictionary-title h2').should('have.text', word.englishWord);
+      cy.get('.word-dictionary-note .note-content h2').should('have.text', '用法说明');
+      cy.get('.word-dictionary-note strong').should('contain', '核心区别');
+      cy.get('.word-dictionary-note script,.book-screen,.book-print-only').should('not.exist');
+      cy.window().its('noteExecuted').should('not.exist');
+      cy.get('@retiredBooks.all').should('have.length', 0);
+    });
+  }
 });

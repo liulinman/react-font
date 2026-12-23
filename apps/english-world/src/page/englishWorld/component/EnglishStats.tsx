@@ -3,9 +3,7 @@ import { useMutation } from "@font/api";
 import {
   Button,
   Card,
-  Col,
   Empty,
-  Row,
   Segmented,
   Select,
   Spin,
@@ -20,20 +18,23 @@ import { EnglishWorldPageHeader } from "./EnglishWorldPageHeader";
 import {
   aggregateDailyStats,
   getDefaultStatsGranularity,
-  type DailyStat,
   type StatsGranularity,
 } from "./statsTimeline";
 
-type SummaryStat = {
-  label: string;
-  value: number | string;
-  tone: "primary" | "success" | "warning";
+// The page can recover in place, so avoid a second global network error.
+const requestStudyStats = (data: Parameters<typeof englishStats>[0]) => {
+  const request = englishStats(data);
+  return {
+    ...request,
+    config: { ...request.config, suppressErrorMessage: true },
+  };
 };
+type StudyStats = NonNullable<ReturnType<typeof englishStats>["__responseType"]>;
 
-type PartSpeechData = {
-  value: number;
-  name: string;
-};
+const formatShare = new Intl.NumberFormat("zh-CN", {
+  style: "percent",
+  maximumFractionDigits: 1,
+});
 
 export const EnglishStats = () => {
   const navigate = useNavigate();
@@ -42,38 +43,14 @@ export const EnglishStats = () => {
   const [selectedLevel, setSelectedLevel] = useState<EnglishAbsorb>(
     EnglishAbsorb["一般"]
   );
-  const [summaryStats, setSummaryStats] = useState<SummaryStat[]>([
-    { label: "总学习单词", value: 0, tone: "primary" },
-    { label: "已掌握单词", value: 0, tone: "success" },
-    {
-      label: "掌握率",
-      value: 0,
-      tone: "warning",
-    },
-  ]);
-
-  const [dailyStats, setDailyStats] = useState<DailyStat[]>([]);
+  const [stats, setStats] = useState<StudyStats>();
   const [statsGranularity, setStatsGranularity] =
     useState<StatsGranularity>("day");
-  const [wordTypeData, setWordTypeData] = useState<PartSpeechData[]>([]);
-
-  const { mutateAsync: mutateEnglishStats } = useMutation(englishStats);
-  const summaryColors = {
-    primary: token.colorPrimary,
-    success: token.colorSuccess,
-    warning: token.colorWarning,
-  };
-  const chartPalette = [
-    token.colorPrimary,
-    token.colorSuccess,
-    token.colorWarning,
-    token.colorError,
-    token.colorInfo,
-    token.colorTextSecondary,
-  ];
+  const [mutedParts, setMutedParts] = useState<string[]>([]);
+  const { mutateAsync: mutateEnglishStats } = useMutation(requestStudyStats);
   const aggregatedStats = useMemo(
-    () => aggregateDailyStats(dailyStats, statsGranularity),
-    [dailyStats, statsGranularity],
+    () => aggregateDailyStats(stats?.dailyStats ?? [], statsGranularity),
+    [stats, statsGranularity],
   );
   const showTimelineZoom = aggregatedStats.length > 14;
   const zoomStart = showTimelineZoom
@@ -81,8 +58,10 @@ export const EnglishStats = () => {
     : 0;
 
   const optionBar = {
+    animation: false,
     tooltip: {
       trigger: "axis",
+      confine: true,
       formatter: (
         params: Array<{ dataIndex: number; marker?: string }>,
       ) => {
@@ -145,7 +124,7 @@ export const EnglishStats = () => {
     },
     yAxis: {
       type: "value",
-      name: "新增单词",
+      name: "词条数",
       minInterval: 1,
       nameTextStyle: {
         color: token.colorTextSecondary,
@@ -171,47 +150,16 @@ export const EnglishStats = () => {
     ],
   };
 
-  // 加载统计数据
   const loadStats = useCallback(
     async (level: EnglishAbsorb) => {
       setLoading(true);
       try {
-        const res = await mutateEnglishStats({ level });
-        const {
-          levelCount,
-          percentage,
-          totalCount,
-          dailyStats,
-          partSpeechStatisticalClass,
-        } = res;
-
-        setSummaryStats([
-          { label: "总学习单词", value: totalCount, tone: "primary" },
-          { label: "已掌握单词", value: levelCount, tone: "success" },
-          {
-            label: "掌握率",
-            value: Number(percentage).toFixed(2),
-            tone: "warning",
-          },
-        ]);
-
-        setDailyStats(dailyStats);
-        setStatsGranularity(getDefaultStatsGranularity(dailyStats));
-
-        // 处理词性统计数据
-        const partSpeechData: PartSpeechData[] = Object.entries(
-          partSpeechStatisticalClass,
-        ).map(([key, value]) => {
-          const partSpeechKey = Number(key);
-          return {
-            value: value as number,
-            name: EnglishPartSpeech[partSpeechKey],
-          };
-        });
-
-        setWordTypeData(partSpeechData);
-      } catch (error) {
-        console.error("加载统计数据失败:", error);
+        const result = await mutateEnglishStats({ level });
+        setStats(result);
+        setStatsGranularity(getDefaultStatsGranularity(result.dailyStats));
+        setMutedParts([]);
+      } catch {
+        setStats(undefined);
       } finally {
         setLoading(false);
       }
@@ -228,69 +176,62 @@ export const EnglishStats = () => {
     return () => window.clearTimeout(timer);
   }, [loadStats]);
 
-  const optionPie = {
-    tooltip: {
-      trigger: "item",
-      formatter: "{b}: {c} ({d}%)",
-    },
-    legend: {
-      orient: "vertical",
-      left: 10,
-    },
-    series: [
-      {
-        type: "pie",
-        radius: ["40%", "70%"],
-        center: ["60%", "50%"],
-        avoidLabelOverlap: false,
-        label: {
-          formatter: "{b}\n{d}%",
-          color: token.colorTextSecondary,
-        },
-        labelLine: {
-          length: 15,
-          length2: 10,
-        },
-        itemStyle: {
-          shadowBlur: 8,
-          shadowColor: token.colorFillSecondary,
-          borderColor: token.colorBgContainer,
-          borderWidth: 2,
-        },
-        data: wordTypeData.map((item, index) => ({
-          value: item.value,
-          name: item.name,
-          itemStyle: {
-            color: chartPalette[index % chartPalette.length],
-            opacity: 0.6 + index * 0.08,
-          },
-        })),
-      },
-    ],
-  };
-
-  const handleChange = async (value?: EnglishAbsorb) => {
-    if (value) {
-      setSelectedLevel(value);
-      await loadStats(value);
+  const colors = [
+    token.colorPrimary, "#16a085", "#e59b36", "#8b78d8", "#db6270",
+    "#379ac4", "#bb6daa", "#82a342", "#8593a7",
+  ];
+  const counts = new Map<string, number>();
+  for (const [key, rawCount] of Object.entries(stats?.partSpeechStatisticalClass ?? {})) {
+    const name = EnglishPartSpeech[Number(key)] ?? "未分类";
+    const count = Number(rawCount);
+    if (Number.isFinite(count) && count > 0) {
+      counts.set(name, (counts.get(name) ?? 0) + count);
     }
+  }
+  const parts = Array.from(counts, ([name, value]) => ({ name, value }))
+    .sort((a, b) => b.value - a.value)
+    .map((part, i) => ({ ...part, color: colors[i % colors.length] }));
+  // A word can carry several tags. Shares describe tags, not unique words.
+  const tagCount = parts.reduce((sum, part) => sum + part.value, 0);
+  const optionPie = {
+    animation: false,
+    tooltip: { trigger: "item", confine: true, formatter: "{b} · {c}" },
+    series: [{
+      type: "pie",
+      radius: ["64%", "90%"],
+      label: { show: false },
+      itemStyle: { borderColor: token.colorBgContainer, borderWidth: 2 },
+      // Keep arc lengths proportional to the full tag count when dimmed.
+      data: parts.map(({ name, value, color }) => ({
+        name, value,
+        itemStyle: { color, opacity: mutedParts.includes(name) ? 0.14 : 1 },
+      })),
+    }],
   };
-
-  const totalWords = Number(summaryStats[0]?.value ?? 0);
+  const levelName = EnglishAbsorb[selectedLevel];
+  const summary = [
+    { label: "词库总量", value: stats?.totalCount },
+    { label: "掌握程度", value: stats?.levelCount, filter: true },
+    { label: `${levelName}词条占比`, value: `${stats?.percentage}%` },
+  ];
 
   return (
     <div className="english-stats-page">
-      <EnglishWorldPageHeader
-        compact
-        title="学习数据"
-      />
+      <EnglishWorldPageHeader compact title="数据统计" />
 
       {loading ? (
         <div className="english-world-state-panel" aria-label="正在加载学习数据">
           <Spin size="large" />
           <span>正在整理学习数据...</span>
         </div>
-      ) : totalWords === 0 ? (
+      ) : !stats ? (
+        <div className="english-world-state-panel" role="alert">
+          <strong>学习数据加载失败</strong>
+          <Button type="primary" size="large" onClick={() => void loadStats(selectedLevel)}>
+            重新加载
+          </Button>
+        </div>
+      ) : stats.totalCount === 0 ? (
         <div className="english-world-state-panel english-world-empty-panel">
           <Empty
             description={
@@ -310,69 +251,82 @@ export const EnglishStats = () => {
         </div>
       ) : (
         <div className="english-stats-content">
-          <Row gutter={16}>
-            {summaryStats?.map((item) => (
-              <Col xs={24} md={8} key={item.label}>
-                <Card className="english-stats-summary-card">
-                  <div className="flex flex-col gap-2">
-                    <div>
-                      <span className="text-gray-500">{item.label}</span>{" "}
-                      {item.label === "已掌握单词" ? (
-                        <Select
-                          size="small"
-                          style={{ width: "80px" }}
-                          options={enumToOptions(EnglishAbsorb, [
-                            EnglishAbsorb["不会"],
-                          ])}
-                          value={selectedLevel}
-                          onChange={handleChange}
-                          allowClear
-                        />
-                      ) : null}
-                    </div>
-                    <span
-                      className="text-2xl font-semibold"
-                      style={{ color: summaryColors[item.tone] }}
-                    >
-                      {item.label === "掌握率"
-                        ? `${item.value}%`
-                        : item.value}
-                    </span>
-                  </div>
-                </Card>
-              </Col>
+          <section className="ew-stats-summary" aria-label="学习概况">
+            {summary.map((item) => (
+              <Card key={item.label} className="english-stats-summary-card">
+                <div className="ew-stat-name">
+                  {item.label}
+                  {item.filter && (
+                    <Select
+                      aria-label="掌握程度"
+                      style={{ width: 84 }}
+                      options={enumToOptions(EnglishAbsorb, [EnglishAbsorb["不会"]])}
+                      value={selectedLevel}
+                      onChange={(level) => {
+                        setSelectedLevel(level);
+                        void loadStats(level);
+                      }}
+                    />
+                  )}
+                </div>
+                <strong className="ew-stat-number">{item.value}</strong>
+              </Card>
             ))}
-          </Row>
+          </section>
 
-          <Row gutter={16} style={{ marginTop: 16 }}>
-            <Col xs={24} lg={12}>
-              <Card
-                className="english-stats-chart-card english-stats-timeline-card"
-                title="新增单词趋势"
-                extra={
-                  <Segmented<StatsGranularity>
-                    className="english-stats-chart-range"
-                    aria-label="统计时间粒度"
-                    size="small"
-                    options={[
-                      { label: "日", value: "day" },
-                      { label: "周", value: "week" },
-                      { label: "月", value: "month" },
-                    ]}
-                    value={statsGranularity}
-                    onChange={setStatsGranularity}
-                  />
-                }
-              >
-                <ReactECharts option={optionBar} style={{ height: 320 }} />
-              </Card>
-            </Col>
-            <Col xs={24} lg={12}>
-              <Card className="english-stats-chart-card" title="词性分布">
-                <ReactECharts option={optionPie} style={{ height: 320 }} />
-              </Card>
-            </Col>
-          </Row>
+          <section className="ew-stats-charts" aria-label="学习趋势与分布">
+            <Card
+              className="english-stats-chart-card english-stats-timeline-card"
+              title="新增单词趋势"
+              extra={
+                <Segmented<StatsGranularity>
+                  className="english-stats-chart-range"
+                  aria-label="统计时间粒度"
+                  options={[
+                    { label: "日", value: "day" },
+                    { label: "周", value: "week" },
+                    { label: "月", value: "month" },
+                  ]}
+                  value={statsGranularity}
+                  onChange={setStatsGranularity}
+                />
+              }
+            >
+              <ReactECharts option={optionBar} notMerge style={{ height: 320 }} />
+            </Card>
+            <Card className="english-stats-chart-card" title="词性分布">
+              {tagCount === 0 ? (
+                <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无词性标注" />
+              ) : (
+                <div className="ew-parts-content">
+                  <div className="ew-parts-ring">
+                    <ReactECharts option={optionPie} style={{ height: 200, width: "100%" }} />
+                    <span><b>{tagCount}</b>次标注</span>
+                  </div>
+                  <ul className="ew-parts-legend" aria-label="各词性标注次数和占比">
+                    {parts.map(({ name, value, color }) => (
+                      <li key={name}>
+                        <button
+                          type="button"
+                          aria-pressed={!mutedParts.includes(name)}
+                          onClick={() => setMutedParts((hidden) =>
+                            hidden.includes(name)
+                              ? hidden.filter((part) => part !== name)
+                              : [...hidden, name],
+                          )}
+                        >
+                          <i aria-hidden="true" style={{ background: color }} />
+                          <span>{name}</span>
+                          <b>{value}</b>
+                          <span>{formatShare.format(value / tagCount)}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </Card>
+          </section>
         </div>
       )}
     </div>

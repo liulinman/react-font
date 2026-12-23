@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import request from "@font/api";
+import { EnglishHeader } from "@/page/englishWorld/component/EnglishHeader";
 import ReadingPracticePage from "../ReadingPracticePage";
 import { SourceLink } from "./SourceLink";
 import type { Question, Review, Summary } from "./api";
@@ -43,7 +44,7 @@ const submitted: Review = {
 const questionPath = root + "/" + first.id;
 const saved = { saved: true, mastered: false };
 const library = { items: [first, second] };
-const page = (path = favorites) => <MemoryRouter initialEntries={[path]}><ReadingPracticePage /></MemoryRouter>;
+const page = (path = favorites) => <MemoryRouter initialEntries={[path]}><EnglishHeader activeKey="readingPractices" /><ReadingPracticePage /></MemoryRouter>;
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const calls = () => api.mock.calls.filter(([config]) => config.url !== account);
 const urls = () => calls().map(([config]) => config.url);

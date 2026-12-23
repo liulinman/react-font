@@ -1,7 +1,9 @@
 import "../EnglishWorld.css";
+import "@/theme/desktopStudy.css";
 import { LeftOutlined } from "@ant-design/icons";
-import { useState, type ReactNode } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { getReadingNavKey } from "../navigation";
 import { EnglishHeader } from "../component/EnglishHeader";
 import { EnglishWorldContextBar } from "./EnglishWorldContextBar";
 
@@ -9,13 +11,20 @@ import { PwaUpdatePrompt } from "../../englishWorldMobile/pwa/PwaUpdateContext";
 
 export const SIDEBAR_COLLAPSED_STORAGE_KEY = "english-world-sidebar-collapsed";
 
-function getInitialSidebarCollapsed() {
+const railQuery = "(min-width: 901px) and (max-width: 1180px)";
+
+function listenToRailChange(onChange: () => void) {
+  const media = window.matchMedia?.(railQuery);
+  media?.addEventListener("change", onChange);
+  return () => media?.removeEventListener("change", onChange);
+}
+
+function getInitialSidebarCollapsed(): boolean | undefined {
   try {
-    return (
-      window.localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY) === "true"
-    );
+    const value = window.localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY);
+    if (value === "true" || value === "false") return value === "true";
   } catch {
-    return false;
+    // A private browser may block preference storage.
   }
 }
 
@@ -32,21 +41,28 @@ export function EnglishWorldLayout({
 }: EnglishWorldLayoutProps) {
   const location = useLocation();
   const navigate = useNavigate();
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(
-    getInitialSidebarCollapsed,
+  const [sidebarPreference, setSidebarPreference] = useState(getInitialSidebarCollapsed);
+  const compactScreen = useSyncExternalStore(
+    listenToRailChange,
+    () => window.matchMedia?.(railQuery).matches ?? false,
   );
+  const sidebarCollapsed = sidebarPreference ?? compactScreen;
   const [navigationPath, setNavigationPath] = useState<string>();
   const readingDetail =
     /^\/englishWorld\/reading-practices\/\d+(?:\/result)?\/?$/.test(
       location.pathname,
     );
-  const intensiveDetail = /^\/englishWorld\/intensive-reading\/[^/]+(?:\/review)?\/?$/.test(location.pathname);
-  const readingFocus = (readingDetail || intensiveDetail) && navigationPath !== location.pathname;
+  const section = activeKey === "readingPractices"
+    ? getReadingNavKey(new URLSearchParams(location.search))
+    : activeKey;
+  const readingFocus = readingDetail && navigationPath !== location.pathname;
+  const listeningFocus =
+    activeKey === "ieltsListening" && !!new URLSearchParams(location.search).get("attempt");
   const openedFromMobile =
     new URLSearchParams(location.search).get("source") === "mobile";
 
   const handleCollapsedChange = (collapsed: boolean) => {
-    setSidebarCollapsed(collapsed);
+    setSidebarPreference(collapsed);
     try {
       window.localStorage.setItem(
         SIDEBAR_COLLAPSED_STORAGE_KEY,
@@ -61,9 +77,9 @@ export function EnglishWorldLayout({
     <div
       className={`english-world-shell${
         sidebarCollapsed ? " english-world-shell-collapsed" : ""
-      }${readingFocus ? " english-world-reading-focus" : ""}${intensiveDetail ? " english-world-intensive" : ""}`}
+      }${readingFocus ? " english-world-reading-focus" : ""}`}
     >
-      {!readingFocus && (
+      {!readingFocus && !listeningFocus && (
         <EnglishHeader
           activeKey={activeKey}
           collapsed={sidebarCollapsed}
@@ -71,9 +87,9 @@ export function EnglishWorldLayout({
           onNavClick={onNavClick}
         />
       )}
-      <div className="english-world-workspace">
-        {!readingFocus && <EnglishWorldContextBar activeKey={activeKey} />}
-        {(readingDetail || intensiveDetail) && (
+      <div className={listeningFocus ? "english-world-listening-workspace" : "english-world-workspace"}>
+        {!readingFocus && !listeningFocus && <EnglishWorldContextBar activeKey={section} />}
+        {readingDetail && (
           <button
             className="reading-navigation-toggle"
             onClick={() =>
@@ -83,10 +99,10 @@ export function EnglishWorldLayout({
             {readingFocus ? "显示导航" : "专注阅读"}
           </button>
         )}
-        <main className="english-world-main">{children}</main>
+        <main data-section={section} className={listeningFocus ? "english-world-listening-main" : "english-world-main"}>{children}</main>
       </div>
       <PwaUpdatePrompt optionalProvider />
-      {openedFromMobile ? (
+      {openedFromMobile && !listeningFocus ? (
         <button
           type="button"
           className="english-world-mobile-return"

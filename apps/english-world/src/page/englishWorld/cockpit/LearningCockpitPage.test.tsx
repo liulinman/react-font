@@ -1,515 +1,166 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, useLocation } from "react-router-dom";
+import type { DailyCoachSummary, MemoryMapOverview } from "../types/learning";
 import { LearningCockpitPage } from "./LearningCockpitPage";
 
-const requestMock = vi.fn<(requestConfig: unknown) => Promise<never>>(() =>
-  Promise.reject(new Error("offline")),
-);
+const requestMock = vi.hoisted(() => vi.fn());
+vi.mock("@font/api", () => ({ default: requestMock }));
 
-vi.mock("@font/api", () => ({
-  default: (requestConfig: unknown) => requestMock(requestConfig),
-  getApiBaseUrl: () => "/api",
-}));
+const summary: DailyCoachSummary = {
+  totalWords: 513,
+  todayNewWords: 4,
+  reciteAccuracy: 84,
+  levelDistribution: [
+    { level: 0, count: 10 },
+    { level: 1, count: 47 },
+    { level: 2, count: 355 },
+    { level: 3, count: 101 },
+  ],
+  weakWords: [
+    { id: 1, word: "urban farming", meaning: "城市农业", level: 0 },
+    { id: 2, word: "culinary", meaning: "烹饪的", level: 1 },
+    { id: 3, word: "steady", meaning: "稳定的", level: 1 },
+  ],
+  suggestedActions: [
+    { type: "review", title: "复查昨日错词", description: "先复查昨天答错的词。", wordIds: [1, 3], estimatedMinutes: 4 },
+    { type: "context", title: "进入语境练习", description: "练习这些词", wordIds: [2], estimatedMinutes: 6 },
+  ],
+};
+
+const memory: MemoryMapOverview = {
+  levels: [],
+  dueWords: [],
+  weakWords: [],
+  recentMistakes: [],
+  streakLikeStats: { recentSessions: 25, recentAccuracy: 84 },
+};
 
 function LocationProbe() {
   const location = useLocation();
-  return <div data-testid="location">{`${location.pathname}${location.search}`}</div>;
+  return <div data-testid="location">{location.pathname}{location.search}</div>;
+}
+
+function renderHome(
+  daily: DailyCoachSummary | null = summary,
+  overview: MemoryMapOverview | null = memory,
+) {
+  requestMock.mockImplementation(async ({ url, data }) => {
+    if (url === "/daily-coach/summary" && daily) return daily;
+    if (url === "/memory-map/overview" && overview) return overview;
+    if (url === "/learning-session/capabilities") {
+      return { modes: [{ mode: "listening", status: "enabled" }] };
+    }
+    if (url === "/learning-session/preview") {
+      return {
+        wordCount: data.wordIds.length,
+        estimatedSeconds: 70,
+        words: data.wordIds.map((wordId: number) => ({ wordId, adaptationStatus: "adapted" })),
+      };
+    }
+    if (url === "/learning-session/create") return { sessionId: 79 };
+    throw new Error("offline");
+  });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={["/englishWorld"]}>
+        <LearningCockpitPage />
+        <LocationProbe />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  return userEvent.setup();
 }
 
 describe("LearningCockpitPage", () => {
   afterEach(() => {
     cleanup();
-    requestMock.mockClear();
+    requestMock.mockReset();
   });
 
-  it("renders one primary learning route with a supporting memory summary", async () => {
-    requestMock.mockImplementation((requestConfig: unknown) => {
-      const config = requestConfig as { url?: string };
-      if (config.url === "/daily-coach/summary") {
-        return Promise.resolve({
-          totalWords: 2,
-          todayNewWords: 0,
-          reciteAccuracy: 50,
-          levelDistribution: [],
-          weakWords: [],
-          suggestedActions: [],
-        } as never);
-      }
-      if (config.url === "/memory-map/overview") {
-        return Promise.resolve({
-          levels: [],
-          dueWords: [],
-          weakWords: [],
-          recentMistakes: [],
-          streakLikeStats: { recentSessions: 0, recentAccuracy: 0 },
-        } as never);
-      }
-      return Promise.reject(new Error("offline"));
-    });
-
-    render(
-      <MemoryRouter>
-        <LearningCockpitPage />
-      </MemoryRouter>,
-    );
-
-    expect(screen.queryByText("今天的学习重点")).not.toBeInTheDocument();
-    expect(
-      screen.queryByText("完成最重要的一步，再进入语境巩固。"),
-    ).not.toBeInTheDocument();
-    expect(
-      await screen.findByRole("region", { name: "学习概览" }),
-    ).toBeInTheDocument();
-    expect(document.querySelector(".learning-cockpit-stats")).not.toBeInTheDocument();
-    expect(await screen.findByText("今天先做这一步")).toBeInTheDocument();
-    expect(await screen.findByText("记忆地图")).toBeInTheDocument();
-    expect(screen.queryByText("AI 语境实验室")).not.toBeInTheDocument();
-    expect(screen.queryByText("常用工具")).not.toBeInTheDocument();
+  it("shows one daily recommendation and the actual weekly data", async () => {
+    renderHome();
+    const snapshot = await screen.findByRole("region", { name: "学习概览" });
+    expect(within(snapshot).getByText("84%")).toBeInTheDocument();
+    expect(within(snapshot).getByText("355")).toBeInTheDocument();
+    expect(screen.getByText("约 4 分钟")).toBeInTheDocument();
+    expect(screen.getByText("先复查昨天答错的词。")).toBeInTheDocument();
+    expect(screen.getAllByText("culinary")).toHaveLength(1);
+    expect(screen.getByText("烹饪的")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "查看记忆地图" })).toHaveAttribute("href", "/englishWorld/memory-map");
+    expect(screen.getByRole("link", { name: "数据统计" })).toHaveAttribute("href", "/englishWorld/stats");
+    expect(requestMock).toHaveBeenCalledTimes(2);
+    expect(requestMock).toHaveBeenCalledWith(expect.objectContaining({
+      url: "/daily-coach/summary",
+      data: { days: 7, timezoneOffsetMinutes: -new Date().getTimezoneOffset() },
+    }));
+    expect(requestMock).toHaveBeenCalledWith(expect.objectContaining({
+      url: "/memory-map/overview", data: { days: 7 },
+    }));
   });
 
-  it("presents the cockpit as a route-first learning page", async () => {
-    requestMock.mockImplementation((requestConfig: unknown) => {
-      const config = requestConfig as { url?: string };
-      if (config.url === "/daily-coach/summary") {
-        return Promise.resolve({
-          totalWords: 513,
-          todayNewWords: 4,
-          reciteAccuracy: 0,
-          levelDistribution: [],
-          weakWords: [
-            { id: 1, word: "memorable", level: 0 },
-            { id: 2, word: "gradient", level: 1 },
-          ],
-          suggestedActions: [
-            {
-              type: "review",
-              title: "开始今日复习",
-              description: "优先处理低掌握度单词，完成一轮短复习。",
-              wordIds: [1, 2],
-              estimatedMinutes: 4,
-            },
-            {
-              type: "context",
-              title: "进入语境练习",
-              description: "把薄弱词放入短阅读和选择题里练一遍。",
-              wordIds: [1, 2],
-              estimatedMinutes: 8,
-            },
-          ],
-        } as never);
-      }
-      if (config.url === "/memory-map/overview") {
-        return Promise.resolve({
-          levels: [],
-          dueWords: [],
-          weakWords: [],
-          recentMistakes: [],
-          streakLikeStats: { recentSessions: 0, recentAccuracy: 0 },
-        } as never);
-      }
-      return Promise.reject(new Error("offline"));
-    });
-    const { container } = render(
-      <MemoryRouter>
-        <LearningCockpitPage />
-      </MemoryRouter>,
-    );
+  it("opens a word search and sends only the intended subset to context practice", async () => {
+    const user = renderHome();
+    const word = await screen.findByRole("link", { name: "在词库中查询 urban farming" });
+    await user.click(word);
+    expect(screen.getByTestId("location")).toHaveTextContent("/englishWorld/words?englishWord=urban+farming");
+    await user.click(screen.getByRole("link", { name: "语境练习" }));
+    expect(screen.getByTestId("location")).toHaveTextContent("/englishWorld/context-lab?source=cockpit&words=culinary");
+  });
 
-    expect(await screen.findByText("今天先做这一步")).toBeInTheDocument();
-    expect(await screen.findByText("今日重点")).toBeInTheDocument();
-    expect(screen.queryByText("B. Context Lab")).not.toBeInTheDocument();
-    expect(container.querySelector(".learning-cockpit-route-board")).toBeInTheDocument();
-    expect(container.querySelector(".learning-cockpit-status-strip")).not.toBeInTheDocument();
-    expect(container.querySelector(".learning-cockpit-support-rail")).toBeInTheDocument();
-    expect(
-      container.querySelector(".learning-cockpit-support-rail .learning-snapshot"),
-    ).toBeInTheDocument();
-    const route = screen.getByRole("list", { name: "今日行动清单" });
-    expect(within(route).getByRole("button", { name: "定向复习" })).toHaveClass(
-      "ant-btn-primary",
-    );
-    const contextAction = within(route).getByRole("button", {
-      name: "进入练习",
-    });
-    expect(contextAction).toHaveClass("ant-btn-default");
-    expect(contextAction.querySelector(".anticon-experiment")).toBeInTheDocument();
-    expect(contextAction.querySelector(".anticon-arrow-right")).not.toBeInTheDocument();
+  it("previews the recommended words in listening mode and only creates a session on confirmation", async () => {
+    const user = renderHome();
+    await user.click(await screen.findByRole("button", { name: "开始记忆" }));
+    const drawer = await screen.findByRole("dialog", { name: "选择练习方式" });
+    expect(within(drawer).getByText("范围：今日推荐")).toBeInTheDocument();
+    expect(within(drawer).getByText("本次 2 个词")).toBeInTheDocument();
+    const start = await within(drawer).findByRole("button", { name: "开始听写" });
+    await waitFor(() => expect(start).toBeEnabled());
+    expect(requestMock).toHaveBeenCalledWith(expect.objectContaining({
+      url: "/learning-session/preview",
+      data: { wordIds: [1, 3], selectedModes: ["listening"] },
+    }));
+    expect(requestMock).not.toHaveBeenCalledWith(expect.objectContaining({ url: "/learning-session/create" }));
+    expect(screen.getByTestId("location").textContent).toBe("/englishWorld");
+    await user.click(start);
+    await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent("/englishWorld/learn/session/79"));
+  });
+
+  it("offers direct library selection when no words are due", async () => {
+    const user = renderHome({ ...summary, weakWords: [], suggestedActions: [] });
+    await user.click(await screen.findByRole("link", { name: "去词库选词" }));
+    expect(screen.getByTestId("location").textContent).toBe("/englishWorld/words");
     expect(requestMock).toHaveBeenCalledTimes(2);
   });
 
-  it("requests cockpit data from the learning API contracts", () => {
-    render(
-      <MemoryRouter>
-        <LearningCockpitPage />
-      </MemoryRouter>,
+  it("offers import for an empty library without a fictional duration or accuracy", async () => {
+    renderHome(
+      { totalWords: 0, todayNewWords: 0, reciteAccuracy: 0, weakWords: [], suggestedActions: [], levelDistribution: [] },
+      { ...memory, streakLikeStats: { recentSessions: 0, recentAccuracy: 0 } },
     );
-
-    expect(requestMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        url: "/daily-coach/summary",
-        data: {
-          days: 7,
-          timezoneOffsetMinutes: -new Date().getTimezoneOffset(),
-        },
-      }),
-    );
-    expect(requestMock).toHaveBeenCalledWith(
-      expect.objectContaining({ url: "/memory-map/overview" }),
-    );
+    expect(await screen.findByRole("link", { name: "批量导入" })).toHaveAttribute("href", "/englishWorld/bulk-import");
+    expect(screen.queryByText(/分钟|0%/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "开始记忆" })).not.toBeInTheDocument();
   });
 
-  it("opens the word library and searches the clicked weak word", async () => {
-    const user = userEvent.setup();
-    requestMock.mockImplementation((requestConfig: unknown) => {
-      const config = requestConfig as { url?: string };
-      if (config.url === "/daily-coach/summary") {
-        return Promise.resolve({
-          totalWords: 2,
-          todayNewWords: 0,
-          reciteAccuracy: 50,
-          levelDistribution: [],
-          weakWords: [
-            { id: 1, word: "urban farming", level: 0 },
-            { id: 2, word: "culinary", level: 1 },
-          ],
-          suggestedActions: [],
-        } as never);
-      }
-      if (config.url === "/memory-map/overview") {
-        return Promise.resolve({
-          levels: [],
-          dueWords: [],
-          weakWords: [],
-          recentMistakes: [],
-          streakLikeStats: { recentSessions: 0, recentAccuracy: 0 },
-        } as never);
-      }
-      return Promise.reject(new Error("offline"));
-    });
-
-    render(
-      <MemoryRouter initialEntries={["/englishWorld"]}>
-        <LearningCockpitPage />
-        <LocationProbe />
-      </MemoryRouter>,
-    );
-
-    await user.click(
-      await screen.findByRole("button", {
-        name: "在词库中查询 urban farming",
-      }),
-    );
-
-    expect(screen.getByTestId("location")).toHaveTextContent(
-      "/englishWorld/words?englishWord=urban+farming",
-    );
-
-    const culinaryButton = screen.getByRole("button", {
-      name: "在词库中查询 culinary",
-    });
-    culinaryButton.focus();
-    await user.keyboard(" ");
-
-    expect(screen.getByTestId("location")).toHaveTextContent(
-      "/englishWorld/words?englishWord=culinary",
-    );
-  });
-
-  it("opens a plan review with the weak word ids from the daily action", async () => {
-    const user = userEvent.setup();
-    requestMock.mockImplementation((requestConfig: unknown) => {
-      const config = requestConfig as { url?: string };
-      if (config.url === "/daily-coach/summary") {
-        return Promise.resolve({
-          totalWords: 4,
-          todayNewWords: 1,
-          reciteAccuracy: 75,
-          levelDistribution: [{ level: 0, count: 2 }],
-          weakWords: [
-            { id: 1, word: "fragile", level: 0 },
-            { id: 2, word: "resilient", level: 1 },
-            { id: 3, word: "recover", level: 0 },
-            { id: 4, word: "steady", level: 1 },
-          ],
-          suggestedActions: [
-            {
-              type: "review",
-              title: "定向复习",
-              description: "用当前薄弱词做一轮复习",
-              wordIds: [1, 2, 3, 4],
-              estimatedMinutes: 6,
-            },
-          ],
-        } as never);
-      }
-      if (config.url === "/memory-map/overview") {
-        return Promise.resolve({
-          levels: [],
-          dueWords: [],
-          weakWords: [],
-          recentMistakes: [],
-          streakLikeStats: { recentSessions: 0, recentAccuracy: 0 },
-        } as never);
-      }
-      return Promise.reject(new Error("offline"));
-    });
-
-    render(
-      <MemoryRouter initialEntries={["/englishWorld"]}>
-        <LearningCockpitPage />
-        <LocationProbe />
-      </MemoryRouter>,
-    );
-
-    expect(await screen.findByLabelText("今日行动清单")).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: /定向复习/ }));
-
-    expect(screen.getByTestId("location")).toHaveTextContent(
-      "/englishWorld/recite",
-    );
-    expect(screen.getByTestId("location")).toHaveTextContent("wordIds=1%2C2%2C3%2C4");
-  });
-
-  it("falls back to the normal review route when a review action has no words", async () => {
-    const user = userEvent.setup();
-    requestMock.mockImplementation((requestConfig: unknown) => {
-      const config = requestConfig as { url?: string };
-      if (config.url === "/daily-coach/summary") {
-        return Promise.resolve({
-          totalWords: 1,
-          todayNewWords: 0,
-          reciteAccuracy: 80,
-          levelDistribution: [{ level: 1, count: 1 }],
-          weakWords: [],
-          suggestedActions: [
-            {
-              type: "review",
-              title: "按配置复习",
-              description: "没有指定词时走普通复习",
-              estimatedMinutes: 3,
-            },
-          ],
-        } as never);
-      }
-      return Promise.reject(new Error("offline"));
-    });
-
-    render(
-      <MemoryRouter initialEntries={["/englishWorld"]}>
-        <LearningCockpitPage />
-        <LocationProbe />
-      </MemoryRouter>,
-    );
-
-    await screen.findByText("按配置复习");
-    await user.click(screen.getByRole("button", { name: /定向复习/ }));
-
-    expect(screen.getByTestId("location")).toHaveTextContent(
-      "/englishWorld/recite",
-    );
-    expect(screen.getByTestId("location")).not.toHaveTextContent("wordIds=");
-  });
-
-  it("opens Context Lab with weak words from the daily context action", async () => {
-    const user = userEvent.setup();
-    requestMock.mockImplementation((requestConfig: unknown) => {
-      const config = requestConfig as { url?: string };
-      if (config.url === "/daily-coach/summary") {
-        return Promise.resolve({
-          totalWords: 2,
-          todayNewWords: 0,
-          reciteAccuracy: 50,
-          levelDistribution: [],
-          weakWords: [
-            { id: 1, word: "fragile", level: 0 },
-            { id: 2, word: "resilient", level: 1 },
-          ],
-          suggestedActions: [
-            {
-              type: "context",
-              title: "进入语境练习",
-              description: "用薄弱词生成练习",
-              wordIds: [1, 2],
-              estimatedMinutes: 8,
-            },
-          ],
-        } as never);
-      }
-      if (config.url === "/memory-map/overview") {
-        return Promise.resolve({
-          levels: [],
-          dueWords: [],
-          weakWords: [],
-          recentMistakes: [],
-          streakLikeStats: { recentSessions: 0, recentAccuracy: 0 },
-        } as never);
-      }
-      return Promise.reject(new Error("offline"));
-    });
-
-    render(
-      <MemoryRouter initialEntries={["/englishWorld"]}>
-        <LearningCockpitPage />
-        <LocationProbe />
-      </MemoryRouter>,
-    );
-
-    await screen.findByRole("button", { name: "进入练习" });
-
-    const route = screen.getByRole("list", { name: "今日行动清单" });
-    expect(route).toBeInTheDocument();
-    expect(within(route).getAllByRole("listitem")).toHaveLength(1);
-    expect(within(route).getByRole("listitem")).toHaveAttribute(
-      "aria-current",
-      "step",
-    );
-
-    await user.click(screen.getByRole("button", { name: "进入练习" }));
-
-    expect(screen.getByTestId("location")).toHaveTextContent(
-      "/englishWorld/context-lab?source=cockpit&words=fragile%2Cresilient",
-    );
-  });
-
-  it("opens Context Lab with the clicked context action word subset", async () => {
-    const user = userEvent.setup();
-    requestMock.mockImplementation((requestConfig: unknown) => {
-      const config = requestConfig as { url?: string };
-      if (config.url === "/daily-coach/summary") {
-        return Promise.resolve({
-          totalWords: 3,
-          todayNewWords: 0,
-          reciteAccuracy: 58,
-          levelDistribution: [],
-          weakWords: [
-            { id: 1, word: "fragile", level: 0 },
-            { id: 2, word: "resilient", level: 1 },
-            { id: 3, word: "steady", level: 0 },
-          ],
-          suggestedActions: [
-            {
-              type: "context",
-              title: "只练一个词",
-              description: "用指定薄弱词生成练习",
-              wordIds: [2],
-              estimatedMinutes: 5,
-            },
-          ],
-        } as never);
-      }
-      if (config.url === "/memory-map/overview") {
-        return Promise.resolve({
-          levels: [],
-          dueWords: [],
-          weakWords: [],
-          recentMistakes: [],
-          streakLikeStats: { recentSessions: 0, recentAccuracy: 0 },
-        } as never);
-      }
-      return Promise.reject(new Error("offline"));
-    });
-
-    render(
-      <MemoryRouter initialEntries={["/englishWorld"]}>
-        <LearningCockpitPage />
-        <LocationProbe />
-      </MemoryRouter>,
-    );
-
-    await screen.findByText("只练一个词");
-
-    await user.click(screen.getByRole("button", { name: "进入练习" }));
-
-    expect(screen.getByTestId("location")).toHaveTextContent(
-      "/englishWorld/context-lab?source=cockpit&words=resilient",
-    );
-  });
-
-  it("shows a retryable unavailable state instead of demo metrics when coach loading fails", async () => {
-    const user = userEvent.setup();
-    requestMock.mockImplementation((requestConfig: unknown) => {
-      const config = requestConfig as { url?: string };
-      if (config.url === "/daily-coach/summary") {
-        return Promise.reject(new Error("network down"));
-      }
-      if (config.url === "/memory-map/overview") {
-        return Promise.resolve({
-          levels: [],
-          dueWords: [],
-          weakWords: [],
-          recentMistakes: [],
-          streakLikeStats: { recentSessions: 0, recentAccuracy: 0 },
-        } as never);
-      }
-      return Promise.reject(new Error("offline"));
-    });
-
-    render(
-      <MemoryRouter initialEntries={["/englishWorld"]}>
-        <LearningCockpitPage />
-        <LocationProbe />
-      </MemoryRouter>,
-    );
-
+  it("retries loading without reloading the page or showing demo values", async () => {
+    const user = renderHome(null);
     expect(await screen.findByText("今日任务暂不可用")).toBeInTheDocument();
-    expect(screen.queryByText("Day 8 streak")).not.toBeInTheDocument();
     expect(screen.queryByText("词库总量")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "生成练习包" })).toBeInTheDocument();
-    const openLibraryButtons = screen.getAllByRole("button", {
-      name: "打开词库",
-    });
-    const statsButtons = screen.getAllByRole("button", { name: /看统计/ });
-    expect(openLibraryButtons.length).toBeGreaterThan(0);
-    expect(statsButtons.length).toBeGreaterThan(0);
-    expect(screen.getByRole("button", { name: "开始今日复习" })).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "生成练习包" }));
-    expect(screen.getByTestId("location")).toHaveTextContent(
-      "/englishWorld/context-lab",
-    );
-    expect(screen.getByTestId("location")).not.toHaveTextContent("words=");
-
-    await user.click(openLibraryButtons[0]);
-    expect(screen.getByTestId("location")).toHaveTextContent("/englishWorld/words");
-
-    await user.click(statsButtons[0]);
-    expect(screen.getByTestId("location")).toHaveTextContent("/englishWorld/stats");
-
-    await user.click(screen.getByRole("button", { name: "开始今日复习" }));
-    expect(screen.getByTestId("location")).toHaveTextContent("/englishWorld/recite");
+    expect(screen.getByRole("link", { name: "打开词库" })).toHaveAttribute("href", "/englishWorld/words");
+    requestMock.mockResolvedValueOnce(summary);
+    await user.click(screen.getByRole("button", { name: "重试" }));
+    expect(await screen.findByText("词库总量")).toBeInTheDocument();
   });
 
-  it("shows a memory unavailable card instead of demo memory stats when memory loading fails", async () => {
-    requestMock.mockImplementation((requestConfig: unknown) => {
-      const config = requestConfig as { url?: string };
-      if (config.url === "/daily-coach/summary") {
-        return Promise.resolve({
-          totalWords: 4,
-          todayNewWords: 1,
-          reciteAccuracy: 75,
-          levelDistribution: [{ level: 0, count: 2 }],
-          weakWords: [],
-          suggestedActions: [],
-        } as never);
-      }
-      if (config.url === "/memory-map/overview") {
-        return Promise.reject(new Error("memory down"));
-      }
-      return Promise.reject(new Error("offline"));
-    });
-
-    render(
-      <MemoryRouter>
-        <LearningCockpitPage />
-      </MemoryRouter>,
-    );
-
+  it("keeps practice and daily metrics available if the memory map is offline", async () => {
+    renderHome(summary, null);
     expect(await screen.findByText("记忆地图暂不可用")).toBeInTheDocument();
-    expect(screen.queryByText("掌握路径")).not.toBeInTheDocument();
-    expect(screen.queryByText("weak")).not.toBeInTheDocument();
+    expect(screen.getByText("84%")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "开始记忆" })).toBeEnabled();
   });
 });

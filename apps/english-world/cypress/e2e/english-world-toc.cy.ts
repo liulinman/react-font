@@ -101,7 +101,7 @@ describe("english-world ToC routes", () => {
       data: {
         levelCount: 2,
         totalCount: 2,
-        percentage: 88,
+        percentage: 100,
         dailyStats: [
           { date: "2026-01-01", count: 1 },
           { date: "2026-01-02", count: 1 },
@@ -212,9 +212,16 @@ describe("english-world ToC routes", () => {
   };
 
   const expectStatsDashboard = () => {
-    cy.contains("总学习单词").should("be.visible");
-    cy.contains("已掌握单词").should("be.visible");
-    cy.contains("掌握率").should("be.visible");
+    cy.get(".ew-stats-summary").contains("词库总量").should("be.visible");
+    cy.contains("掌握程度").should("be.visible");
+    cy.contains("一般词条占比").should("be.visible");
+    cy.get(".ew-stats-summary").contains("100%").should("be.visible");
+    cy.get(".ew-parts-legend button").should("have.length", 2);
+    cy.contains(".ew-parts-legend button", "动词")
+      .should("have.attr", "aria-pressed", "true");
+    cy.contains(".ew-parts-legend button", "动词").click();
+    cy.contains(".ew-parts-legend button", "动词")
+      .should("have.attr", "aria-pressed", "false");
     cy.contains("新增单词趋势").should("be.visible");
     cy.contains("词性分布").should("be.visible");
   };
@@ -243,7 +250,7 @@ describe("english-world ToC routes", () => {
     cy.contains("h2", "账号安全").should("be.visible");
     cy.contains("button", "修改密码").should("be.visible");
 
-    cy.contains('[role="menuitem"]', "词库列表").click();
+    cy.contains('.english-world-nav a', "词库列表").click();
     cy.location("pathname").should("eq", "/englishWorld/words");
     cy.wait("@wordFilter");
     expectWordLibrary();
@@ -311,15 +318,15 @@ describe("english-world ToC routes", () => {
     cy.wait("@currentUser");
     cy.wait("@wordFilter");
     expectWordLibrary();
-    cy.contains('[role="menuitem"]', "数据统计").click();
+    cy.contains('.english-world-nav a', "数据统计").click();
     cy.location("pathname").should("eq", "/englishWorld/stats");
     cy.wait("@englishStats");
     expectStatsDashboard();
-    cy.contains('[role="menuitem"]', "词库列表").click();
+    cy.contains('.english-world-nav a', "词库列表").click();
     cy.wait("@wordFilter");
     cy.contains("button", "记忆地图").click();
     cy.location("pathname").should("eq", "/englishWorld/memory-map");
-    cy.contains("h4", "记忆地图").should("be.visible");
+    cy.contains("h1", "记忆地图").should("be.visible");
     cy.contains("弱词队列").should("be.visible");
     cy.get('[aria-label="用户菜单：tester"]').click();
     cy.contains('[role="menuitem"]', "系统设置").click();

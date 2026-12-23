@@ -13,6 +13,7 @@ import { ConfigProvider, message, Modal } from "antd";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { ContextLabPage, formatElapsedSeconds } from "./ContextLabPage";
+import { examStorageKey, newExamDraft } from "./ieltsExamState";
 import { buildContextLabGenerateParams } from "./contextLabPlanning";
 
 const { requestMock, downloadMock, downloadTaskMock, subscribeTaskEventsMock } =
@@ -97,6 +98,8 @@ vi.mock("../server/learning", async () => {
   };
 });
 
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: 71 } }) }));
+
 vi.mock("./ContextLabExam", () => ({
   ContextLabExam: ({ task, onExit }: { task: { taskId: number }; onExit: () => void }) => <section aria-label="限时考试">考试材料 {task.taskId}<button onClick={onExit}>退出考试工作区</button></section>,
 }));
@@ -135,12 +138,19 @@ describe("ContextLabPage", () => {
     vi.useRealTimers();
   });
 
-  it("opens the same history as an exam and restores its URL on refresh", async () => {
+  it("selects an article in the separate exam library and restores its URL on refresh", async () => {
     const task = buildSelectedWordHistory("A reading passage.").list[0];
     requestMock.mockImplementation(async ({ url }: { url: string }) => url.includes("history") ? { list: [task], total: 1 } : task);
     const user = userEvent.setup();
     const view = render(<MemoryRouter initialEntries={["/englishWorld/reading-practices?mode=exam&source=personal"]}><ContextLabPage readingMode="exam" /><LocationProbe /></MemoryRouter>);
+    expect(await screen.findByRole("heading", { name: "选择考试文章" })).toBeVisible();
+    expect(screen.queryByRole("complementary", { name: "新建语境练习" })).not.toBeInTheDocument();
+    expect(screen.queryByText("生成练习包")).not.toBeInTheDocument();
     await user.click(await screen.findByRole("button", { name: "进入考试" }, { timeout: 5000 }));
+    expect(requestMock).toHaveBeenCalledWith(expect.objectContaining({
+      url: "/context-lab/history", data: { status: "succeeded", page: 1, pageSize: 10 },
+    }));
+    expect(subscribeTaskEventsMock).not.toHaveBeenCalled();
     expect(await screen.findByRole("region", { name: "限时考试" })).toHaveTextContent("12");
     expect(screen.getByTestId("location")).toHaveTextContent("taskId=12");
     expect(screen.queryByRole("dialog", { name: /单词来源文章/ })).not.toBeInTheDocument();
@@ -150,6 +160,75 @@ describe("ContextLabPage", () => {
     await user.click(screen.getByRole("button", { name: "退出考试工作区" }));
     expect(screen.queryByRole("region", { name: "限时考试" })).not.toBeInTheDocument();
     expect(screen.getByTestId("location")).not.toHaveTextContent("taskId=12");
+  });
+
+  it("shows only usable full passages and restores the current user's exam draft", async () => {
+    const task = buildSelectedWordHistory("Urban Gardens\n\nGardens help local communities.").list[0];
+    const otherTask = { ...task, taskId: 13, article: "Food Supplies" };
+    const start = Date.now();
+    const draft = { ...newExamDraft(task), startedAt: start, deadline: start + 600000, answers: { q1: 0 } };
+    localStorage.setItem(examStorageKey(71, 12), JSON.stringify(draft));
+    localStorage.setItem(examStorageKey(72, 13), JSON.stringify({ ...draft, content: newExamDraft(otherTask).content }));
+    requestMock.mockResolvedValue({
+      list: [
+        { ...task, taskId: 14, mode: "micro" },
+        { ...task, taskId: 15, status: "failed" },
+        { ...task, taskId: 16, questions: [] },
+        { ...task, taskId: 17, article: "" },
+        task, otherTask,
+      ],
+      total: 6,
+    });
+    render(<MemoryRouter initialEntries={["/englishWorld/reading-practices?mode=exam"]}><ContextLabPage readingMode="exam" /></MemoryRouter>);
+    expect(await screen.findByRole("heading", { name: "Urban Gardens" })).toBeVisible();
+    expect(screen.getAllByRole("article")).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "继续作答" })).toBeEnabled();
+    expect(screen.getByText("已答 1 / 1 题")).toBeVisible();
+    expect(screen.getByRole("button", { name: "进入考试" })).toBeEnabled();
+  });
+
+  it("can reach later exam materials when the first page has only micro tasks", async () => {
+    const task = buildSelectedWordHistory("A full passage").list[0];
+    requestMock.mockResolvedValueOnce({ list: [{ ...task, mode: "micro" }], total: 11 })
+      .mockResolvedValueOnce({ list: [task], total: 11 });
+    render(<MemoryRouter initialEntries={["/englishWorld/reading-practices?mode=exam"]}><ContextLabPage readingMode="exam" /></MemoryRouter>);
+    await userEvent.click(await screen.findByRole("button", { name: "下一页" }));
+    expect(await screen.findByRole("heading", { name: "A full passage" })).toBeVisible();
+    expect(requestMock).toHaveBeenLastCalledWith(expect.objectContaining({
+      data: { status: "succeeded", page: 2, pageSize: 10 },
+    }));
+  });
+
+  it("retries the exam list, searches completed materials and clears the search", async () => {
+    const history = buildSelectedWordHistory("Urban Gardens");
+    requestMock.mockRejectedValueOnce(new Error("temporarily offline"))
+      .mockResolvedValueOnce(history)
+      .mockResolvedValueOnce({ list: [], total: 0 })
+      .mockResolvedValueOnce(history);
+    const user = userEvent.setup();
+    render(<MemoryRouter initialEntries={["/englishWorld/reading-practices?mode=exam"]}><ContextLabPage readingMode="exam" /></MemoryRouter>);
+    await user.click(await screen.findByRole("button", { name: "重新加载" }));
+    expect(await screen.findByRole("heading", { name: "Urban Gardens" })).toBeVisible();
+    await user.type(screen.getByLabelText("搜索考试文章"), "  desert  {enter}");
+    expect(await screen.findByText("没有匹配的文章")).toBeVisible();
+    expect(requestMock).toHaveBeenLastCalledWith(expect.objectContaining({
+      data: { status: "succeeded", page: 1, pageSize: 10, keyword: "desert" },
+    }));
+    await user.click(screen.getByRole("button", { name: "清空搜索" }));
+    expect(await screen.findByRole("heading", { name: "Urban Gardens" })).toBeVisible();
+    expect(screen.getByLabelText("搜索考试文章")).toHaveValue("");
+  });
+
+  it("offers material creation from the empty exam library and recovers an invalid direct link", async () => {
+    requestMock.mockImplementation(async ({ url }) => url.includes("history")
+      ? { list: [], total: 0 } : { ...buildSelectedWordHistory("Mini").list[0], mode: "micro" });
+    render(<MemoryRouter initialEntries={["/englishWorld/reading-practices?mode=exam&source=personal&taskId=12"]}><ContextLabPage readingMode="exam" /><LocationProbe /></MemoryRouter>);
+    expect(await screen.findByRole("alert")).toHaveTextContent("无法用于考试");
+    expect(screen.queryByRole("region", { name: "限时考试" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "返回选文" }));
+    expect(await screen.findByText("还没有可用的考试文章")).toBeVisible();
+    expect(screen.getByRole("link", { name: "去自主练习" })).toHaveAttribute("href", "/englishWorld/reading-practices?mode=practice&source=personal");
+    expect(screen.getByTestId("location")).not.toHaveTextContent("taskId");
   });
 
   it("uses a generator sidebar and full-width practice-pack workspace", async () => {
@@ -562,6 +641,31 @@ describe("ContextLabPage", () => {
         nextSuggestions: [],
       });
     });
+  });
+
+  it("lets desktop learners review their current material without sending it for a failed history item", async () => {
+    const user = userEvent.setup();
+    const task = { ...buildSelectedWordHistory("").list[0], status: "failed" };
+    requestMock.mockResolvedValue({ list: [task], total: 1, page: 1, pageSize: 10 });
+    render(
+      <MemoryRouter initialEntries={["/englishWorld/reading-practices?mode=practice&source=personal"]}>
+        <ContextLabPage readingMode="practice" />
+      </MemoryRouter>,
+    );
+    const row = await screen.findByRole("article");
+    await user.click(screen.getByText("粘贴材料"));
+    const material = screen.getByRole("textbox", { name: "粘贴英文材料" });
+    const draft = "A different passage that is not ready to send.";
+    fireEvent.change(material, { target: { value: draft } });
+    await user.click(within(row).getByRole("button", { name: "重新选材" }));
+    expect(requestMock).not.toHaveBeenCalledWith(
+      expect.objectContaining({ url: "/context-lab/generate-task" }),
+    );
+    const source = screen.getByRole("radio", { name: "粘贴材料" });
+    expect(source).toBeChecked();
+    expect(source).toHaveFocus();
+    expect(screen.getByRole("textbox", { name: "粘贴英文材料" })).toHaveValue(draft);
+    expect(await screen.findByText(/请核对当前选材/)).toBeVisible();
   });
 
   it("offers one-click replacement after a micro task fails", async () => {
@@ -1408,7 +1512,7 @@ describe("ContextLabPage", () => {
     });
   });
 
-  it("lets the learner choose GPT for generated articles", async () => {
+  it("uses DeepSeek without a model picker for generated articles", async () => {
     requestMock.mockImplementation((config) => {
       if (config.url === "/context-lab/history") {
         return Promise.resolve({ list: [], total: 0, page: 1, pageSize: 10 });
@@ -1427,7 +1531,8 @@ describe("ContextLabPage", () => {
 
     render(<ContextLabPage />);
 
-    await userEvent.click(screen.getByText("GPT-5.6"));
+    expect(screen.queryByText("生成模型")).not.toBeInTheDocument();
+    expect(screen.queryByText(/GPT/i)).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /生成练习包/ }));
 
     await waitFor(() => {
@@ -1435,7 +1540,7 @@ describe("ContextLabPage", () => {
         expect.objectContaining({
           url: "/context-lab/generate-task",
           data: expect.objectContaining({
-            modelProvider: "gpt",
+            modelProvider: "deepseek",
           }),
         }),
       );

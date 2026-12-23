@@ -94,6 +94,20 @@ describe("IELTS exam workspace", () => {
     fireEvent.focus(screen.getByRole("radio", { name: "A. Communities" }));
     expect(scroll).not.toHaveBeenCalled();
   });
+  it("offers annotations on touch selection in the web exam without a right click", () => {
+    render(<IeltsExamWorkspace desktop task={task} userId={1} onSubmit={submit} onExit={() => {}} />);
+    start();
+    const passage = screen.getByTestId("exam-text-article");
+    const range = document.createRange();
+    range.setStart(passage.firstChild!, 0);
+    range.setEnd(passage.firstChild!, 13);
+    window.getSelection()!.removeAllRanges();
+    window.getSelection()!.addRange(range);
+    fireEvent.touchEnd(passage);
+    fireEvent.click(screen.getByRole("menuitem", { name: "Highlight" }));
+    expect(passage.querySelector("mark")).toHaveTextContent("Urban farming");
+  });
+
   it("highlights option text and restores it without changing the answer", () => {
     const view = mount(); start();
     const option = screen.getByTestId("exam-text-q1:option:0");

@@ -22,10 +22,9 @@ function LocationProbe() {
   );
 }
 
+afterEach(cleanup);
+
 describe("EnglishHeader ToC navigation", () => {
-  afterEach(() => {
-    cleanup();
-  });
 
   it("renders learning child destinations, without removed word review, without implementation copy", () => {
     const { container } = render(
@@ -44,12 +43,12 @@ describe("EnglishHeader ToC navigation", () => {
     expect(within(navigation as HTMLElement).getByText("词库列表")).toBeInTheDocument();
     expect(within(navigation as HTMLElement).getByText("批量导入")).toBeInTheDocument();
     expect(within(navigation as HTMLElement).getByText("覆盖统计")).toBeInTheDocument();
-    expect(within(navigation as HTMLElement).getByText("学习")).toBeInTheDocument();
+    expect(within(navigation as HTMLElement).getByText("学习记录")).toBeInTheDocument();
     expect(within(navigation as HTMLElement).getByText("数据统计")).toBeInTheDocument();
     expect(within(navigation as HTMLElement).getByText("场景听力")).toBeInTheDocument();
-    expect(within(navigation as HTMLElement).getByText("文章精读")).toBeInTheDocument();
+    expect(within(navigation as HTMLElement).queryByText("文章精读")).not.toBeInTheDocument();
     expect(within(navigation as HTMLElement).getByText("阅读练习")).toBeInTheDocument();
-    expect(within(navigation as HTMLElement).getByText("复习手册")).toBeInTheDocument();
+    expect(within(navigation as HTMLElement).queryByText("复习手册")).not.toBeInTheDocument();
     expect(within(navigation as HTMLElement).queryByText("单词复习")).not.toBeInTheDocument();
     expect(within(navigation as HTMLElement).queryByText("雅思核心复习")).not.toBeInTheDocument();
     expect(within(navigation as HTMLElement).queryByText("系统设置")).not.toBeInTheDocument();
@@ -84,8 +83,8 @@ describe("EnglishHeader ToC navigation", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText("数据统计").closest(".ant-menu-item")).toHaveClass(
-      "ant-menu-item-selected",
+    expect(screen.getByText("数据统计").closest("a")).toHaveAttribute(
+      "aria-current", "page",
     );
     await user.click(screen.getByText("场景听力"));
 
@@ -141,11 +140,9 @@ describe("EnglishHeader ToC navigation", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText("词库").closest(".ant-menu-submenu")).toHaveClass(
-      "ant-menu-submenu-open",
-    );
-    expect(screen.getByText("词库列表").closest(".ant-menu-item")).toHaveClass(
-      "ant-menu-item-selected",
+    expect(within(screen.getByRole("group", { name: "词库" })).getAllByRole("link")).toHaveLength(3);
+    expect(screen.getByText("词库列表").closest("a")).toHaveAttribute(
+      "aria-current", "page",
     );
   });
 
@@ -177,14 +174,30 @@ describe("EnglishHeader ToC navigation", () => {
 
     expect(container.querySelector(".english-world-header-collapsed")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "展开侧栏" })).toBeInTheDocument();
-    expect(screen.getByTitle("今天")).toBeInTheDocument();
-    expect(screen.getByTitle("词库")).toBeInTheDocument();
-    expect(screen.getByTitle("学习")).toBeInTheDocument();
-    expect(screen.getByTitle("数据统计")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "今天" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "词库列表" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "好题收藏" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "数据统计" })).toBeInTheDocument();
   });
 });
 
 it("links to the independent documentation document", () => {
   render(<MemoryRouter><EnglishHeader /></MemoryRouter>);
   expect(screen.getByRole("link", { name: "文档中心" })).toHaveAttribute("href", "/docs/");
+});
+
+
+it("keeps a direct link to saved questions even when collapsed", async () => {
+  const user = userEvent.setup();
+  const path = "/englishWorld/reading-practices?mode=practice&source=personal&view=favorites";
+  render(<MemoryRouter initialEntries={[path]}><EnglishHeader activeKey="readingPractices" collapsed /></MemoryRouter>);
+  const links = within(screen.getByRole("group", { name: "阅读练习" })).getAllByRole("link");
+  expect(links.map(link => link.getAttribute("aria-label"))).toEqual(["自主练习", "雅思考试", "好题收藏"]);
+  expect(links[2]).toHaveAttribute("href", path);
+  expect(links[2]).toHaveAttribute("aria-current", "page");
+  await user.click(screen.getByRole("button", { name: "打开导航" }));
+  const drawer = within(await screen.findByRole("dialog"));
+  await user.click(drawer.getByRole("link", { name: "雅思考试" }));
+  expect(links[1]).toHaveAttribute("aria-current", "page");
+  expect(screen.getByRole("button", { name: "打开导航" })).toHaveAttribute("aria-expanded", "false");
 });

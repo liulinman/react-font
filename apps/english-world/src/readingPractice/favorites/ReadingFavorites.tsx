@@ -79,9 +79,6 @@ export default function ReadingFavorites({ personalPath }: { personalPath: strin
         />
       ) : (
         <>
-          <div className="rf-path">
-            阅读练习 <span>/</span> <Link to={personalPath}>自主练习</Link> <span>/</span> 好题收藏
-          </div>
           <div className="rf-heading">
             <h1 id="rf-title" tabIndex={-1}><StarFilled aria-hidden="true" /> 好题收藏</h1>
             {visible.length > 0 && <button type="button" className="rf-button primary" disabled={saving} onClick={start}>

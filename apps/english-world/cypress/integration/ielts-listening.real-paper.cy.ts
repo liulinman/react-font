@@ -1,3 +1,4 @@
+import { assertZoomPreservesMarkers, checkFullPaperNavigation } from './ielts-listening-controls';
 import { loginTestAccount } from './login-test-account';
 
 type GoldenPaper = {
@@ -42,7 +43,7 @@ describe('IELTS listening real golden paper playback', () => {
       const first = body.data.find((material: {id: string}) => material.id === paper.id);
       expect(first).to.exist;
       cy.visit('/englishWorld/ielts-listening');
-      cy.get('.ielts-setup-fields select').eq(1).select('training');
+      cy.get('.ielts-mode select').select('training');
       cy.contains('.ielts-records li', first.title).contains('button', '开始作答').click();
     });
     cy.location('search').then(search => {originalAttempt = new URLSearchParams(search).get('attempt')!;});
@@ -66,8 +67,12 @@ describe('IELTS listening real golden paper playback', () => {
     cy.contains('音频正在播放').should('be.visible');
     cy.get('audio').then(elements => {const media = elements[0] as HTMLAudioElement; expect(media.currentTime, 'replay starts at beginning').to.be.lessThan(1);expect(media.currentSrc).to.eq(originalSrc);});
     cy.then(() => cy.request(`/api/ielts-listening/attempts/${originalAttempt}`)).then(({body}) => {expect(body.data.assists.replays).to.be.at.least(1);expect(body.data.assists.slow).to.eq(true);});
-    cy.contains('button', '返回材料与记录').click();
-    cy.get('audio').should(elements => expect((elements[0] as HTMLAudioElement).paused, 'return stops the old audio').to.eq(true));
+    cy.get('audio').then(elements => {
+      const previous = elements[0] as HTMLAudioElement;
+      cy.contains('button', '返回材料与记录').click();
+      cy.get('audio').should('not.exist');
+      cy.then(() => expect(previous.paused, 'return stops the old audio').to.eq(true));
+    });
     cy.then(() => {switchAt = Date.now(); return cy.request('/api/ielts-listening/materials');}).then(({body}) => {
       const alternate = body.data.find((material: {id: string}) => material.id === paper.alternateId);
       expect(alternate, 'a distinct existing-audio material').to.exist;expect(alternate.id).not.to.eq(paper.id);
@@ -88,7 +93,7 @@ describe('IELTS listening real golden paper playback', () => {
     const mediaEvents: string[] = [];
     cy.then(() => cy.request('/api/ielts-listening/materials')).then(({body}) => {
       const material = body.data.find((m: {id: string}) => m.id === paper.id);
-      cy.visit('/englishWorld/ielts-listening');cy.get('.ielts-setup-fields select').eq(1).select('simulation');cy.contains('.ielts-records li', material.title).contains('button', '开始作答').click();
+      cy.visit('/englishWorld/ielts-listening');cy.get('.ielts-mode select').select('simulation');cy.contains('.ielts-records li', material.title).contains('button', '开始作答').click();
     });
     cy.contains('button', '开始听力', {timeout: 120000}).should('be.enabled');
     cy.location('search').then(search => {id = new URLSearchParams(search).get('attempt')!;});
@@ -120,12 +125,12 @@ describe('IELTS listening real golden paper playback', () => {
       expect(Object.keys(paper.expectedTextMapAnswers)).to.have.length(10);
       count = material.sections.reduce((n: number, section: {audioCount: number}) => n + section.audioCount, 0);
       duration = material.sections.reduce((n: number, section: {audioSeconds: number}) => n + section.audioSeconds, 0);
-      cy.visit('/englishWorld/ielts-listening');cy.get('.ielts-setup-fields select').eq(1).select('training');cy.contains('.ielts-records li', material.title).contains('button', '开始作答').click();
+      cy.visit('/englishWorld/ielts-listening');cy.get('.ielts-mode select').select('training');cy.contains('.ielts-records li', material.title).contains('button', '开始作答').click();
     });
     cy.contains('button', '开始听力', {timeout: 120000}).should('be.enabled');
     cy.get('audio').then(elements => {const media = elements[0] as HTMLAudioElement;media.addEventListener('play', () => plays.push(media.currentSrc));media.addEventListener('ended', () => ends.push(media.currentSrc));});
     cy.contains('button', '开始听力').click();cy.contains('音频正在播放').should('be.visible');
-    cy.get('.ielts-map-scroll svg circle').first().then(marker => {const x = marker.attr('cx'), y = marker.attr('cy');cy.contains('button', '放大地图').click();cy.viewport(1280, 800);cy.get('.ielts-map-scroll svg circle').first().should('have.attr','cx',x).and('have.attr','cy',y);cy.contains('button','复位').click();cy.viewport(1440,900);cy.get('.ielts-map-scroll svg circle').first().should('have.attr','cx',x).and('have.attr','cy',y);});
+    assertZoomPreservesMarkers();
     cy.then(() => Object.entries(paper.expectedTextMapAnswers).forEach(([id, value]) => {
       cy.get(`#ielts-answer-${id}`).should('have.prop', 'tagName', 'INPUT').focus().type(value, {parseSpecialCharSequences:false}).should('have.value',value);
     }));
@@ -144,7 +149,7 @@ describe('IELTS listening real golden paper playback', () => {
     let id: string;
     cy.then(() => cy.request('/api/ielts-listening/materials')).then(({body}) => {
       const material = body.data.find((m: {id: string}) => m.id === paper.id);
-      cy.visit('/englishWorld/ielts-listening');cy.get('.ielts-setup-fields select').eq(1).select('simulation');cy.contains('.ielts-records li', material.title).contains('button', '开始作答').click();
+      cy.visit('/englishWorld/ielts-listening');cy.get('.ielts-mode select').select('simulation');cy.contains('.ielts-records li', material.title).contains('button', '开始作答').click();
     });
     cy.contains('button', '开始听力', {timeout: 120000}).should('be.enabled').click();cy.contains('音频正在播放').should('be.visible');
     cy.then(() => cy.get('#ielts-answer-1').type(paper.expectedAnswers['1'], {parseSpecialCharSequences: false}));
@@ -153,7 +158,7 @@ describe('IELTS listening real golden paper playback', () => {
       expect(body.data.interrupted, 'this independent attempt was uninterrupted before leaving').to.eq(false);
       expect(body.data.answers['1']).to.eq(paper.expectedAnswers['1']);
     });
-    cy.contains('[role="menuitem"]', '词库列表').click();cy.location('pathname').should('eq', '/englishWorld/words');
+    cy.visit('/englishWorld/words');cy.location('pathname').should('eq', '/englishWorld/words');
     cy.then(() => cy.visit(`/englishWorld/ielts-listening?attempt=${id}`));
     cy.then(() => cy.get('#ielts-answer-1').should('have.value', paper.expectedAnswers['1']));
     cy.contains('已中断 · 可继续练习').should('be.visible');
@@ -203,12 +208,12 @@ describe('IELTS listening real golden paper playback', () => {
       expect(material, 'seeded published original is accessible').to.exist;
       expect([...new Set(material.sections.flatMap((section:any)=>section.groups.map((group:any)=>group.kind)))].sort(), 'all seven listening answer forms in this one paper').to.deep.eq(['completion','map','matching','multiple','sentence','short','single'].sort());
       cy.visit('/englishWorld/ielts-listening');
-      cy.get('.ielts-setup-fields select').eq(1).select('simulation');
+      cy.get('.ielts-mode select').select('simulation');
       cy.contains('.ielts-records li', material.title).contains('button', '开始作答').click();
     });
     cy.contains('button', '开始听力', {timeout: 120000}).should('be.enabled');
     cy.location('search').then(search => { attemptId = new URLSearchParams(search).get('attempt')!; });
-    cy.get('.ielts-number-list button').should('have.length', 40);
+    cy.get('.ielts-part-tab').should('have.length', 4);
     cy.get('audio').should(elements => expect(elements).not.to.have.attr('controls')).then(elements => {
       const media = elements[0] as HTMLAudioElement;
       ['play', 'ended', 'pause', 'seeking', 'ratechange', 'error'].forEach(kind => {
@@ -230,15 +235,7 @@ describe('IELTS listening real golden paper playback', () => {
     cy.contains('button', /^暂停$/).should('not.exist');
     cy.contains('button', /慢速|重听当前段|重播|倒带/).should('not.exist');
     cy.get('audio').should(elements => expect((elements[0] as HTMLAudioElement).playbackRate).to.eq(1));
-    cy.then(() => {
-      Object.entries(paper.expectedAnswers).sort(([a], [b]) => Number(a) - Number(b)).forEach(([id, value]) => {
-        cy.get(`.ielts-number-list button[aria-label^="第${id}题 "]`).click();
-        cy.get(`#ielts-answer-${id}`).then(elements => {
-          if (elements[0].tagName === 'SELECT') cy.wrap(elements).select(value);
-          else cy.wrap(elements).clear().type(value, {parseSpecialCharSequences: false});
-        });
-      });
-    });
+    cy.then(() => checkFullPaperNavigation(paper.expectedAnswers));
     // Moving across all four parts must not seek, restart or speed up the audio.
     cy.then(() => {
       expect(events.filter(event => event.kind === 'seeking')).to.have.length(0);

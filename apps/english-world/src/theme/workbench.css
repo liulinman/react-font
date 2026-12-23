@@ -17,22 +17,7 @@
   --ew-border: #343b46;
 }
 body { font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
-.english-world-shell .english-world-main { padding: 24px 28px; }
-.english-world-shell .english-world-header { background: var(--ew-surface); border-right: 1px solid var(--ew-border); color: var(--ew-text); }
-.english-world-shell .english-world-header-inner { padding: 22px 12px; }
-.english-world-shell .english-world-brand { gap: 10px; padding: 0 8px 24px; color: var(--ew-text); }
-.english-world-shell .english-world-brand-title { font-size: 16px; color: var(--ew-text); }
-.english-world-shell .english-world-brand-mark { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(160deg, #b7ddf0, #f4d0b4); font-size: 13px; font-weight: 700; }
-.english-world-shell .english-world-brand-subtitle { display: none; }
-.english-world-shell .english-world-nav { min-height: 0; overflow-x: hidden; overflow-y: auto; }
-.english-world-shell .english-world-nav-menu.ant-menu { background: transparent; color: var(--ew-text-secondary); }
-.english-world-shell .english-world-nav-menu.ant-menu :is(.ant-menu-item,.ant-menu-submenu-title) { border-radius: 5px; color: var(--ew-text-secondary); font-weight: 500; box-shadow: none; }
-.english-world-shell .english-world-nav-menu.ant-menu .ant-menu-sub { background: transparent; }
-.english-world-shell .english-world-nav-menu.ant-menu .ant-menu-sub .ant-menu-item { width: calc(100% - 16px); }
-.english-world-shell .english-world-nav-menu.ant-menu :is(.ant-menu-item-selected,.ant-menu-item-selected:hover) { color: var(--ew-accent); background: var(--ew-accent-soft); font-weight: 600; }
-.english-world-shell .english-world-nav-menu.ant-menu :is(.ant-menu-item:hover,.ant-menu-submenu-title:hover) { color: var(--ew-text); background: var(--ew-surface-muted); }
-.english-world-shell .english-world-sidebar-toggle { box-shadow: none; border-radius: 6px; }
-.english-world-shell .english-world-context-bar { background: var(--ew-surface); backdrop-filter: none; border-color: var(--ew-border); padding-inline: 28px; }
+.english-world-shell .english-world-main { padding: 28px clamp(20px, 2.4vw, 40px) 40px; }
 .english-world-shell .english-world-context-path { font-size: 13px; }
 .english-world-shell .english-world-notification-button.ant-btn { border-radius: 6px; box-shadow: none; border-color: transparent; background: transparent; }
 .english-world-shell :is(.english-world-page-eyebrow,.learning-cockpit-eyebrow,.context-lab-history-kicker) { display: none; }
@@ -40,14 +25,14 @@ body { font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","M
 .english-world-shell :is(.english-world-page-header,.learning-cockpit-hero,.ielts-core-hero,.bulk-import-hero,.overwrite-stats-hero,.memory-map-hero,.context-lab-hero) h1 { font-size: 24px; line-height: 1.4; letter-spacing: 0; margin: 0 0 8px; color: var(--ew-text); }
 .english-world-shell :is(.english-world-page-header p,.learning-cockpit-hero-copy p) { font-size: 14px; line-height: 1.6; color: var(--ew-text-secondary); }
 .english-world-shell :is(.learning-cockpit,.english-world-stack,.context-lab-page,.ielts-core-page,.memory-map-page) { gap: 20px; }
-.english-world-shell :is(.learning-cockpit-card,.learning-snapshot,.learning-cockpit-task-item,.english-world-filter-panel,.english-world-table-panel,.bulk-import-input-card,.bulk-import-result-card,.overwrite-stats-panel,.ielts-core-source-panel,.memory-map-entry-button,.context-lab-panel,.context-lab-history-panel,.word-card) { border-radius: 8px; border-color: var(--ew-border); box-shadow: none; }
+.english-world-shell :is(.learning-cockpit-card,.learning-snapshot,.learning-cockpit-task-item,.english-world-filter-panel,.english-world-table-panel,.bulk-import-input-card,.bulk-import-result-card,.overwrite-stats-panel,.ielts-core-source-panel,.memory-map-entry-button,.context-lab-panel,.context-lab-history-panel,.word-card) { border-radius: var(--ew-radius-lg); border-color: var(--ew-border); box-shadow: var(--ew-shadow-soft); }
 .english-world-shell :is(.learning-cockpit-card,.learning-snapshot) { padding: 20px; background: var(--ew-surface); }
 .english-world-shell .word-card { padding: 16px; }
 .english-world-shell .word-card:hover { transform: none; border-color: var(--ew-accent); }
-.english-world-shell .ant-card { border-radius: 8px; box-shadow: none; border-color: var(--ew-border); }
+.english-world-shell .ant-card { border-radius: var(--ew-radius-lg); box-shadow: var(--ew-shadow-soft); border-color: var(--ew-border); }
 .english-world-shell .ant-card .ant-card-head { min-height: 48px; font-size: 16px; }
 .english-world-shell .ant-card .ant-card-body { padding: 20px; }
-.english-world-shell .ant-btn { border-radius: 6px; box-shadow: none; }
+.english-world-shell .ant-btn { border-radius: var(--ew-radius-sm); box-shadow: none; }
 .english-world-shell .ant-table-thead > tr > th { background: var(--ew-surface-muted); font-size: 13px; font-weight: 600; }
 .english-world-shell .ant-table-tbody > tr > td { padding-block: 12px; }
 .english-world-shell .ant-tag { border-radius: 4px; }
@@ -86,10 +71,6 @@ body { font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","M
 .english-world-main .reading-practice .rp-submit { border-radius: 6px; background: var(--ew-surface); }
 .english-world-main .reading-practice .rp-submit button { border-radius: 6px; }
 .english-world-main .reading-practice > a { display: inline-flex; align-items: center; align-self: flex-start; min-height: 32px; font-size: 13px; margin-bottom: 8px; }
-/* Remove ornamental login backgrounds while retaining the existing form behavior. */
-.login-container.login-container { background: var(--ew-page-bg); }
-.login-container.login-container::before,.login-container.login-container::after,.login-container .login-ambient-shape { display: none; }
-.login-container :is(.login-card,.login-panel) { border-radius: 10px; box-shadow: none; border: 1px solid var(--ew-border); }
 @media(max-width:1100px) {
   .english-world-main .reading-practice .rp-card { grid-template-columns: minmax(0,1fr) 100px 175px; }
   .english-world-main .reading-practice .rp-card > p { grid-column: 1; grid-row: 2; }
@@ -109,9 +90,6 @@ body { font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","M
   .english-world-shell .ant-card .ant-card-body { padding: 16px; }
 }
 
-.english-world-shell .english-world-nav-menu.ant-menu .ant-menu-submenu-selected > .ant-menu-submenu-title { color: var(--ew-text); background: transparent; }
-.english-world-shell .english-world-nav-menu.ant-menu .ant-menu-item:not(.ant-menu-item-selected):hover { color: var(--ew-text); background: var(--ew-surface-muted); }
-.english-world-shell .english-world-nav-child-note { color: var(--ew-text-secondary); border-color: var(--ew-border); border-radius: 4px; font-weight: 500; }
 .english-world-shell .english-world-user { border-radius: 6px; box-shadow: none; border-color: transparent; }
 .english-world-shell .learning-snapshot-heading > strong { display: none; }
 .english-world-shell .memory-map-orbit { display: none; }
@@ -121,28 +99,22 @@ body { font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","M
 .english-world-main .reading-practice .rp-empty h2 { font-size: 18px; margin-bottom: 8px; }
 .english-world-main .reading-practice .rp-empty p { font-size: 14px; color: var(--ew-text-secondary); }
 .english-world-main .reading-practice .rp-grid:empty { border: 0; }
-.login-container :is(.login-kicker,.login-constellation,.login-copy-points,.login-brand-lockup small,.login-footer,.login-card-footer) { display: none; }
-.login-container .login-hero { max-width: 880px; gap: 64px; }
-.login-container .login-copy h1 { font-size: 30px; line-height: 1.4; letter-spacing: 0; }
-.login-container .login-copy p { font-size: 15px; line-height: 1.8; }
-.login-container .login-brand-mark, .login-container .login-card-mark { border-radius: 10px; background: linear-gradient(160deg, #b7ddf0, #f4d0b4); box-shadow: none; }
-.login-container .login-card { backdrop-filter: none; }
-.english-world-shell .english-world-nav-menu.ant-menu .ant-menu-sub .ant-menu-item:not(.ant-menu-item-selected) { color: var(--ew-text-secondary); }
 .english-world-main .reading-practice :is(.rp-card p,.rp-submit small) { color: var(--ew-text-secondary); }
 :root[data-theme=dark][data-accent=blue] { --ew-accent: #8cb4ff; }
 :root[data-theme=dark][data-accent=green] { --ew-accent: #5fd095; }
 :root[data-theme=dark][data-accent=purple] { --ew-accent: #b7a1fa; }
 :root[data-theme=dark] { --ew-accent-soft: color-mix(in srgb,var(--ew-accent) 15%,var(--ew-surface)); }
-.login-container .login-card .login-form-submit { background: var(--ew-accent); border-radius: 6px; box-shadow: none; }
-.login-container .login-card-mark { background: var(--ew-accent); border-radius: 6px; box-shadow: none; }
-.login-container .login-card :is(.ant-input-affix-wrapper,.ant-segmented) { border-radius: 6px; }
 
 /* Desktop surface hierarchy: workspace, task, and reading paper. */
 .english-world-shell {
   --ew-page-bg: #f5f7fb;
-  --ew-text: #243446;
-  --ew-text-secondary: #646d76;
-  --ew-border: #dfe7f2;
+  --ew-radius-sm: 8px;
+  --ew-radius-md: 12px;
+  --ew-radius-lg: 14px;
+  --ew-shadow-soft: 0 2px 5px rgb(30 51 83 / 4%);
+  --ew-text: #1c2b43;
+  --ew-text-secondary: #596b83;
+  --ew-border: #dee5ef;
   --workbench-paper: #ffffff;
   --workbench-rail: #ffffff;
   --workbench-task: #edf2f7;
@@ -162,13 +134,6 @@ body { font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","M
   --workbench-error: #eeac95;
 }
 .english-world-shell .english-world-main { background: var(--ew-page-bg); }
-.english-world-shell .english-world-header { background: var(--workbench-rail); }
-.english-world-shell .english-world-context-bar { background: var(--ew-page-bg); }
-.english-world-shell .english-world-brand-title { letter-spacing: -.3px; }
-.english-world-shell .english-world-nav-menu.ant-menu .ant-menu-item-selected {
-  box-shadow: inset 3px 0 var(--ew-accent);
-  background: var(--ew-surface);
-}
 /* The first action is the visual anchor; supporting statistics stay quieter. */
 .english-world-shell .learning-cockpit-card-primary { border-top: 3px solid var(--ew-accent); padding: 24px; }
 .english-world-shell .learning-cockpit-card-primary h3 { font-size: 26px; letter-spacing: -.5px; }
@@ -204,7 +169,7 @@ body { font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","M
 .english-world-shell .knowledge-body { font-family: Georgia,"Songti SC","SimSun",serif; font-size: 18px; line-height: 1.95; }
 .english-world-shell .knowledge-list-heading h2 { font-size: 18px; }
 .english-world-shell .knowledge-list > li > a:hover { background: var(--workbench-task); }
-.english-world-shell .english-world-table-panel { border-top: 2px solid var(--ew-text-secondary); }
+
 .english-world-shell .english-world-filter-panel { background: var(--workbench-rail); }
 
 /* Search controls: one border around clearable inputs, consistent focus and size. */

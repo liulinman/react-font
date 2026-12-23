@@ -57,7 +57,7 @@ export function BrowserReadingConnect() {
             你可以为指定网站开启段落练习。扩展在本地识别正文，只有点「练这段」才会把对应段落发送到学习站点和 AI 服务出题，并使用你的 AI 额度。
           </Typography.Paragraph>
           <Typography.Paragraph>
-            点「收藏」后，所选题目、原段、可用的原文链接和作答记录将保存到你的账号，供你在「自主练习」中复习。原文链接不会随题发送给 AI。
+            点「收藏」后，所选题目、原段、可用的原文链接和作答记录将保存到你的账号，供你在「好题收藏」中复习。原文链接不会随题发送给 AI。
           </Typography.Paragraph>
         </>}
         <Button type="primary" loading={busy || auth.loading} disabled={!auth.isAuthenticated} onClick={() => void authorize()}>

@@ -2,6 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useLocation } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MemoryMapPage } from "./MemoryMapPage";
 
@@ -148,14 +149,27 @@ describe("MemoryMapPage", () => {
         });
       }
 
-      return Promise.resolve(true);
+      if (requestConfig.url === "/learning-session/capabilities") {
+        return Promise.resolve({ modes: [{ mode: "listening", status: "enabled" }] });
+      }
+      if (requestConfig.url === "/learning-session/preview") {
+        return Promise.resolve({
+          wordCount: 1,
+          estimatedSeconds: 35,
+          words: [{ wordId: 2, adaptationStatus: "adapted" }],
+        });
+      }
+      throw new Error(`Unexpected request ${requestConfig.url}`);
     });
 
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const { container } = render(
-      <MemoryRouter>
-        <MemoryMapPage />
-        <LocationProbe />
-      </MemoryRouter>,
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={["/englishWorld/memory-map"]}>
+          <MemoryMapPage />
+          <LocationProbe />
+        </MemoryRouter>
+      </QueryClientProvider>,
     );
 
     expect(
@@ -167,11 +181,12 @@ describe("MemoryMapPage", () => {
     expect(screen.queryByText("Next")).not.toBeInTheDocument();
     expect(container.querySelector(".memory-map-page")).toBeInTheDocument();
     expect(await screen.findByText("弱词队列")).toBeInTheDocument();
-    expect(screen.getByText("当前词详情")).toBeInTheDocument();
-    expect(screen.getByText("行动中心")).toBeInTheDocument();
+    expect(screen.getByLabelText("当前词详情")).toBeInTheDocument();
+    expect(screen.getByLabelText("行动中心")).toBeInTheDocument();
+    expect(screen.queryByText(/次错误/)).not.toBeInTheDocument();
     expect(screen.getAllByText("vibe").length).toBeGreaterThan(0);
     expect(screen.getAllByText("/vaɪb/").length).toBeGreaterThan(0);
-    expect(screen.getAllByLabelText("播放英式发音").length).toBeGreaterThan(0);
+    expect(screen.getAllByLabelText("播放单词发音").length).toBeGreaterThan(0);
 
     const flushSelector = screen.getByRole("button", {
       name: "查看 flush 的掌握轨迹",
@@ -202,9 +217,9 @@ describe("MemoryMapPage", () => {
 
     expect(screen.queryByText(/Please flush/)).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "AI 生成例句" }));
+    await userEvent.click(screen.getByRole("button", { name: "查看例句" }));
 
-    const examplePanel = screen.getByLabelText("AI 例句练习");
+    const examplePanel = screen.getByLabelText("参考例句");
     expect(
       within(examplePanel).getByText(
         "Please flush the glass with clean water before using it.",
@@ -221,7 +236,7 @@ describe("MemoryMapPage", () => {
       within(examplePanel).getByText("使用前，请用清水冲洗这个杯子。"),
     ).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "AI 生成例句" }));
+    await userEvent.click(screen.getByRole("button", { name: "换一句" }));
     expect(
       within(examplePanel).getByText("A quick flush cleared the dust from the pipe."),
     ).toBeInTheDocument();
@@ -240,10 +255,14 @@ describe("MemoryMapPage", () => {
     await userEvent.click(
       screen.getByRole("button", { name: /安排间隔复查/ }),
     );
-    expect(screen.getByTestId("location")).toHaveTextContent(
-      "/englishWorld/recite?source=repair",
-    );
-    expect(screen.getByTestId("location")).toHaveTextContent("wordIds=2");
+    const setup = await screen.findByRole("dialog", { name: "选择练习方式" });
+    expect(within(setup).getByText("记忆地图 · flush")).toBeInTheDocument();
+    expect(screen.getByTestId("location")).toHaveTextContent("/englishWorld/memory-map");
+    await waitFor(() => expect(requestMock).toHaveBeenCalledWith(expect.objectContaining({
+      url: "/learning-session/preview",
+      data: { wordIds: [2], selectedModes: ["listening"] },
+    })));
+    expect(requestMock).not.toHaveBeenCalledWith(expect.objectContaining({ url: "/learning-session/create" }));
   });
 
   it("opens context repair with the selected word when that is the next action", async () => {
@@ -300,6 +319,9 @@ describe("MemoryMapPage", () => {
       </MemoryRouter>,
     );
 
+    expect(screen.getByRole("status")).toHaveTextContent("正在读取学习记录");
+    expect(screen.queryByText("resilient")).not.toBeInTheDocument();
+    expect(screen.queryByText("68%")).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /仍要复习这个词/ }),
     ).not.toBeInTheDocument();
@@ -352,6 +374,53 @@ describe("MemoryMapPage", () => {
     });
   });
 
+  it("retries unavailable data without adding sample words or invented error counts", async () => {
+    requestMock.mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce({
+      levels: [{ level: 3, count: 34 }],
+      dueWords: [], weakWords: [], recentMistakes: [],
+      streakLikeStats: { recentSessions: 0, recentAccuracy: 0 },
+    });
+    render(<MemoryRouter><MemoryMapPage /></MemoryRouter>);
+    expect(await screen.findByRole("alert")).toHaveTextContent("暂时无法加载");
+    expect(screen.queryByText("resilient")).not.toBeInTheDocument();
+    expect(screen.queryByText("68%")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /重试/ }));
+    expect(await screen.findByText(/暂无低掌握词/)).toBeInTheDocument();
+    expect(screen.getByText("100%")).toBeInTheDocument();
+    expect(screen.queryByText("0%")).not.toBeInTheDocument();
+    expect(requestMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("offers only voluntary review while waiting and lets a failed detail request retry", async () => {
+    const word = {
+      id: 9, word: "analogy", meaning: "类比", level: 1,
+      journey: {
+        wordId: 9, stage: "stabilizing", label: "趋于稳定", reason: "已完成跨时段复习。",
+        suggestedTiming: "明天再复习",
+        nextAction: { type: "wait", label: "暂时等待", description: "稍后复习" },
+        evidence: [],
+      },
+    };
+    requestMock.mockResolvedValueOnce({
+      levels: [{ level: 1, count: 1 }],
+      dueWords: [], weakWords: [word], recentMistakes: [],
+      streakLikeStats: { recentSessions: 1, recentAccuracy: 0 },
+    }).mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce(word);
+    render(<MemoryRouter><MemoryMapPage /></MemoryRouter>);
+    expect(await screen.findByText("明天再复习")).toBeInTheDocument();
+    expect(screen.getAllByText("0%")).toHaveLength(2);
+    expect(screen.queryByRole("button", { name: "暂时等待" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "仍要复习这个词" })).toBeEnabled();
+    expect(screen.queryByLabelText("参考例句")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "在词库中查看" })).toHaveAttribute(
+      "href", "/englishWorld/words?englishWord=analogy",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "查看 analogy 的掌握轨迹" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("暂时无法刷新");
+    await userEvent.click(screen.getByRole("button", { name: /重试/ }));
+    await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
+  });
+
   it("returns to the real word library path instead of the legacy list hash", async () => {
     requestMock.mockResolvedValue({
       levels: [
@@ -373,6 +442,8 @@ describe("MemoryMapPage", () => {
       </MemoryRouter>,
     );
 
+    expect(await screen.findByText(/词库还是空的/)).toBeInTheDocument();
+    expect(screen.queryByLabelText("行动中心")).not.toBeInTheDocument();
     await userEvent.click(
       screen.getByRole("button", { name: /返回单词列表/ }),
     );

@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "featureId": "settings/desktop-learning-nav",
+  "sourceHash": "fd3f7ec7c4852afd3752f74bffe47c908f831753dccf551935bedbeb0ed41e3d",
+  "cases": [
+    {
+      "id": "settings/desktop-learning-nav/CASE-01",
+      "title": "下线功能与保留入口",
+      "status": "ready",
+      "requirementIds": [
+        "settings/desktop-learning-nav/FR-08",
+        "settings/desktop-learning-nav/FR-09",
+        "settings/desktop-learning-nav/AC-07",
+        "settings/desktop-learning-nav/AC-09"
+      ],
+      "preconditions": [
+        "隔离浏览器和合成账号，API 返回受控的测试数据。"
+      ],
+      "steps": [
+        "从精读详情链接进入自主练习，转到考试，再打开好题收藏并刷新，最后进入旧手册地址。"
+      ],
+      "expectedResults": [
+        "无精读与手册请求。收藏页独立选中，考试不展示生成表单。手册转词库。"
+      ],
+      "cleanup": "销毁测试页面及会话。",
+      "bindings": [
+        {
+          "suite": "desktop-learning-nav",
+          "title": "Web learning navigation > redirects retired bookmarks without loading their data and separates the three reading destinations"
+        }
+      ],
+      "reviewNote": "仅验证所列客户端行为，服务端拒绝旧模型及跨账号隔离另行验证。"
+    },
+    {
+      "id": "settings/desktop-learning-nav/CASE-02",
+      "title": "平板旋转与侧栏偏好",
+      "status": "ready",
+      "requirementIds": [
+        "settings/desktop-learning-nav/FR-10",
+        "settings/desktop-learning-nav/AC-08"
+      ],
+      "preconditions": [
+        "隔离浏览器和合成账号，API 返回受控的测试数据。"
+      ],
+      "steps": [
+        "以 768 宽度打开收藏，抽屉切换到练习。横屏展开导航，回到收藏后再次旋转。"
+      ],
+      "expectedResults": [
+        "可访问当前页，抽屉随选择关闭，展开偏好保留且正文无水平滚动。"
+      ],
+      "cleanup": "销毁测试页面及会话。",
+      "bindings": [
+        {
+          "suite": "desktop-learning-nav",
+          "title": "Web learning navigation > preserves the current page and explicit sidebar preference through tablet rotation"
+        }
+      ],
+      "reviewNote": "仅验证所列客户端行为，服务端拒绝旧模型及跨账号隔离另行验证。"
+    },
+    {
+      "id": "settings/desktop-learning-nav/CASE-03",
+      "title": "词库批量生成只用支持的模型",
+      "status": "ready",
+      "requirementIds": [
+        "settings/desktop-learning-nav/FR-11",
+        "settings/desktop-learning-nav/AC-10"
+      ],
+      "preconditions": [
+        "隔离浏览器和合成账号，API 返回受控的测试数据。"
+      ],
+      "steps": [
+        "从词库批量出题弹窗设置难度并提交，查看请求体。"
+      ],
+      "expectedResults": [
+        "不提供旧模型选择，提交模型为 deepseek。"
+      ],
+      "cleanup": "销毁测试页面及会话。",
+      "bindings": [
+        {
+          "suite": "word-library-batch-context-lab",
+          "title": "word-library batch Context Lab generation > creates and focuses a configured pending task"
+        }
+      ],
+      "reviewNote": "仅验证所列客户端行为，服务端拒绝旧模型及跨账号隔离另行验证。"
+    },
+    {
+      "id": "settings/desktop-learning-nav/CASE-04",
+      "title": "听写预览与恢复",
+      "status": "ready",
+      "requirementIds": [
+        "settings/desktop-learning-nav/AC-07"
+      ],
+      "preconditions": [
+        "隔离浏览器和合成账号，API 返回受控的测试数据。"
+      ],
+      "steps": [
+        "勾选单词并预览，确认后听写，刷新后继续，重试提交并查看结果。"
+      ],
+      "expectedResults": [
+        "预览和创建顺序正确，重试沿用同一操作标识。"
+      ],
+      "cleanup": "销毁测试页面及会话。",
+      "bindings": [
+        {
+          "suite": "learning-listening-session",
+          "title": "listening learning session > completes a selected-word listening journey with refresh and idempotent retry"
+        }
+      ],
+      "reviewNote": "仅验证所列客户端行为，服务端拒绝旧模型及跨账号隔离另行验证。"
+    },
+    {
+      "id": "settings/desktop-learning-nav/CASE-05",
+      "title": "独立的阅读路径",
+      "status": "ready",
+      "requirementIds": [
+        "settings/desktop-learning-nav/FR-09",
+        "settings/desktop-learning-nav/AC-09"
+      ],
+      "preconditions": [
+        "隔离浏览器和合成账号，API 返回受控的测试数据。"
+      ],
+      "steps": [
+        "从自主练习切换到考试并选择文章。"
+      ],
+      "expectedResults": [
+        "生成按钮只出现在自主练习，考试入口可直接选文。"
+      ],
+      "cleanup": "销毁测试页面及会话。",
+      "bindings": [
+        {
+          "suite": "context-lab-ielts-exam",
+          "title": "Context Lab IELTS exam > keeps generation in practice and switches to an independent exam library"
+        }
+      ],
+      "reviewNote": "仅验证所列客户端行为，服务端拒绝旧模型及跨账号隔离另行验证。"
+    }
+  ]
+}

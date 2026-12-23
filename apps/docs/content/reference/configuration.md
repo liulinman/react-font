@@ -1,5 +1,33 @@
 # 配置边界与错误码
 
+## AI 服务管理与账户余额 {#ai-service-balances}
+
+管理员打开「AI 服务管理」，默认进入「服务概览」。点「刷新数据」重新查询两家账户的余额。每个账户单独显示更新时间，缺少凭据或查询失败时显示原因，金额留空。
+
+- **DeepSeek** 按币种显示可用余额、充值余额和赠送余额。举个例子，充值剩余 10 元、赠送剩余 2.50 元时，可用余额为 12.50 元。查询优先使用管理端已保存的密钥。只有从未保存过配置时，后端才会尝试用 `DEEPSEEK_API_KEY` 查询，并标注「服务器密钥」。这次查询不会导入密钥或启用生成。清除密钥后也不会自动回退。
+- **豆包语音** 显示火山引擎账户的可用余额。点「[费用中心](https://console.volcengine.com/finance/account-overview)」核对账户，或将鼠标悬停在控制台顶部的「费用」上查看可用余额。点「[剩余字数](https://console.volcengine.com/speech/new/setting/activate?projectName=default)」进入开通管理，在「语音合成 3.0」卡片查看当前项目的可用字数。「我的资源」里没有资源包时也可能仍有试用字数。若显示「未接入余额查询」，请为对应账户创建仅允许查询余额（`QueryBalanceAcct`）的只读凭据，在后端设置 `VOLCENGINE_BILLING_ACCESS_KEY_ID` 和 `VOLCENGINE_BILLING_SECRET_ACCESS_KEY` 后重启。临时凭据还需设置 `VOLCENGINE_BILLING_SESSION_TOKEN`。语音合成密钥仅用于配音。
+
+点服务卡片的「配置」打开侧边栏。密钥留空会保留原值，删除时需选择「清除密钥」。在「连接与试听」中，可分别测试 DeepSeek 连接、[常规音色与雅思双音色](/ai/doubao#ielts-speech)。这些测试会消耗服务用量，查询余额无需生成内容。
+
+余额来自后端 `src/interface/ai-services/ai-services.controller.ts` 的两个管理员接口 `GET /api/admin/ai-services/deepseek/balance` 和 `GET /api/admin/ai-services/doubao/balance`。浏览器只接收查询结果，响应禁止缓存。
+
+## 每日限额与今日用量 {#ai-daily-limits}
+
+「使用限制」按用户、按服务设置每日限额。「今日用量」汇总本站所有用户当天的调用记录。即使账户余额充足，单个用户也可能因达到站内限额而暂停生成。
+
+| 服务 | 每人每日默认限额 | 管理接口字段 | 后端默认值配置 |
+| --- | --- | --- | --- |
+| [DeepSeek](/ai/deepseek#token-limit) | 30,000 Token，含输入和输出 | `tokensPerDay` | `AI_DAILY_TOKEN_LIMIT` |
+| [豆包语音](/ai/doubao#speech-limit) | 30,000 个朗读字符，常规语音和雅思听力共用 | `charactersPerDay` | `AI_DAILY_CHARACTER_LIMIT` |
+
+两项填 `0` 均可关闭对应限制。后端 `src/interface/ai-services/ai-limits.ts` 读取默认值。升级时，旧的 DeepSeek 字符上限不换算成 Token，缺少 Token 配置时采用新默认值。管理员可在「使用限制」中调整并保存。
+
+## 个人阅读练习的模型选择
+
+Web 从词库或自主练习出题时使用 DeepSeek。GPT-5.6 已下线。后端的 `src/common/utils/chat-model.util.ts` 会检查模型标识，因此旧书签、兼容客户端和已保存的配置也要使用可用模型。已有题目和答题历史仍可查看。
+
+兼容客户端显式选择 OpenAI 时，需要配置服务商支持的 `OPENAI_MODEL`。未配置或仍指向已下线版本，服务会在调用上游前拒绝请求。检查配置时只需核对模型名称，日志中不要打印密钥。
+
 ## 个人版的课堂开关
 
 | 位置 | 默认值 | 生效时机 |

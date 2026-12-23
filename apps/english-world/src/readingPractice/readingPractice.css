@@ -525,15 +525,6 @@
 .reading-workspace { color: var(--ew-text, #182235); }
 .reading-workspace-heading { margin-bottom: 24px; }
 .reading-workspace-title { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-.reading-workspace-title a {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 0 14px; min-height: 44px; margin-bottom: 8px;
-  border: 1px solid var(--ew-border); border-radius: var(--ew-radius-sm);
-  background: var(--ew-surface); color: var(--ew-accent);
-  font-size: 14px; font-weight: 550; text-decoration: none;
-}
-.reading-workspace-title a:hover { background: var(--ew-accent-soft); border-color: var(--ew-accent); }
-.reading-workspace-title .anticon-star { color: var(--ew-warning); }
 .reading-workspace-heading h1 { margin: 0 0 8px; font-size: 28px; line-height: 1.4; }
 .reading-workspace-heading p, .reading-mode-description { color: var(--ew-text-secondary, #64748b); line-height: 1.7; }
 .reading-mode-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--ew-border, #dfe7f2); margin-bottom: 20px; }

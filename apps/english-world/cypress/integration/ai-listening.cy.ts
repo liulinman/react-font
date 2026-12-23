@@ -102,29 +102,68 @@ describe('AI listening persisted journeys', () => {
   it('administrator reads masked configurations, tests both voices and sees persisted usage in the UI',()=>{
     configure();cy.viewport(1280,900);cy.visit('/admin/?section=ai-services');
     cy.contains('h1','AI 服务管理').should('be.visible');
-    cy.get('input[aria-label="deepseek API Key"]').should('have.value','');
-    cy.get('input[aria-label="doubao API Key"]').should('have.value','');
-    cy.contains('section','豆包语音').within(()=>{
-      cy.contains('button','测试连接').click();
-      cy.contains('可用').should('be.visible');
-    });
+    cy.contains('[role=tab]','服务概览').should('have.attr','aria-selected','true');
+    const checkKey = (provider: 'deepseek' | 'doubao') => {
+      const name = provider === 'deepseek' ? 'DeepSeek' : '豆包语音';
+      cy.get(`button[aria-label="配置${name}"]`).click();
+      cy.get('[role=dialog]').should('have.length',1).within(()=>{
+        cy.get(`input[aria-label="${provider} API Key"]`).should('be.visible').and('have.value','');
+        cy.contains('已配置 ••••••••').should('be.visible');
+        cy.contains('button',/取\s*消/).click();
+      });
+      cy.get('[role=dialog]').should('not.exist');
+    };
+    checkKey('deepseek');
+    checkKey('doubao');
+    cy.intercept('POST','**/admin/ai-services/doubao/test').as('testVoices');
+    cy.contains('button','测试常规音色').click();
+    cy.wait('@testVoices').its('response.body.data.ok').should('eq',true);
+    cy.get('section[aria-label="常规语音"]').should('contain.text','可用');
+    cy.get('audio[aria-label="主音色试听"]').should('be.visible');
+    cy.get('audio[aria-label="第二音色试听"]').should('be.visible');
     cy.get('audio').should('have.length',2);
-    cy.reload();cy.get('input[aria-label="doubao API Key"]').should('have.value','');
+    cy.reload();
+    checkKey('doubao');
     cy.get('body').should('not.contain.text','fixture-only-ai-key');
     cy.screenshot('ai-services-management-masked',{capture:'fullPage'});
+    cy.contains('[role=tab]','今日用量').click();
+    cy.contains('table[aria-label="今日用量"] tbody tr','豆包语音').within(()=>{
+      cy.get('td').first().should('have.text','2');
+      cy.contains('td',/^[1-9][\d,]* 字符$/).should('be.visible');
+    });
+    cy.contains('table[aria-label="今日用量"] tbody tr','DeepSeek').find('td').should('contain.text','0 Token');
   });
   it('administrator saves visible limits including unlimited daily characters and refreshes persisted configuration',()=>{
     configure();cy.viewport(1280,1000);cy.visit('/admin/?section=ai-services');
-    cy.get('input[aria-label="DeepSeek 每用户每服务每日字符"]').clear().type('0');
+    cy.contains('[role=tab]','使用限制').click();
+    const tokenLimit = 'input[aria-label^="DeepSeek"][aria-label$="每用户每服务每日 Token"]';
+    cy.contains('label','每日 Token').should('be.visible');
+    cy.get(tokenLimit).clear().type('0');
     cy.get('input[aria-label="DeepSeek 每用户每服务每日请求"]').clear().type('500');
+    cy.contains('[role=tab]','今日用量').click();
+    cy.get('table[aria-label="今日用量"]').should('be.visible');
+    cy.contains('[role=tab]','使用限制').click();
+    cy.get(tokenLimit).should('have.value','0');
+    cy.get('input[aria-label="DeepSeek 每用户每服务每日请求"]').should('have.value','500');
     cy.intercept('PUT','**/admin/ai-services/limits/deepseek').as('saveLimits');
-    cy.contains('button','保存DeepSeek限制').click();cy.wait('@saveLimits').its('response.statusCode').should('eq',200);
-    cy.contains('DeepSeek使用限制已保存').should('be.visible');
-    cy.reload();cy.get('input[aria-label="DeepSeek 每用户每服务每日字符"]').should('have.value','0');
+    cy.contains('button','保存DeepSeek限制').click();
+    cy.wait('@saveLimits').then(({request,response})=>{
+      expect(response?.statusCode).eq(200);
+      expect(request.body.tokensPerDay).eq(0);
+      expect(request.body).not.to.have.property('charactersPerDay');
+    });
+    cy.get('[role=tabpanel]:visible').contains('DeepSeek使用限制已保存').should('be.visible');
+    cy.reload();cy.contains('[role=tab]','使用限制').click();
+    cy.get(tokenLimit).should('have.value','0');
     cy.get('input[aria-label="DeepSeek 每用户每服务每日请求"]').should('have.value','500');
     cy.contains('已保存的配置').should('be.visible');
     cy.get('input[aria-label="豆包语音 每用户每服务每日字符"]').should('have.value','30000');
-    cy.request('/api/admin/ai-services').its('body.data.providerLimits').should(value=>{expect(value.deepseek.charactersPerDay).eq(0);expect(value.doubao.charactersPerDay).eq(30000);});
+    cy.request('/api/admin/ai-services').its('body.data.providerLimits').should(value=>{
+      expect(value.deepseek.tokensPerDay).eq(0);
+      expect(value.deepseek).not.to.have.property('charactersPerDay');
+      expect(value.doubao.charactersPerDay).eq(30000);
+      expect(value.doubao).not.to.have.property('tokensPerDay');
+    });
     cy.screenshot('ai-services-editable-limits',{capture:'fullPage'});
   });
 

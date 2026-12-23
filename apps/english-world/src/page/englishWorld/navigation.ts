@@ -6,11 +6,13 @@ const READING_PRACTICES_PATH = "/englishWorld/reading-practices";
 export const READING_NAV = {
   readingAssigned: CLASSROOM_ENABLED ? { label: "老师发的题", search: "" } : undefined,
   readingPersonal: { label: CLASSROOM_ENABLED ? "自己出的题" : "自主练习", search: "?mode=practice&source=personal" },
+  readingFavorites: { label: "好题收藏", search: "?mode=practice&source=personal&view=favorites" },
   readingExam: { label: "雅思考试", search: "?mode=exam&source=personal" },
 };
 
 export function getReadingNavKey(params: URLSearchParams): keyof typeof READING_NAV {
   if (params.get("mode") === "exam") return "readingExam";
+  if (params.get("view") === "favorites") return "readingFavorites";
   if (!CLASSROOM_ENABLED) return "readingPersonal";
   const source = params.get("source");
   return source !== null && source !== "assigned" ? "readingPersonal" : "readingAssigned";
@@ -108,13 +110,11 @@ export function getPathForNav(key: string): string {
   if (normalizedKey === "ieltsListening") return "/englishWorld/ielts-listening";
   if (normalizedKey === "aiListening") return "/englishWorld/ai-listening";
 
-  if (normalizedKey === "intensiveReading") return "/englishWorld/intensive-reading";
   if (normalizedKey === "readingPractices") return READING_PRACTICES_PATH;
-  if (normalizedKey === "readingAssigned" || normalizedKey === "readingPersonal" || normalizedKey === "readingExam") {
+  if (normalizedKey === "readingAssigned" || normalizedKey === "readingPersonal" || normalizedKey === "readingExam" || normalizedKey === "readingFavorites") {
     return READING_PRACTICES_PATH + (READING_NAV[normalizedKey]?.search ?? "");
   }
 
-  if (normalizedKey === "wordBooks") return "/englishWorld/word-books";
 
   if (normalizedKey === "knowledgeNotes") return "/englishWorld/knowledge-notes";
 

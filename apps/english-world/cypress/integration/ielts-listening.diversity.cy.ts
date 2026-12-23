@@ -1,3 +1,4 @@
+import { assertZoomPreservesMarkers } from './ielts-listening-controls';
 import {loginTestAccount} from './login-test-account';
 
 // Real local HTTP/MySQL and browser, external AI/voice double: no language-quality claim.
@@ -8,7 +9,8 @@ describe('IELTS original material diversity',()=>{
     // Explicit bulk-test throughput for the isolated supplier double, never real-provider acceptance.
     for(const provider of ['deepseek','doubao']){
       cy.request('PUT',`/api/admin/ai-services/${provider}`,{enabled:true,apiKey:'fixture-only-ai-key'});
-      cy.request('PUT',`/api/admin/ai-services/limits/${provider}`,{charactersPerDay:1000000,requestsPerMinute:100});
+      const daily = provider === 'deepseek' ? {tokensPerDay:1000000} : {charactersPerDay:1000000};
+      cy.request('PUT',`/api/admin/ai-services/limits/${provider}`,{...daily,requestsPerMinute:100});
     }
     cy.viewport(1440,900);
   });
@@ -38,7 +40,7 @@ describe('IELTS original material diversity',()=>{
       cy.screenshot(`diverse-map-${width}`,{capture:'viewport'});
     }
     cy.get('select[aria-label^="第"]').first().select('B').should('have.value','B');
-    cy.contains('button','放大地图').click();cy.contains('button','复位').click();
+    assertZoomPreservesMarkers();
     cy.get('select[aria-label^="第"]').first().should('have.value','B');
   });
   it('AC15 renders classified tables and ordered stages with persistent usable answer fields',()=>{

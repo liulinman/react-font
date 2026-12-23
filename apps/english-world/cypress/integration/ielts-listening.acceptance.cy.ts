@@ -1,3 +1,4 @@
+import { answer, exerciseCampusQuestions } from './ielts-listening-controls';
 import { loginTestAccount } from './login-test-account';
 
 // Real isolated HTTP/MySQL + local vendor double. These original fixtures test
@@ -28,7 +29,6 @@ const originalPaper = () => {
   };
 };
 
-const answer = (id: number) => cy.get(`#ielts-answer-${id}`);
 const listWords = () => cy.request('POST', '/api/english/filterWordList', { page: 1, pageSize: 200 });
 const completeWordFields = () => {
   cy.get('.ant-modal #englishLevel').closest('.ant-select').find('.ant-select-selector').click();
@@ -93,30 +93,7 @@ describe('IELTS listening acceptance boundaries', {scrollBehavior: 'center'}, ()
 
   it('AC03 and AC04 preserve text-map positions and support clearing, selection counts and keyboard matching', () => {
     openPaper();
-    answer(1).type('library'); answer(2).type('cafe');
-    cy.get('svg[aria-label="Campus text map 地图"] circle').first().then(marker => {
-      const x = marker.attr('cx'), y = marker.attr('cy');
-      cy.contains('button', '放大地图').click();
-      cy.viewport(1280, 800);
-      cy.get('svg[aria-label="Campus text map 地图"] circle').first().should('have.attr', 'cx', x).and('have.attr', 'cy', y);
-      answer(1).should('have.value', 'library').clear().type('sports hall').should('have.value', 'sports hall').clear().type('library');
-      cy.contains('button', '复位').click(); cy.viewport(1440, 900);
-      cy.get('svg[aria-label="Campus text map 地图"] circle').first().should('have.attr', 'cx', x).and('have.attr', 'cy', y);
-    });
-    answer(3).select('A').select('B').should('have.value', 'B').select('').should('have.value', '');
-    // Real browser key events exercise the native select fallback, not synthetic change handlers.
-    answer(3).focus(); cy.press('a'); cy.press(Cypress.Keyboard.Keys.TAB); answer(3).should('have.value', 'A');
-    cy.contains('section', 'What to bring').within(() => {
-      cy.contains('需选 2 个不同选项；仅有 2 个答题位，不能超选。').should('be.visible');
-      cy.get('select').should('have.length', 2);
-      answer(4).select('A'); answer(5).select('A'); cy.get('[role="status"]').should('contain', '存在重复选项'); answer(5).select('B');
-    });
-    answer(6).select('A'); answer(7).select('A');
-    cy.contains('本组各选项不可重复使用，请检查重复答案。').should('be.visible');
-    answer(7).focus(); cy.press('b'); cy.press(Cypress.Keyboard.Keys.TAB); answer(7).should('have.value', 'B');
-    answer(8).select('A'); answer(9).focus(); cy.press('a'); cy.press(Cypress.Keyboard.Keys.TAB); answer(9).should('have.value', 'A');
-    cy.contains('section', 'Shared courses').should('contain', '选项可重复使用');
-    answer(10).type('observatory');
+    exerciseCampusQuestions();
     cy.contains('button', '检查并交卷').click(); cy.contains('还有 0 题未答').should('be.visible'); cy.contains('button', '确认交卷').click();
     cy.contains('h2', '本次结果 10 / 10').should('be.visible');
   });
@@ -292,7 +269,7 @@ describe('IELTS listening acceptance boundaries', {scrollBehavior: 'center'}, ()
   });
 
   it('AC09 freezes the last unsaved deadline input across a real submit outage and marks an unverifiable late snapshot abnormal', {defaultCommandTimeout: 15000, requestTimeout: 120000, responseTimeout: 120000}, () => {
-    cy.visit('/englishWorld/ielts-listening'); cy.get('.ielts-setup-fields select').eq(1).select('simulation');
+    cy.visit('/englishWorld/ielts-listening'); cy.get('.ielts-mode select').select('simulation');
     cy.contains('.ielts-records li', 'Original UI acceptance tour').contains('button', '开始作答').click();cy.contains('button', '开始听力').should('be.enabled').click();
     answer(1).type('library');cy.contains('已保存', {timeout: 15000}).should('exist');
     cy.contains('.ielts-session-status', '检查时间', {timeout: 30000}).should('exist');

@@ -22,7 +22,7 @@ import { LearningPreviewPanel } from "./LearningPreviewPanel";
 import "../learning.css";
 
 export interface LearningWordScope {
-  kind: "selection" | "current_filter";
+  kind: "selection" | "current_filter" | "daily";
   wordIds: number[];
   count: number;
   masteryFilterLabel: string;
@@ -196,7 +196,7 @@ function LearningSetup({
           <strong>本次 {scope.count} 个词</strong>
           <span>{scope.masteryFilterLabel}</span>
           <span>
-            {scope.kind === "selection" ? "范围：手动选择" : "范围：当前筛选结果"}
+            范围：{{ selection: "手动选择", current_filter: "当前筛选结果", daily: "今日推荐" }[scope.kind]}
           </span>
           {excludedWordIds.length > 0 ? (
             <>

@@ -28,7 +28,7 @@ type Section = "ielts-listening" | "product-requirements" | "ai-services" | "pra
 const sections = [
   { key: "product-requirements" as const, label: "产品需求", icon: <HistoryOutlined />, description: "按功能追溯 PRD、Spec、测试用例与历史验收证据。" },
   { key: "ielts-listening" as const, label: "雅思听力材料", icon: <ScheduleOutlined />, description: "校验、准备和发布原创听力材料。" },
-  { key: "ai-services" as const, label: "AI 服务管理", icon: <ScheduleOutlined />, description: "配置 DeepSeek 与豆包，管理音色、连接和用量。" },
+  { key: "ai-services" as const, label: "AI 服务管理", icon: <ScheduleOutlined />, description: "查看账户余额，管理模型、配音和用量。" },
   ...(CLASSROOM_ENABLED ? [{ key: "practices" as const, label: "阅读练习", icon: <ScheduleOutlined />, description: "创建和发布练习，跟进学生完成情况。" }] : []),
   { key: "users" as const, label: "用户管理", icon: <TeamOutlined />, description: "查找用户，查看账号状态并管理访问权限。" },
   { key: "announcements" as const, label: "公告发布", icon: <SendOutlined />, description: "发布学习提醒和公告，将内容发送给合适的用户。" },

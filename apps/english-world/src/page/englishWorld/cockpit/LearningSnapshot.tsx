@@ -1,34 +1,62 @@
-import type { DailyCoachSummary } from "../types/learning";
+import { ArrowRightOutlined } from "@ant-design/icons";
+import { Link } from "react-router-dom";
+import type { DailyCoachSummary, MemoryMapOverview } from "../types/learning";
+import { getLevelLabel } from "../utils/wordLabels";
 
 type LearningSnapshotProps = {
   summary: DailyCoachSummary;
+  memory?: MemoryMapOverview | null;
 };
 
-export function LearningSnapshot({ summary }: LearningSnapshotProps) {
+export function LearningSnapshot({ summary, memory }: LearningSnapshotProps) {
+  const attempts = memory?.streakLikeStats.recentSessions;
   const metrics = [
-    { label: "词库总量", value: summary.totalWords },
-    { label: "今日新增", value: summary.todayNewWords },
-    { label: "近期正确率", value: `${summary.reciteAccuracy}%` },
+    { label: "词库总量", value: summary.totalWords.toLocaleString("zh-CN") },
+    { label: "今日新增", value: summary.todayNewWords.toLocaleString("zh-CN") },
+    {
+      label: "近 7 天正确率",
+      value: attempts === 0 || (!attempts && !summary.reciteAccuracy)
+        ? "—"
+        : `${summary.reciteAccuracy}%`,
+    },
   ];
+  const levels = summary.levelDistribution.length
+    ? summary.levelDistribution
+    : memory?.levels ?? [];
+  const total = levels.reduce((count, item) => count + item.count, 0);
 
   return (
-    <section
-      className="learning-snapshot"
-      aria-label="学习概览"
-      role="region"
-    >
-      <div className="learning-snapshot-heading">
-        <span>学习概览</span>
-        <strong>保持节奏</strong>
-      </div>
-      <div className="learning-snapshot-metrics">
-        {metrics.map((metric) => (
-          <div className="learning-snapshot-metric" key={metric.label}>
-            <strong>{metric.value}</strong>
-            <span>{metric.label}</span>
+    <section className="ew-today-panel ew-today-snapshot" aria-label="学习概览">
+      <h2>学习概览</h2>
+      <dl>
+        {metrics.map(({ label, value }) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
           </div>
         ))}
-      </div>
+      </dl>
+      {total > 0 && (
+        <div className="ew-today-distribution">
+          <h3>掌握程度</h3>
+          <div className="ew-today-bar" aria-hidden>
+            {levels.map(({ level, count }) => (
+              <span key={level} data-level={level} style={{ flexGrow: count }} />
+            ))}
+          </div>
+          <ul>
+            {levels.map(({ level, count }) => (
+              <li key={level}>
+                <i data-level={level} aria-hidden />
+                <span>{getLevelLabel(level).label}</span>
+                <strong>{count.toLocaleString("zh-CN")}</strong>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {memory === null && <p role="status">记忆地图暂不可用</p>}
+      <Link to="/englishWorld/memory-map">查看记忆地图<ArrowRightOutlined aria-hidden /></Link>
     </section>
   );
 }

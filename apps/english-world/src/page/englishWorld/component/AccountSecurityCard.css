@@ -1,47 +1,81 @@
 .account-security form {
-  max-width: 400px;
-  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 16px;
+  margin-top: 18px;
+  margin-inline-start: 28px;
 }
+
+.account-security form > :not(.account-security-field) {
+  grid-column: 1 / -1;
+}
+
 .account-security button:focus-visible,
 .account-security input:focus-visible {
-  outline: 3px solid #1979ac;
-  outline-offset: 3px;
+  outline: 2px solid var(--ew-accent);
+  outline-offset: 2px;
 }
-.account-security-field {
-  margin-bottom: 18px;
-}
+
 .account-security-field label {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 550;
-  margin-bottom: 8px;
+  margin-bottom: 7px;
 }
+
 .account-security-input {
   position: relative;
 }
+
 .account-security-input input {
+  box-sizing: border-box;
   width: 100%;
-  height: 45px;
-  padding: 10px 65px 10px 13px;
-  border: 1px solid #d5dfe6;
-  border-radius: 7px;
+  height: 46px;
+  padding: 0 48px 0 12px;
+  color: var(--ew-text);
+  border: 1px solid var(--ew-border);
+  border-radius: 8px;
+  background: var(--ew-surface);
   font: inherit;
+  font-size: 16px;
 }
+
 .account-security-input button {
   position: absolute;
   cursor: pointer;
   border: 0;
-  top: 0;
-  right: 5px;
-  height: 45px;
-  padding: 0 10px;
+  inset-block-start: 1px;
+  inset-inline-end: 1px;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
   background: transparent;
-  color: #3e6883;
-  font-size: 12px;
+  color: var(--ew-text-secondary);
+  font-size: 18px;
 }
-.account-security [role="alert"] {
-  background: #fff2ee;
-  color: #974633;
+
+.account-security-input button:hover {
+  color: var(--ew-accent);
+  background: var(--ew-accent-soft);
+}
+
+.account-security [role="status"] {
+  margin-top: 10px;
+  color: var(--ew-success);
+}
+
+.account-security [role="alert"],
+.settings-dialog [role="alert"] {
+  margin: 12px 0 0;
+  background: color-mix(in srgb, var(--ew-danger) 8%, transparent);
+  color: var(--ew-danger);
   padding: 12px 14px;
-  border-radius: 7px;
+  border-radius: 8px;
+}
+
+@container (max-width: 700px) {
+  .account-security form {
+    grid-template-columns: minmax(0, 420px);
+    margin-inline-start: 0;
+  }
 }

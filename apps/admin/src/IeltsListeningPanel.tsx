@@ -1,16 +1,32 @@
 import { useEffect, useRef, useState } from "react";
 import { Alert, Button, Input, Space, Table, Tag } from "antd";
 import { getApiBaseUrl } from "@font/api";
+import { fullPaperProgress } from "@font/ui";
 type Material = {
   id: string;
   title: string;
   source: string;
   status: string;
   visibility: string;
+  reviewedParts?: number;
   completedParts: number;
   requestedParts: number[];
+  generationExhausted?: boolean;
+  canResume?: boolean;
   error?: string;
+  audioProgress?: { completed: number; total: number; retryAfterMs: number };
 };
+function waitForSpeechQuota(delayMs: number, signal: AbortSignal) {
+  return new Promise<void>((resolve) => {
+    const finish = () => {
+      window.clearTimeout(timer);
+      signal.removeEventListener("abort", finish);
+      resolve();
+    };
+    const timer = window.setTimeout(finish, delayMs);
+    signal.addEventListener("abort", finish, { once: true });
+  });
+}
 async function api<T>(path: string, body?: unknown): Promise<T> {
   const r = await fetch(`${getApiBaseUrl()}/admin/ielts-listening${path}`, {
     credentials: "include",
@@ -30,28 +46,53 @@ export function IeltsListeningPanel() {
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const [revisionOf, setRevisionOf] = useState<string | null>(null);
+  const [progress, setProgress] = useState("");
+  const lifetime = useRef<AbortController | null>(null);
   const refresh = async () => setItems(await api<Material[]>("/materials"));
   useEffect(() => {
+    const controller = new AbortController();
+    lifetime.current = controller;
     void api<Material[]>("/materials").then(items=>setItems(items)).catch(e=>setError(e.message));
+    return () => controller.abort();
   }, []);
   const run = async (fn: () => Promise<unknown>) => {
     setBusy(true);
     setError("");
     try {
       await fn();
-      await refresh();
+      if (!lifetime.current?.signal.aborted) await refresh();
     } catch (e) {
+      if (lifetime.current?.signal.aborted) return;
       setError(e instanceof Error ? e.message : "操作失败");
       await refresh().catch(() => {});
     } finally {
       setBusy(false);
+      setProgress("");
     }
   };
   const prepare = async (m: Material) => {
+    const signal = lifetime.current?.signal;
+    if (!signal) return;
     let current = m;
     const retryUid = m.status === "failed" ? crypto.randomUUID() : undefined;
-    while (current.status !== "ready")
+    while (!signal.aborted && current.status !== "ready" && !current.generationExhausted) {
+      const audio = current.audioProgress;
+      const stage = fullPaperProgress(current)?.active ?? (audio
+        ? `本部分配音已完成 ${audio.completed}/${audio.total} 段`
+        : `已完成 ${current.completedParts}/${m.requestedParts.length} 部分，正在准备材料和配音`);
+      const summary = `${m.title} · ${stage}`;
+      if (audio && audio.retryAfterMs > 0) {
+        setProgress(`${summary}，已达分钟请求上限，约 ${Math.ceil(audio.retryAfterMs / 1000)} 秒后自动继续。`);
+        await waitForSpeechQuota(audio.retryAfterMs, signal);
+        if (signal.aborted) return;
+      }
+      setProgress(`${summary}…`);
       current = await api<Material>(`/materials/${m.id}/prepare`, { retryUid });
+      if (signal.aborted) return;
+      const prepared = current;
+      setItems((list) => list.map((item) => item.id === m.id ? { ...item, ...prepared } : item));
+      if (current.status === "failed") throw new Error(current.error || "材料准备失败，请重试");
+    }
   };
   return (
     <section>
@@ -60,6 +101,7 @@ export function IeltsListeningPanel() {
         个人生成材料不会自动公开。管理员可复核后发布或停用；历史作答保留原版本。
       </p>
       {error && <Alert type="error" showIcon message={error} />}
+      {progress && <p role="status">{progress}</p>}
       <Space style={{ marginBottom: 16 }}>
         <Button loading={busy} onClick={() => run(refresh)}>
           刷新材料
@@ -77,9 +119,9 @@ export function IeltsListeningPanel() {
               <>
                 <strong>{v}</strong>
                 <p>
-                  {m.source} · {m.completedParts}/{m.requestedParts.length} 部分
+                  {m.source} · {fullPaperProgress(m)?.summary ?? `${m.completedParts}/${m.requestedParts.length} 部分`}
                 </p>
-                {m.error && <p>{m.error}</p>}
+                {m.generationExhausted ? <p>本材料的生成次数已达上限。</p> : m.error && <p>{m.error}</p>}
               </>
             ),
           },
@@ -91,7 +133,7 @@ export function IeltsListeningPanel() {
                   ? m.visibility === "public"
                     ? "已发布"
                     : "待发布"
-                  : m.status}
+                  : m.status === "failed" ? "准备失败" : m.status === "preparing" ? "准备中" : "待准备"}
               </Tag>
             ),
           },
@@ -108,8 +150,11 @@ export function IeltsListeningPanel() {
                   })}>创建修订</Button>
                 )}
                 {m.status !== "ready" ? (
-                  <Button disabled={busy} onClick={() => run(() => prepare(m))}>
-                    准备并配音
+                  <Button
+                    disabled={busy || m.generationExhausted || (m.status === "preparing" && !m.canResume)}
+                    onClick={() => run(() => prepare(m))}
+                  >
+                    {m.status === "failed" ? "重试准备" : "准备并配音"}
                   </Button>
                 ) : (
                   <Button
@@ -137,7 +182,11 @@ export function IeltsListeningPanel() {
       }}>取消修订</Button>}
       <p>
         粘贴包含 title、sections 的材料包。每部分10个题位；需要
-        transcript、题干、评分键和答案证据，地图题另需结构化图示。启用腾讯语音后，Part 1 和 Part 3 的导入材料需提供与原文一致的双人 turns 才使用腾讯配音；缺少双人台词时沿用豆包。合成会消耗用量。仅导入有权使用的原创内容。
+        transcript、题干、评分键和答案证据，地图题另需结构化图示。仅导入有权使用的原创内容。
+      </p>
+      <p>
+        整卷的四个部分全部审核通过后才会开始配音。配音使用豆包 3.0 英式英语，合成会消耗豆包用量。Part 1 和 Part 3 提供与原文一致的双人
+        turns 时，由 Tobias（A）和 Stokie（B）分别朗读。缺少 turns 时，以及 Part 2 和 Part 4，使用单人朗读。
       </p>
       <label htmlFor="ielts-import-json">材料包 JSON</label>
       <Input.TextArea

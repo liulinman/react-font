@@ -35,7 +35,7 @@ export function applyWordLevelUpdates(
   });
 }
 
-export function useWordList(initialPageSize = 10) {
+export function useWordList(initialPageSize = 10, enabled = true) {
   const [wordList, setWordList] = useState<WordList[]>([]);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [loading, setLoading] = useState(false);
@@ -52,6 +52,7 @@ export function useWordList(initialPageSize = 10) {
   const { page, pageSize, filters, revision } = queryState;
 
   useEffect(() => {
+    if (!enabled) return;
     let active = true;
     const controller = new AbortController();
     const cacheKey = JSON.stringify({ filters, page, pageSize, revision });
@@ -115,7 +116,7 @@ export function useWordList(initialPageSize = 10) {
       active = false;
       controller.abort();
     };
-  }, [filters, page, pageSize, revision]);
+  }, [enabled, filters, page, pageSize, revision]);
 
   const search = useCallback(async (filters: Record<string, unknown>) => {
     pageCacheRef.current.clear();

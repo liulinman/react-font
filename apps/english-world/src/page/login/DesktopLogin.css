@@ -1,0 +1,330 @@
+/* The installed app and mobile routes keep their original login surface. */
+.desktop-login {
+  --login-link: color-mix(in srgb, var(--ew-accent) 85%, var(--ew-text));
+  display: grid;
+  place-items: center;
+  padding: clamp(20px, 4vw, 56px);
+  min-height: 100vh;
+  min-height: 100svh;
+  color: var(--ew-text);
+  background: var(--ew-page-bg);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.desktop-login *,
+.desktop-login {
+  box-sizing: border-box;
+}
+
+.desktop-login .site-header {
+  display: none;
+}
+
+.desktop-login .workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(392px, 1.06fr);
+  width: min(100%, 990px);
+  background: var(--ew-surface);
+  border: 1px solid var(--ew-border);
+  border-radius: var(--ew-radius-lg, 14px);
+  box-shadow: var(--ew-shadow-soft);
+}
+
+.desktop-login .companion {
+  position: relative;
+  display: grid;
+  grid-column: 1;
+  grid-row: 1;
+  place-items: center;
+  background: linear-gradient(155deg, #c1e4fa 1%, #e4f4fe 46%, #fff4e3 82%, #ffdfbb);
+  border-radius: inherit;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  overflow: hidden;
+}
+
+.desktop-login .brand-art {
+  display: block;
+  width: min(78%, 348px);
+  height: auto;
+}
+
+.desktop-login .form-column {
+  min-width: 0;
+  align-self: center;
+  padding-block: clamp(28px, 3.6vw, 48px);
+  margin-inline: clamp(28px, 4.8vw, 64px);
+}
+
+.desktop-login button,
+.desktop-login input {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+}
+
+.desktop-login button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.desktop-login button:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.desktop-login button:focus-visible,
+.desktop-login a:focus-visible {
+  outline: 2px solid var(--ew-accent);
+  outline-offset: 2px;
+}
+
+.desktop-login .switcher {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  background: var(--ew-page-bg);
+  border-radius: 11px;
+  margin-bottom: 24px;
+}
+
+.desktop-login .switcher button {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ew-text-secondary);
+}
+
+.desktop-login .switcher button.active {
+  background: var(--ew-surface);
+  box-shadow: 0 1px 4px #142e551a;
+  color: var(--login-link);
+  font-weight: 650;
+}
+
+.desktop-login .back,
+.desktop-login .link-button {
+  color: var(--login-link);
+  font-size: 14px;
+}
+
+.desktop-login .back {
+  margin-bottom: 14px;
+}
+
+.desktop-login :is(.back, .link-button):hover {
+  text-decoration: underline;
+}
+
+.desktop-login h1 {
+  margin: 0;
+  color: var(--ew-text);
+  font-size: clamp(25px, 2.2vw, 29px);
+  line-height: 1.35;
+  font-weight: 680;
+  outline: none;
+}
+
+.desktop-login .subtitle {
+  margin: 6px 0 24px;
+  color: var(--ew-text-secondary);
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.desktop-login .field {
+  position: relative;
+  margin-bottom: 18px;
+}
+
+.desktop-login .field label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 14px;
+  font-weight: 550;
+}
+
+.desktop-login .field > .link-button {
+  position: absolute;
+  right: 0;
+  top: -11px;
+  font-size: 13px;
+}
+
+.desktop-login .field input {
+  width: 100%;
+  height: 46px;
+  padding: 0 13px;
+  border: 1px solid color-mix(in srgb, var(--ew-border) 78%, var(--ew-text-secondary));
+  background-color: var(--ew-surface);
+  font-size: 16px;
+}
+
+.desktop-login .field input:focus {
+  border-color: var(--ew-accent);
+  outline: 3px solid color-mix(in srgb, var(--ew-accent) 15%, transparent);
+}
+
+.desktop-login .input-wrap {
+  position: relative;
+}
+
+.desktop-login .input-wrap input {
+  padding-right: 50px;
+}
+
+.desktop-login .eye,
+.desktop-login .refresh {
+  color: var(--ew-text-secondary);
+  font-size: 18px;
+}
+
+.desktop-login .eye {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+}
+
+.desktop-login :is(.eye, .refresh):hover:not(:disabled) {
+  color: var(--login-link);
+  background: var(--ew-accent-soft);
+}
+
+.desktop-login .captcha-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px 44px;
+  align-items: center;
+  gap: 8px;
+}
+
+.desktop-login .captcha-image {
+  display: grid;
+  place-items: center;
+  height: 46px;
+  border-radius: 8px;
+  background: var(--ew-page-bg);
+  overflow: hidden;
+  color: var(--ew-text-secondary);
+  font-size: 13px;
+}
+
+.desktop-login .captcha-image img {
+  width: 100%;
+  height: 46px;
+  object-fit: contain;
+}
+
+.desktop-login .refresh {
+  border: 1px solid var(--ew-border);
+  height: 46px;
+}
+
+.desktop-login .field-note,
+.desktop-login .resend-row {
+  margin: -8px 0 16px;
+  color: var(--ew-text-secondary);
+  font-size: 13px;
+}
+
+.desktop-login .resend-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.desktop-login .primary {
+  width: 100%;
+  height: 48px;
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  background: color-mix(in srgb, var(--ew-accent) 89%, #07182b);
+}
+
+.desktop-login .primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ew-accent) 78%, #07182b);
+}
+
+:root[data-theme="dark"] .desktop-login .primary {
+  color: #07182b;
+  background: var(--ew-accent);
+}
+
+:root[data-theme="dark"] .desktop-login .primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ew-accent) 86%, #fff);
+}
+
+.desktop-login .message {
+  font-size: 14px;
+  color: var(--ew-danger);
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.desktop-login .notice {
+  color: var(--ew-success);
+}
+
+.desktop-login .captcha-row + .message {
+  margin: 8px 0 0;
+}
+
+@media (max-width: 700px) {
+  .desktop-login {
+    align-content: center;
+    padding: 18px;
+    gap: 22px;
+  }
+
+  .desktop-login .site-header {
+    display: block;
+  }
+
+  .desktop-login .header-note,
+  .desktop-login .companion {
+    display: none;
+  }
+
+  .desktop-login .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 23px;
+    font-weight: 650;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .desktop-login .brand img {
+    width: 44px;
+    height: 44px;
+  }
+
+  .desktop-login .workspace {
+    display: block;
+    max-width: 460px;
+  }
+
+  .desktop-login .form-column {
+    margin-inline: 0;
+    padding: clamp(16px, 5vw, 28px);
+  }
+
+  .desktop-login .captcha-row {
+    grid-template-columns: minmax(0, 1fr) min(38%, 116px) 44px;
+  }
+}

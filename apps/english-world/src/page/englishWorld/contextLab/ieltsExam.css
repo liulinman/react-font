@@ -489,3 +489,84 @@
   .ielts-exam-panes[data-mobile-pane="passage"] .ielts-exam-questions,
   .ielts-exam-panes[data-mobile-pane="questions"] .ielts-exam-passage { display: none; }
 }
+
+/* The web exam runs in a portal outside the learning workspace. */
+.desktop-reading-exam {
+  --exam-line: #dbe3ed;
+  --exam-ink: #182235;
+  --exam-muted: #53657b;
+  --exam-accent: #2459ce;
+}
+
+.desktop-reading-exam.ielts-exam-contrast {
+  --exam-ink: #fff;
+  --exam-muted: #d4e0e9;
+  --exam-line: #758594;
+}
+
+.desktop-reading-exam :is(button, select, .ielts-exam-review, .ielts-exam-option) {
+  min-height: 44px;
+  border-radius: 8px;
+}
+
+.desktop-reading-exam .ielts-exam-header {
+  border-bottom: 1px solid var(--exam-line);
+}
+
+.desktop-reading-exam:not(.ielts-exam-contrast) :is(.ielts-exam-header, .ielts-exam-footer) {
+  background: #f5f7fb;
+}
+
+.desktop-reading-exam:not(.ielts-exam-contrast) :is(.ielts-exam-status, .ielts-exam-option:has(input:checked)) {
+  background: #eef4ff;
+}
+
+.desktop-reading-exam .ielts-exam-primary {
+  background: var(--exam-accent);
+  border-color: var(--exam-accent);
+}
+
+.desktop-reading-exam .ielts-exam-passage {
+  border-width: 1px;
+}
+
+.desktop-reading-exam .ielts-exam-intro {
+  line-height: 1.75;
+  font-size: 16px;
+}
+
+.desktop-reading-exam .ielts-exam-footer nav button {
+  min-width: 44px;
+}
+
+@media (min-width: 761px) and (max-width: 920px) {
+  .desktop-reading-exam .ielts-exam-panes {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .desktop-reading-exam .ielts-exam-mobile-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 8px 20px;
+    border-bottom: 1px solid var(--exam-line);
+  }
+
+  .desktop-reading-exam .ielts-exam-mobile-tabs button {
+    flex: 1;
+  }
+
+  .desktop-reading-exam .ielts-exam-mobile-tabs button[aria-pressed="true"] {
+    font-weight: 600;
+    background: var(--exam-accent);
+    border-color: var(--exam-accent);
+    color: white;
+  }
+
+  .desktop-reading-exam .ielts-exam-tools > strong,
+  .desktop-reading-exam .ielts-exam-split-control,
+  .desktop-reading-exam .ielts-exam-panes[data-mobile-pane="passage"] .ielts-exam-questions,
+  .desktop-reading-exam .ielts-exam-panes[data-mobile-pane="questions"] .ielts-exam-passage {
+    display: none;
+  }
+}

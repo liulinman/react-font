@@ -16,6 +16,7 @@ import { MemoryRouter, useLocation, useNavigate } from "react-router-dom";
 import { message } from "antd";
 import type { WordList } from "@/server/word/word.type";
 import EnglishWorld from "./EnglishWorld";
+import * as reviewDownload from "./wordReview/reviewDownloadApi";
 
 const { requestMock, tablePropsMock } = vi.hoisted(() => ({
   requestMock: vi.fn(),
@@ -176,6 +177,9 @@ describe("EnglishWorld ToC routing", () => {
     ).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "AI 查词" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "记忆地图" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "下载单词" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "更多工具" })).not.toBeInTheDocument();
+    expect(screen.queryByText("制作复习手册")).not.toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "中文" })).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "英文" })).toBeInTheDocument();
     expect(screen.queryByText("Mock Cockpit")).not.toBeInTheDocument();
@@ -186,6 +190,33 @@ describe("EnglishWorld ToC routing", () => {
     expect(screen.getAllByText("音标").length).toBeGreaterThan(0);
     expect(screen.getAllByText("类型").length).toBeGreaterThan(0);
     expect(screen.getAllByText("掌握程度").length).toBeGreaterThan(0);
+  });
+
+  it("opens a download preview directly for selected words", async () => {
+    const user = userEvent.setup();
+    requestMock.mockResolvedValue({ list: makeWordList(2), total: 2, totalPages: 1 });
+    const preview = vi.spyOn(reviewDownload, "previewReview").mockResolvedValue({
+      count: 1, rows: [["word-2", "示例释义", "线索"]], revision: "1",
+    });
+    try {
+      render(
+        <MemoryRouter initialEntries={["/englishWorld/words"]}>
+          <EnglishWorld />
+        </MemoryRouter>,
+      );
+
+      await user.click(await screen.findByRole("checkbox", { name: "选择 word-2" }));
+      expect(preview).not.toHaveBeenCalled();
+      await user.click(screen.getByRole("button", { name: "下载单词" }));
+      const dialog = await screen.findByRole("dialog", { name: "下载单词" });
+      expect(await within(dialog).findByText("示例释义")).toBeInTheDocument();
+      expect(preview).toHaveBeenCalledWith(
+        { scope: "selected", ids: [2] },
+        expect.any(AbortSignal),
+      );
+    } finally {
+      preview.mockRestore();
+    }
   });
 
   it("opens mixed-memory setup only from an explicit word selection", async () => {
@@ -1137,7 +1168,8 @@ describe("EnglishWorld ToC routing", () => {
 
     const dialog = screen.getByRole("dialog", { name: "生成语境练习" });
     expect(within(dialog).getByText("已选 3/20")).toBeInTheDocument();
-    await user.click(within(dialog).getByText("GPT-5.6"));
+    expect(within(dialog).queryByText("生成模型")).not.toBeInTheDocument();
+    expect(within(dialog).queryByText(/GPT/i)).not.toBeInTheDocument();
     const band = within(dialog).getByRole("spinbutton", {
       name: "雅思分数等级",
     });
@@ -1160,7 +1192,7 @@ describe("EnglishWorld ToC routing", () => {
         sourceType: "custom",
         words: ["word-1", "word-2", "word-3"],
         ieltsBand: 7.5,
-        modelProvider: "gpt",
+        modelProvider: "deepseek",
       },
       __responseType: undefined,
     });
@@ -1204,7 +1236,11 @@ describe("EnglishWorld ToC routing", () => {
     await user.click(screen.getByRole("button", { name: "全选当前页" }));
     await user.click(screen.getByRole("button", { name: "生成语境题" }));
     const dialog = screen.getByRole("dialog", { name: "生成语境练习" });
-    await user.click(within(dialog).getByText("GPT-5.6"));
+    const band = within(dialog).getByRole("spinbutton", {
+      name: "雅思分数等级",
+    });
+    await user.clear(band);
+    await user.type(band, "7.5");
     await user.click(within(dialog).getByRole("button", { name: "开始生成" }));
 
     await waitFor(() => {
@@ -1212,9 +1248,7 @@ describe("EnglishWorld ToC routing", () => {
     });
     expect(screen.getByRole("dialog", { name: "生成语境练习" })).toBeVisible();
     expect(screen.getByText("已选 3/20")).toBeInTheDocument();
-    expect(screen.getByText("GPT-5.6").closest(".ant-segmented-item")).toHaveClass(
-      "ant-segmented-item-selected",
-    );
+    expect(band).toHaveValue("7.5");
   });
 
   it("keeps the batch modal open when Escape is pressed during a failed creation", async () => {
@@ -1245,7 +1279,11 @@ describe("EnglishWorld ToC routing", () => {
     await user.click(screen.getByRole("button", { name: "全选当前页" }));
     await user.click(screen.getByRole("button", { name: "生成语境题" }));
     const dialog = screen.getByRole("dialog", { name: "生成语境练习" });
-    await user.click(within(dialog).getByText("GPT-5.6"));
+    const band = within(dialog).getByRole("spinbutton", {
+      name: "雅思分数等级",
+    });
+    await user.clear(band);
+    await user.type(band, "7.5");
     await user.click(within(dialog).getByRole("button", { name: "开始生成" }));
 
     await waitFor(() => {
@@ -1268,9 +1306,7 @@ describe("EnglishWorld ToC routing", () => {
     expect(screen.getByRole("dialog", { name: "生成语境练习" })).toBeVisible();
     expect(screen.getByText("已选 3/20")).toBeInTheDocument();
     expect(screen.getByText("已选 3 项")).toBeInTheDocument();
-    expect(screen.getByText("GPT-5.6").closest(".ant-segmented-item")).toHaveClass(
-      "ant-segmented-item-selected",
-    );
+    expect(band).toHaveValue("7.5");
   });
 
   it("blocks context generation while a batch mastery update is in flight", async () => {

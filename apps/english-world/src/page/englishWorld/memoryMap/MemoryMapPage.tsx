@@ -1,25 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { Button, Empty, Progress, Tag, Typography } from "antd";
-import {
-  ArrowRightOutlined,
-  BulbOutlined,
-  CheckCircleOutlined,
-  ExperimentOutlined,
-  FieldTimeOutlined,
-  EyeOutlined,
-} from "@ant-design/icons";
-import { useNavigate } from "react-router-dom";
+import { Button } from "antd";
+import { ArrowLeftOutlined, ReloadOutlined } from "@ant-design/icons";
+import { Link, useNavigate } from "react-router-dom";
 import request from "@font/api";
-import {
-  memoryMapOverview,
-  memoryMapWordDetail,
-} from "../server/learning";
+import { memoryMapOverview, memoryMapWordDetail } from "../server/learning";
 import { BritishPronunciationButton } from "../component/BritishPronunciationButton";
+import { LearningSetupDrawer } from "../learning/setup/LearningSetupDrawer";
 import type { LearningWord, MemoryMapOverview } from "../types/learning";
-import { getMemoryClusterLabel } from "./memoryClusterLabels";
+import { getLevelLabel } from "../utils/wordLabels";
 import { WordJourneyPanel } from "./WordJourneyPanel";
-
-const { Text, Title } = Typography;
+import "./MemoryMapPage.css";
 
 type MemoryExample = {
   sentence: string;
@@ -192,543 +182,212 @@ const naturalExamplesByWord: Record<string, MemoryExample[]> = {
   ],
 };
 
-function getPrimaryMeaning(meaning?: string) {
-  return (
-    meaning
-      ?.split(/[;；,，、]/)
-      .map((item) => item.trim())
-      .find(Boolean) || "这个意思"
-  );
-}
-
-function generateMemoryExample(
-  word: LearningWord,
-  exampleIndex: number,
-): MemoryExample {
-  const knownExamples = naturalExamplesByWord[word.word.trim().toLowerCase()];
-  if (knownExamples?.length)
-    return knownExamples[exampleIndex % knownExamples.length];
-
-  const meaning = getPrimaryMeaning(word.meaning);
-
-  return {
-    sentence: `I heard the word "${word.word}" in a conversation and wrote it down.`,
-    translation: `我在一次对话中听到 "${word.word}" 这个词，就把它记了下来。它可以表示：${meaning}。`,
-  };
-}
-
-const demoOverview: MemoryMapOverview = {
-  levels: [
-    { level: 0, count: 18 },
-    { level: 1, count: 32 },
-    { level: 2, count: 48 },
-    { level: 3, count: 30 },
-  ],
-  dueWords: [
-    {
-      id: 1,
-      word: "resilient",
-      meaning: "有复原力的",
-      phonetic: "/rɪˈzɪliənt/",
-      level: 0,
-    },
-    {
-      id: 2,
-      word: "recover",
-      meaning: "恢复",
-      phonetic: "/rɪˈkʌvə/",
-      level: 1,
-    },
-  ],
-  weakWords: [
-    {
-      id: 1,
-      word: "resilient",
-      meaning: "有复原力的",
-      phonetic: "/rɪˈzɪliənt/",
-      level: 0,
-    },
-    {
-      id: 2,
-      word: "recover",
-      meaning: "恢复",
-      phonetic: "/rɪˈkʌvə/",
-      level: 1,
-    },
-    {
-      id: 3,
-      word: "fragile",
-      meaning: "脆弱的",
-      phonetic: "/ˈfrædʒaɪl/",
-      level: 0,
-    },
-  ],
-  recentMistakes: [
-    {
-      wordId: 1,
-      word: "resilient",
-      meaning: "有复原力的",
-      mistakeCount: 2,
-      cluster: "low-mastery",
-    },
-    {
-      wordId: 3,
-      word: "fragile",
-      meaning: "脆弱的",
-      mistakeCount: 1,
-      cluster: "recent-error",
-    },
-  ],
-  streakLikeStats: {
-    recentSessions: 5,
-    recentAccuracy: 68,
-  },
-};
-
-export function MemoryMapPage() {
-  const navigate = useNavigate();
-  const detailRequestId = useRef(0);
-  const [overview, setOverview] = useState(demoOverview);
-  const [selectedWord, setSelectedWord] = useState<LearningWord | null>(
-    demoOverview.weakWords[0] ?? null,
-  );
-  const [memoryExample, setMemoryExample] = useState<MemoryExample | null>(
-    null,
-  );
-  const [exampleCounts, setExampleCounts] = useState<Record<number, number>>(
-    {},
-  );
+function WordExamples({ word }: { word: LearningWord }) {
+  const [index, setIndex] = useState<number>();
   const [showTranslation, setShowTranslation] = useState(false);
+  const examples = naturalExamplesByWord[word.word.trim().toLowerCase()];
+  if (!Array.isArray(examples) || !examples.length) return null;
+  const example = index === undefined ? undefined : examples[index];
 
-  useEffect(() => {
-    let mounted = true;
+  return (
+    <section className="ew-map-examples" aria-label="参考例句">
+      <div className="ew-map-row">
+        <h3>参考例句</h3>
+        <Button type="link" onClick={() => {
+          setIndex(index === undefined ? 0 : (index + 1) % examples.length);
+          setShowTranslation(false);
+        }}>
+          {example ? "换一句" : "查看例句"}
+        </Button>
+      </div>
+      {example && (
+        <>
+          <div className="ew-map-row">
+            <p lang="en">{example.sentence}</p>
+            <BritishPronunciationButton ariaLabel="播放例句发音" word={example.sentence} />
+          </div>
+          {showTranslation
+            ? <p>{example.translation}</p>
+            : <Button type="link" onClick={() => setShowTranslation(true)}>查看翻译</Button>}
+        </>
+      )}
+    </section>
+  );
+}
 
-    void request(memoryMapOverview({ days: 7 }))
-      .then((data) => {
-        if (!mounted) return;
-        setOverview(data);
-        setSelectedWord(
-          (current) =>
-            data.weakWords.find((word) => word.id === current?.id) ??
-            data.weakWords[0] ??
-            null,
-        );
-      })
-      .catch(() => {
-        if (!mounted) return;
-        setOverview(demoOverview);
-        setSelectedWord(
-          (current) => current ?? demoOverview.weakWords[0] ?? null,
-        );
-      });
-
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
+function MemoryMetrics({ overview }: { overview: MemoryMapOverview }) {
   const total = overview.levels.reduce((sum, item) => sum + item.count, 0);
   const mastered = overview.levels
     .filter((item) => item.level >= 2)
     .reduce((sum, item) => sum + item.count, 0);
-  const masteryPercent = total ? Math.round((mastered / total) * 100) : 0;
+  const { recentSessions, recentAccuracy } = overview.streakLikeStats;
+  return (
+    <dl className="ew-map-metrics">
+      <div><dt>词库总量</dt><dd>{total.toLocaleString("zh-CN")}</dd></div>
+      <div><dt>低掌握词</dt><dd>{(total - mastered).toLocaleString("zh-CN")}</dd></div>
+      <div><dt>熟练及以上</dt><dd>{total ? `${Math.round((mastered / total) * 100)}%` : "—"}</dd></div>
+      <div><dt>近 7 天正确率</dt><dd>{recentSessions ? `${recentAccuracy}%` : "—"}</dd></div>
+    </dl>
+  );
+}
 
-  const handleSelectWord = async (word: LearningWord) => {
-    const requestId = ++detailRequestId.current;
-    setSelectedWord(word);
-    setMemoryExample(null);
-    setShowTranslation(false);
-    try {
-      const detail = await request(memoryMapWordDetail({ wordId: word.id }));
-      if (requestId === detailRequestId.current) setSelectedWord(detail);
-    } catch {
-      if (requestId === detailRequestId.current) setSelectedWord(word);
-    }
-  };
-
-  const handleGenerateExample = () => {
-    if (!selectedWord) return;
-
-    const currentCount = exampleCounts[selectedWord.id] ?? 0;
-    setMemoryExample(generateMemoryExample(selectedWord, currentCount));
-    setExampleCounts((current) => ({
-      ...current,
-      [selectedWord.id]: currentCount + 1,
-    }));
-    setShowTranslation(false);
-  };
-
-  const handleJourneyAction = () => {
-    if (!selectedWord) return;
-    const action = selectedWord.journey?.nextAction;
+function WordDetails({ word }: { word: LearningWord }) {
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const navigate = useNavigate();
+  const action = word.journey?.nextAction;
+  const startRecommendedPractice = () => {
     if (action?.type === "context") {
-      const params = new URLSearchParams({
-        source: "cockpit",
-        words: selectedWord.word,
-      });
+      const params = new URLSearchParams({ source: "cockpit", words: word.word });
       navigate(`/englishWorld/context-lab?${params.toString()}`);
-      return;
-    }
-    if (action?.type !== "wait") {
-      const params = new URLSearchParams({
-        source: "repair",
-        title: `复查 ${selectedWord.word}`,
-        wordIds: String(selectedWord.id),
-      });
-      navigate(`/englishWorld/recite?${params.toString()}`);
+    } else if (action?.type !== "wait") {
+      setReviewOpen(true);
     }
   };
 
   return (
-    <div className="memory-map-page text-slate-700">
-      <section className="memory-map-title">
-        <div>
-          <Title level={4} className="!mt-1 !mb-1 !font-black">
-            记忆地图
-          </Title>
+    <section aria-label="当前词详情" className="ew-map-details">
+      <div className="ew-map-row">
+        <div className="ew-map-word">
+          <h2 lang="en">{word.word}</h2>
+          <BritishPronunciationButton wordId={word.id} word={word.word.trim()} size="middle" />
         </div>
-      </section>
-
-      <section className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        {[
-          {
-            label: "低掌握词",
-            value: overview.weakWords.length,
-            color: "text-rose-600",
-          },
-          {
-            label: "待处理",
-            value: overview.dueWords.length,
-            color: "text-amber-600",
-          },
-          {
-            label: "近期正确率",
-            value: `${overview.streakLikeStats.recentAccuracy}%`,
-            color: "text-indigo-600",
-          },
-          {
-            label: "掌握路径",
-            value: `${masteryPercent}%`,
-            color: "text-emerald-600",
-            progress: true,
-          },
-        ].map((stat, i) => (
-          <div
-            key={i}
-            className="bg-white p-5 rounded-lg shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow"
-          >
-            <Text className="text-slate-400 text-[11px] mb-2 font-bold uppercase">
-              {stat.label}
-            </Text>
-            <div className="flex items-end justify-between">
-              <strong
-                className={`text-2xl font-black leading-none ${stat.color}`}
-              >
-                {stat.value}
-              </strong>
-              {stat.progress && (
-                <div className="w-16">
-                  <Progress
-                    percent={masteryPercent}
-                    size="small"
-                    showInfo={true}
-                    strokeColor="#10b981"
-                  />
-                </div>
-              )}
-            </div>
-          </div>
-        ))}
-      </section>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* 左侧：弱词队列 */}
-        <section className="lg:col-span-3 bg-white rounded-lg shadow-sm overflow-hidden h-[650px] flex flex-col border-none">
-          <div className="p-4 border-b border-slate-50 bg-white">
-            <Title level={5} className="!m-0 !font-bold">
-              弱词队列
-            </Title>
-          </div>
-          <div className="flex-1 overflow-y-auto p-2 space-y-1 bg-slate-50/30">
-            {overview.weakWords.length ? (
-              overview.weakWords.map((word) => (
-                <div
-                  key={word.id}
-                  className={`group relative p-3 rounded-md cursor-pointer transition-all duration-200 border-l-4 ${
-                    selectedWord?.id === word.id
-                      ? "bg-white border-blue-500 shadow-sm"
-                      : "bg-transparent border-transparent hover:bg-white hover:shadow-sm"
-                  }`}
-                >
-                  <button
-                    aria-label={`查看 ${word.word} 的掌握轨迹`}
-                    aria-pressed={selectedWord?.id === word.id}
-                    className="absolute inset-0 cursor-pointer appearance-none rounded-md border-0 bg-transparent p-0 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-500"
-                    onClick={() => void handleSelectWord(word)}
-                    type="button"
-                  />
-                  <div className="pointer-events-none relative z-10 flex flex-col gap-0.5">
-                    <div className="flex items-center justify-between">
-                      <strong
-                        className={`text-[13px] ${selectedWord?.id === word.id ? "text-blue-600 font-bold" : "text-slate-600"}`}
-                      >
-                        {word.word}
-                      </strong>
-                      <Tag
-                        className={`!m-0 !rounded-full !border-0 px-2 text-[10px] font-bold ${getJourneyBadgeClass(
-                          word.journey?.stage,
-                        )}`}
-                      >
-                        {word.journey?.label ?? "证据加载中"}
-                      </Tag>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {word.phonetic ? (
-                        <Text className="text-[11px] text-slate-400 font-mono italic">
-                          {word.phonetic}
-                        </Text>
-                      ) : null}
-                      <div className="pointer-events-auto opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
-                        <BritishPronunciationButton word={word.word} />
-                      </div>
-                    </div>
-                    <Text className="text-[11px] text-slate-400 truncate">
-                      {word.meaning ?? "暂无释义"}
-                    </Text>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <Empty
-                description="暂无低掌握词"
-                image={Empty.PRESENTED_IMAGE_SIMPLE}
-              />
-            )}
-          </div>
-        </section>
-
-        {/* 中间：详情面板 */}
-        <section
-          aria-label="当前词详情"
-          className="lg:col-span-6 bg-white rounded-lg shadow-md border-t-4 border-t-blue-500 p-8 min-h-[500px]"
-        >
-          <div className="mb-6">
-            <Title level={5} className="!m-0 !font-bold">
-              当前词详情
-            </Title>
-          </div>
-
-          {selectedWord ? (
-            <>
-              <div className="flex items-start justify-between mb-8">
-                <div>
-                  <div className="flex items-center gap-3">
-                    <Title
-                      level={2}
-                      className="!m-0 !text-2xl font-black tracking-tighter text-slate-800"
-                    >
-                      {selectedWord.word}
-                    </Title>
-                    <BritishPronunciationButton
-                      word={selectedWord.word.trim()}
-                      size="middle"
-                    />
-                  </div>
-                  {selectedWord.phonetic ? (
-                    <Text className="text-base text-slate-400 font-mono mt-1 block">
-                      {selectedWord.phonetic}
-                    </Text>
-                  ) : null}
-                </div>
-                <Tag
-                  color={selectedWord.level <= 1 ? "volcano" : "green"}
-                  className="!rounded-full px-3 py-0.5 text-[10px] font-bold border-none"
-                >
-                  词库等级 Lv {selectedWord.level}
-                </Tag>
-              </div>
-
-              <p className="text-sm text-slate-500 leading-relaxed mb-8 bg-slate-50 p-5 rounded-md italic border-l-2 border-slate-200">
-                “{" "}
-                {selectedWord.meaning ??
-                  "这个词还没有中文释义，可以先送入语境实验室补练。"}
-              </p>
-
-              <div className="flex flex-wrap gap-2 mb-10">
-                {overview.recentMistakes
-                  .filter((item) => item.wordId === selectedWord.id)
-                  .map((item) => (
-                    <Tag
-                      key={`${item.wordId}-${item.cluster}`}
-                      color="volcano"
-                      className="!rounded-full text-[10px] font-medium"
-                    >
-                      🚨 {getMemoryClusterLabel(item.cluster)} · {item.mistakeCount}{" "}
-                      次错误
-                    </Tag>
-                  ))}
-              </div>
-
-              <WordJourneyPanel journey={selectedWord.journey} />
-
-              <section
-                aria-label="AI 例句练习"
-                className="bg-slate-50/50 rounded-lg p-5 border border-slate-100"
-              >
-                <div className="flex items-center justify-between mb-4">
-                  <div>
-                    <Text className="text-slate-400 font-black text-[9px] uppercase tracking-widest opacity-70">
-                      AI Sentence Lab
-                    </Text>
-                    <Title level={5} className="!m-0">
-                      AI 例句练习
-                    </Title>
-                  </div>
-                  <Button
-                    aria-label="AI 生成例句"
-                    icon={<BulbOutlined className="text-blue-500" />}
-                    onClick={handleGenerateExample}
-                    className="!rounded-full !text-xs font-bold"
-                    size="small"
-                  >
-                    换一个
-                  </Button>
-                </div>
-                {memoryExample ? (
-                  <div className="space-y-3">
-                    <div className="flex items-start gap-3 bg-white p-4 rounded-md shadow-sm">
-                      <p className="text-md text-slate-700 font-medium flex-1 m-0 leading-snug">
-                        {memoryExample.sentence}
-                      </p>
-                      <BritishPronunciationButton
-                        ariaLabel="播放例句发音"
-                        word={memoryExample.sentence}
-                      />
-                    </div>
-                    {showTranslation ? (
-                      <p className="text-sm text-slate-500 animate-in fade-in slide-in-from-top-2 duration-300">
-                        {memoryExample.translation}
-                      </p>
-                    ) : (
-                      <Button
-                        aria-label="查看翻译"
-                        type="link"
-                        icon={<EyeOutlined className="text-[12px]" />}
-                        onClick={() => setShowTranslation(true)}
-                        className="!text-[11px] !p-0 !h-auto !text-slate-400 hover:!text-blue-500"
-                      >
-                        查看翻译
-                      </Button>
-                    )}
-                  </div>
-                ) : (
-                  <div className="text-center py-6">
-                    <Text className="text-slate-300 italic text-[11px]">
-                      点击按钮生成基于 AI 的记忆辅助句
-                    </Text>
-                  </div>
-                )}
-              </section>
-            </>
-          ) : (
-            <Empty
-              description="先从左侧选择一个词"
-              image={Empty.PRESENTED_IMAGE_SIMPLE}
-            />
-          )}
-        </section>
-
-        {/* 右侧：动作栏 */}
-        <section className="lg:col-span-3 space-y-4">
-          <div className="bg-white rounded-lg shadow-sm p-6 border-none">
-            <div className="mb-4">
-              <Title level={5} className="!m-0 !font-bold">
-                行动中心
-              </Title>
-            </div>
-            <div className="flex flex-col gap-3">
-              <div className="rounded-xl border border-blue-100 bg-gradient-to-br from-blue-50 to-indigo-50 p-4">
-                <div className="mb-1 text-[9px] font-black uppercase tracking-[0.18em] text-blue-500">
-                  推荐下一步
-                </div>
-                <strong className="block text-[13px] text-slate-800">
-                  {selectedWord?.journey?.nextAction?.label ?? "继续定向复习"}
-                </strong>
-                <p className="mb-3 mt-1 text-[10px] leading-5 text-slate-500">
-                  {selectedWord?.journey?.nextAction?.description ??
-                    "轨迹暂不可用，仍可继续现有复习。"}
-                </p>
-                {selectedWord?.journey?.nextAction?.type === "wait" ? (
-                  <div className="flex items-center gap-2 rounded-lg border border-emerald-100 bg-white/80 px-3 py-2 text-[11px] font-bold text-emerald-700">
-                    <CheckCircleOutlined aria-hidden="true" />
-                    暂时无需安排新任务
-                  </div>
-                ) : (
-                  <Button
-                    block
-                    className="!h-10 !rounded-lg !border-0 !bg-blue-600 text-xs font-bold shadow-[0_8px_18px_rgba(37,99,235,0.22)]"
-                    icon={
-                      selectedWord?.journey?.nextAction?.type === "context" ? (
-                        <ExperimentOutlined aria-hidden="true" />
-                      ) : (
-                        <FieldTimeOutlined aria-hidden="true" />
-                      )
-                    }
-                    type="primary"
-                    onClick={handleJourneyAction}
-                  >
-                    {selectedWord?.journey?.nextAction?.label ?? "继续定向复习"}
-                  </Button>
-                )}
-              </div>
-
-              {selectedWord &&
-              (selectedWord.journey?.nextAction?.type === "context" ||
-                selectedWord.journey?.nextAction?.type === "wait") ? (
-                <Button
-                  className="h-10 !rounded-md !border-slate-100 bg-slate-50/50 text-xs font-bold text-slate-600"
-                  icon={<FieldTimeOutlined aria-hidden="true" />}
-                  onClick={() => {
-                    if (!selectedWord) return;
-                    const params = new URLSearchParams({
-                      source: "repair",
-                      title: `复查 ${selectedWord.word}`,
-                      wordIds: String(selectedWord.id),
-                    });
-                    navigate(`/englishWorld/recite?${params.toString()}`);
-                  }}
-                >
-                  仍要复习这个词
-                </Button>
-              ) : null}
-              <Button
-                className="h-10 !rounded-md !text-slate-400 !border-dashed flex items-center justify-start gap-3 text-[11px] font-medium"
-                icon={<ArrowRightOutlined />}
-                onClick={() => navigate("/englishWorld/words")}
-              >
-                返回单词列表
-              </Button>
-            </div>
-          </div>
-        </section>
+        <span className="ew-map-level">词库等级 · {getLevelLabel(word.level).label}</span>
       </div>
-    </div>
+      {word.phonetic && <span className="ew-map-phonetic">{word.phonetic}</span>}
+      <div className="ew-map-row ew-map-meaning">
+        <p>{word.meaning || "暂无释义"}</p>
+        <Link to={`/englishWorld/words?${new URLSearchParams({ englishWord: word.word })}`}>
+          在词库中查看
+        </Link>
+      </div>
+      <WordJourneyPanel journey={word.journey}>
+        <div className="ew-map-actions" role="group" aria-label="行动中心">
+          {action?.type !== "wait" && (
+            <Button type="primary" onClick={startRecommendedPractice}>
+              {action?.label || "复习这个词"}
+            </Button>
+          )}
+          {(action?.type === "context" || action?.type === "wait") && (
+            <Button onClick={() => setReviewOpen(true)}>仍要复习这个词</Button>
+          )}
+        </div>
+      </WordJourneyPanel>
+      <WordExamples word={word} />
+      {reviewOpen && (
+        <LearningSetupDrawer
+          open
+          scope={{
+            kind: "selection",
+            wordIds: [word.id],
+            count: 1,
+            masteryFilterLabel: `记忆地图 · ${word.word}`,
+          }}
+          onClose={() => setReviewOpen(false)}
+        />
+      )}
+    </section>
   );
 }
 
-function getJourneyBadgeClass(
-  stage?: NonNullable<LearningWord["journey"]>["stage"],
-) {
-  switch (stage) {
-    case "needs_review":
-      return "bg-amber-100 text-amber-700";
-    case "repairing":
-      return "bg-blue-100 text-blue-700";
-    case "check_later":
-      return "bg-indigo-100 text-indigo-700";
-    case "stabilizing":
-      return "bg-emerald-100 text-emerald-700";
-    default:
-      return "bg-slate-100 text-slate-500";
-  }
+export function MemoryMapPage() {
+  const navigate = useNavigate();
+  const detailRequestId = useRef(0);
+  const [overview, setOverview] = useState<MemoryMapOverview | null>();
+  const [attempt, setAttempt] = useState(0);
+  const [selectedWord, setSelectedWord] = useState<LearningWord>();
+  const [detailError, setDetailError] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    void request(memoryMapOverview({ days: 7 }))
+      .then((data) => {
+        if (!mounted) return;
+        setOverview(data);
+        setSelectedWord(data.weakWords[0]);
+      })
+      .catch(() => { if (mounted) setOverview(null); });
+    return () => {
+      mounted = false;
+      detailRequestId.current = 0;
+    };
+  }, [attempt]);
+
+  const selectWord = async (word: LearningWord) => {
+    const requestId = ++detailRequestId.current;
+    setSelectedWord(word);
+    setDetailError(false);
+    try {
+      const detail = await request(memoryMapWordDetail({ wordId: word.id }));
+      if (requestId === detailRequestId.current) setSelectedWord(detail);
+    } catch {
+      if (requestId === detailRequestId.current) setDetailError(true);
+    }
+  };
+
+  return (
+    <div className="memory-map-page ew-map">
+      <header className="ew-map-row">
+        <h1>记忆地图</h1>
+        <Button type="text" icon={<ArrowLeftOutlined aria-hidden />} onClick={() => navigate("/englishWorld/words")}>
+          返回单词列表
+        </Button>
+      </header>
+      {overview === undefined ? (
+        <p className="ew-map-notice" role="status">正在读取学习记录…</p>
+      ) : overview === null ? (
+        <div className="ew-map-notice">
+          <p role="alert">记忆地图暂时无法加载，请稍后重试。</p>
+          <Button icon={<ReloadOutlined aria-hidden />} onClick={() => {
+            setOverview(undefined);
+            setAttempt((count) => count + 1);
+          }}>重试</Button>
+        </div>
+      ) : (
+        <>
+          <MemoryMetrics overview={overview} />
+          {selectedWord ? (
+            <div className="ew-map-layout">
+              <section aria-label="弱词队列" className="ew-map-queue">
+                <h2>弱词队列 <span>{overview.weakWords.length}</span></h2>
+                <ul>
+                  {overview.weakWords.map((word) => (
+                    <li key={word.id}>
+                      <button
+                        type="button"
+                        aria-label={`查看 ${word.word} 的掌握轨迹`}
+                        aria-pressed={selectedWord.id === word.id}
+                        onClick={() => void selectWord(word)}
+                      >
+                        <strong lang="en">{word.word}</strong>
+                        <span>{word.journey?.label || "证据暂不可用"}</span>
+                        <small>{word.meaning || "暂无释义"}</small>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+              <div>
+                {detailError && (
+                  <div role="status" className="ew-map-notice">
+                    暂时无法刷新，当前显示上次读取的词条。
+                    <Button aria-label="重试加载词条" onClick={() => void selectWord(selectedWord)}>重试</Button>
+                  </div>
+                )}
+                <WordDetails key={selectedWord.id} word={selectedWord} />
+              </div>
+            </div>
+          ) : (
+            <div className="ew-map-notice">
+              <p role="status">
+                {overview.levels.some(({ count }) => count > 0)
+                  ? "暂无低掌握词，可以去词库自行选词练习。"
+                  : "词库还是空的，添加单词后就能在这里查看掌握情况。"}
+              </p>
+              <Button type="primary" onClick={() => navigate("/englishWorld/words")}>打开词库</Button>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
 }

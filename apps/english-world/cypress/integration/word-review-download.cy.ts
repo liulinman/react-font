@@ -11,8 +11,7 @@ function addWord(englishWord: string, englishChinese: string, extra = {}) {
 }
 
 function openDownload() {
-  cy.get('button[aria-label="更多工具"]').click();
-  cy.contains('[role="menuitem"]', '下载单词').click();
+  cy.get('button[aria-label="下载单词"]').should('be.enabled').click();
   return cy.get('[role="dialog"]').should('be.visible');
 }
 

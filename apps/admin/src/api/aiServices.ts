@@ -1,4 +1,4 @@
-export type Provider = "deepseek" | "doubao" | "tencent";
+export type Provider = "deepseek" | "doubao";
 export interface AiConfig {
   provider: Provider;
   enabled: boolean;
@@ -11,8 +11,12 @@ export interface AiConfig {
   secondSpeaker: string;
   version: number;
   status: string;
+  testStatus?: string;
   testedAt?: string;
   testMessage?: string;
+  ieltsTestStatus?: string;
+  ieltsTestMessage?: string;
+  ieltsTestedAt?: string;
 }
 export interface AiUsage {
   provider: Provider;
@@ -32,11 +36,7 @@ export function secureKeyEntry(page = location.href, api = base) {
     (local(origin.hostname) && local(target.hostname))
   );
 }
-export async function aiFetch<T>(
-  path: string,
-  method = "GET",
-  body?: unknown,
-): Promise<T> {
+export async function aiFetch<T>(path: string, method = "GET", body?: unknown): Promise<T> {
   const response = await fetch(`${base}/admin/ai-services${path}`, {
     method,
     credentials: "include",
@@ -45,18 +45,22 @@ export async function aiFetch<T>(
   });
   const result = await response.json().catch(() => null);
   if (!response.ok || result?.code !== 200)
-    throw new Error(
-      typeof result?.message === "string"
-        ? result.message
-        : "服务请求失败，请重试",
-    );
+    throw new Error(typeof result?.message === "string" ? result.message : "服务请求失败，请重试");
   return result.data;
 }
 export async function testAudio(id: string) {
-  const response = await fetch(
-    `${base}/admin/ai-services/audio/${encodeURIComponent(id)}`,
-    { credentials: "include" },
-  );
+  const response = await fetch(`${base}/admin/ai-services/audio/${encodeURIComponent(id)}`, {
+    credentials: "include",
+  });
   if (!response.ok) throw new Error("试听音频加载失败");
   return response.blob();
+}
+
+export interface AiDashboard {
+  deepseek: AiConfig;
+  doubao: AiConfig;
+  usage: AiUsage[];
+  limits?: Record<string, number>;
+  limitsSource?: string;
+  providerLimits?: Record<Provider, Record<string, number>>;
 }

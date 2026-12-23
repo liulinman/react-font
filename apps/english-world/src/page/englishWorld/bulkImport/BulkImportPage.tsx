@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import {
   Alert,
   Button,
-  Empty,
   Input,
   InputNumber,
   Select,
@@ -347,7 +346,7 @@ export function BulkImportPage() {
         <div className="learning-cockpit-hero-copy">
           <Title level={1}>批量导入</Title>
           <Text>
-            粘贴词表，预览后导入；可自动补全字段并跳过已存在词。
+            先预览词条，再确认导入。重复的单词可选择跳过或更新。
           </Text>
         </div>
       </section>
@@ -474,11 +473,16 @@ export function BulkImportPage() {
               />
             </>
           ) : (
-            <Empty
-              className="bulk-import-empty"
-              image={Empty.PRESENTED_IMAGE_SIMPLE}
-              description="暂无导入结果"
-            />
+            <div className="bulk-import-empty">
+              <p>确认导入后，可在这里查看新增、更新和跳过的词条。</p>
+              <h3>粘贴格式示例</h3>
+              <div className="bulk-import-format" lang="en">
+                <p>hillslope <span lang="zh">山坡</span></p>
+                <p>upslope <span lang="zh">向上坡方向</span></p>
+                <p>downslope <span lang="zh">向下坡方向</span></p>
+              </div>
+              <p>每行一个单词或短语，已有中文释义也可以一起粘贴。</p>
+            </div>
           )}
         </section>
       </div>
