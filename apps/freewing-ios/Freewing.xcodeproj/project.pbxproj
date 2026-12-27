@@ -1,0 +1,783 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 46;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		12A4F413D8F09720CD989384 /* ReadingLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = D644F7E565D755B243F0287B /* ReadingLibrary.swift */; };
+		1659D1EC8CDF88941DFA05A4 /* WordTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58DF38E2E595B2A75CB07ABF /* WordTools.swift */; };
+		219BF1E9B107BCFA30A208A7 /* StoredSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8F6AAC37F250491BFC3C7FD /* StoredSession.swift */; };
+		24B8E16114E8C3088190A626 /* PronounceButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 672B0D2FD92AFE87683F31C1 /* PronounceButton.swift */; };
+		25128622928FD405044630F8 /* Transport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C130379339151EAAC475228 /* Transport.swift */; };
+		271A379E5E15D7D85150C81A /* WordsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8A8DAA399F61473F8896704 /* WordsTests.swift */; };
+		32C94FEB7B4FC79CBF6CD5EB /* Toolbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A98795773196F6133D49E03 /* Toolbox.swift */; };
+		49B57E6CE0791B47E2E5312B /* SceneListeningView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 054D7948B6B72A5407852590 /* SceneListeningView.swift */; };
+		50CBDAB4B0255876B1D48ECF /* FreewingApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D052EAA91DAE2742B2568583 /* FreewingApp.swift */; };
+		57FDD66DD2FD5530F8E16C12 /* ListeningDiagram.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DDD72595787328241658FCB /* ListeningDiagram.swift */; };
+		580A41370906C40C1C66A145 /* WordModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF77EC8EF2D9D0A77F282778 /* WordModels.swift */; };
+		6E9A3247048CAD7FBA6CD03B /* ListeningJobs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E8E235D2B274806B50FEAFC /* ListeningJobs.swift */; };
+		6ECD231312868BF25B8BC4AE /* StudyDesign.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37F342077ED095A375F41CC4 /* StudyDesign.swift */; };
+		6FF284143BC01861F4727B42 /* IntensiveReading.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B10D7174928DA63AC38D8C7 /* IntensiveReading.swift */; };
+		72B2A11F0E73D4D949945795 /* IntensiveReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = D993C2D5FC0A4B75A43C72A6 /* IntensiveReader.swift */; };
+		7EAAABF8998A0981DD1CCA72 /* ListeningAttempt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EB98A7D097DE047E8D12C2A /* ListeningAttempt.swift */; };
+		7FC1933718E87FDDA7333649 /* WordProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = D67C3F7F144E76A70AEC3829 /* WordProgress.swift */; };
+		848F8DD17F301356535D30E2 /* ListeningLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 968E0FCC3460DE26B2AEE927 /* ListeningLibrary.swift */; };
+		8D5F7561EF508CE39B09EEE8 /* WordEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DF50BAAC1124632345EBB73 /* WordEditor.swift */; };
+		90A0CD6EA748930EA46F5CB9 /* MaterialUpload.swift in Sources */ = {isa = PBXBuildFile; fileRef = D18E64DDF5BEC71E2A528E2A /* MaterialUpload.swift */; };
+		90B7F425972AB3E8970B88C2 /* ListeningQuestions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B66B283CB47CE7A03C497FD /* ListeningQuestions.swift */; };
+		95AEE614EEFAD70789D850A7 /* StudyToolArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07D4A6315175E0BE3B3EEE05 /* StudyToolArt.swift */; };
+		A10CC0468C9DD42482503757 /* AccessView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47FDB7CE63241B48D992B345 /* AccessView.swift */; };
+		A9B1957A0C3CF6B58D9DB1F1 /* ReadingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E2D4C5250F6CBD9D823735E /* ReadingTests.swift */; };
+		A9C1861BDA580F17A727F00A /* ReadingText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BED37C716AE52A2066DD44E /* ReadingText.swift */; };
+		ABD1208AE7825CAEB6D670E5 /* FreewingUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0716D78B313FBFC2999B4358 /* FreewingUITests.swift */; };
+		AD581EF3BB71FB00319AD4EF /* ListeningPaper.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED606D6B4170776597F505AA /* ListeningPaper.swift */; };
+		B19988C0BF0A387841A0259E /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6819A27D065BC917BACEC64A /* AccountView.swift */; };
+		DE602611F9248A093F356312 /* MessagesPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE752B24DD98C02FFFB6DE91 /* MessagesPage.swift */; };
+		B283E4DB0C606C9DF95AB65A /* CoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBBDCDD85A4EA561FB264C5D /* CoreTests.swift */; };
+		B68EE62F6FA1D4A4CFF8CB08 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A65742A2393EBE54ECA34002 /* Foundation.framework */; };
+		CE0E770FA047602E8912D9B4 /* ListeningTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF49949D29F0EA69DBE778F0 /* ListeningTests.swift */; };
+		CF313FE1A567A6497FB08FA5 /* WordLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = C65240E6E4B7F8862D326E75 /* WordLibrary.swift */; };
+		D4AD4322701409EE49BE4455 /* ReadingSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6867C9DBD0D2C4B051E344C /* ReadingSession.swift */; };
+		DD963E0C89201871B7264F07 /* WordBooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15DCC7C15121EA26640526EC /* WordBooks.swift */; };
+		E87C7DEAA1692EEAAB49B307 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A65742A2393EBE54ECA34002 /* Foundation.framework */; };
+		EB84B5FBC7337A810EA9679C /* KnowledgeNotes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0853FD3B5DE2D8BF6FE4C44 /* KnowledgeNotes.swift */; };
+		EDE21CED301B2FB7038F0FFE /* WordStudy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DF350745106BBC50D8BC83F /* WordStudy.swift */; };
+		EE085E632C9678BE64B19CCA /* ReadingReview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E57D945A062F71C11C11BC0 /* ReadingReview.swift */; };
+		F5F7B4EAB5938B696CB1F69D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E31AC2D36BEBC6BBFA600171 /* Assets.xcassets */; };
+		F710156ECC508D4F23066CFD /* MixedWordStudy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ED9CF1B68EE6BAE33A30F6B /* MixedWordStudy.swift */; };
+		FC0F185459A0CF34A15F7AD4 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A65742A2393EBE54ECA34002 /* Foundation.framework */; };
+		FFAE6625D94EE92CB52E5411 /* WordDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 224CDBAA3CA9D782428ADE0A /* WordDetail.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		06FB897841BFA8A320ACD3EE /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = EEBC949AF1A18BBCF2F4F555 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9E3E7B048CB1D1D08CBF2E9A;
+			remoteInfo = Freewing;
+		};
+		D088C610A5124484BFFF9725 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = EEBC949AF1A18BBCF2F4F555 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9E3E7B048CB1D1D08CBF2E9A;
+			remoteInfo = Freewing;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		054D7948B6B72A5407852590 /* SceneListeningView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SceneListeningView.swift; sourceTree = "<group>"; };
+		0716D78B313FBFC2999B4358 /* FreewingUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FreewingUITests.swift; sourceTree = "<group>"; };
+		07D4A6315175E0BE3B3EEE05 /* StudyToolArt.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StudyToolArt.swift; sourceTree = "<group>"; };
+		0BED37C716AE52A2066DD44E /* ReadingText.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ReadingText.swift; sourceTree = "<group>"; };
+		15DCC7C15121EA26640526EC /* WordBooks.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WordBooks.swift; sourceTree = "<group>"; };
+		1A98795773196F6133D49E03 /* Toolbox.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Toolbox.swift; sourceTree = "<group>"; };
+		1DDD72595787328241658FCB /* ListeningDiagram.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ListeningDiagram.swift; sourceTree = "<group>"; };
+		224CDBAA3CA9D782428ADE0A /* WordDetail.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WordDetail.swift; sourceTree = "<group>"; };
+		35E314F52FDA8EC193B3CEDC /* FreewingTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FreewingTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		37F342077ED095A375F41CC4 /* StudyDesign.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StudyDesign.swift; sourceTree = "<group>"; };
+		3B66B283CB47CE7A03C497FD /* ListeningQuestions.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ListeningQuestions.swift; sourceTree = "<group>"; };
+		3DF50BAAC1124632345EBB73 /* WordEditor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WordEditor.swift; sourceTree = "<group>"; };
+		47FDB7CE63241B48D992B345 /* AccessView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AccessView.swift; sourceTree = "<group>"; };
+		4B10D7174928DA63AC38D8C7 /* IntensiveReading.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = IntensiveReading.swift; sourceTree = "<group>"; };
+		4E8E235D2B274806B50FEAFC /* ListeningJobs.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ListeningJobs.swift; sourceTree = "<group>"; };
+		4EB98A7D097DE047E8D12C2A /* ListeningAttempt.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ListeningAttempt.swift; sourceTree = "<group>"; };
+		4ED9CF1B68EE6BAE33A30F6B /* MixedWordStudy.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MixedWordStudy.swift; sourceTree = "<group>"; };
+		515BEADA1F296329513A0710 /* FreewingUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FreewingUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		58DF38E2E595B2A75CB07ABF /* WordTools.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WordTools.swift; sourceTree = "<group>"; };
+		5C130379339151EAAC475228 /* Transport.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Transport.swift; sourceTree = "<group>"; };
+		5DF350745106BBC50D8BC83F /* WordStudy.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WordStudy.swift; sourceTree = "<group>"; };
+		672B0D2FD92AFE87683F31C1 /* PronounceButton.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PronounceButton.swift; sourceTree = "<group>"; };
+		6819A27D065BC917BACEC64A /* AccountView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AccountView.swift; sourceTree = "<group>"; };
+		BE752B24DD98C02FFFB6DE91 /* MessagesPage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MessagesPage.swift; sourceTree = "<group>"; };
+		6E57D945A062F71C11C11BC0 /* ReadingReview.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ReadingReview.swift; sourceTree = "<group>"; };
+		8E2D4C5250F6CBD9D823735E /* ReadingTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ReadingTests.swift; sourceTree = "<group>"; };
+		968E0FCC3460DE26B2AEE927 /* ListeningLibrary.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ListeningLibrary.swift; sourceTree = "<group>"; };
+		A0853FD3B5DE2D8BF6FE4C44 /* KnowledgeNotes.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = KnowledgeNotes.swift; sourceTree = "<group>"; };
+		A65742A2393EBE54ECA34002 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		B8A8DAA399F61473F8896704 /* WordsTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WordsTests.swift; sourceTree = "<group>"; };
+		BF49949D29F0EA69DBE778F0 /* ListeningTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ListeningTests.swift; sourceTree = "<group>"; };
+		BF77EC8EF2D9D0A77F282778 /* WordModels.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WordModels.swift; sourceTree = "<group>"; };
+		C65240E6E4B7F8862D326E75 /* WordLibrary.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WordLibrary.swift; sourceTree = "<group>"; };
+		C8F6AAC37F250491BFC3C7FD /* StoredSession.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StoredSession.swift; sourceTree = "<group>"; };
+		D052EAA91DAE2742B2568583 /* FreewingApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FreewingApp.swift; sourceTree = "<group>"; };
+		D18E64DDF5BEC71E2A528E2A /* MaterialUpload.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MaterialUpload.swift; sourceTree = "<group>"; };
+		D644F7E565D755B243F0287B /* ReadingLibrary.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ReadingLibrary.swift; sourceTree = "<group>"; };
+		D67C3F7F144E76A70AEC3829 /* WordProgress.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WordProgress.swift; sourceTree = "<group>"; };
+		D993C2D5FC0A4B75A43C72A6 /* IntensiveReader.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = IntensiveReader.swift; sourceTree = "<group>"; };
+		E31AC2D36BEBC6BBFA600171 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		E7D3576EBDA09D6E8D052333 /* Freewing.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Freewing.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		EBBDCDD85A4EA561FB264C5D /* CoreTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CoreTests.swift; sourceTree = "<group>"; };
+		ED606D6B4170776597F505AA /* ListeningPaper.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ListeningPaper.swift; sourceTree = "<group>"; };
+		F6867C9DBD0D2C4B051E344C /* ReadingSession.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ReadingSession.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		1B795D898CEE59182A444BAD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FC0F185459A0CF34A15F7AD4 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2195E2E823431B03216265CA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B68EE62F6FA1D4A4CFF8CB08 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC2D8FEACD7BAF2D6744626A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E87C7DEAA1692EEAAB49B307 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		15089353BA4BFE0AAB7A22F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				E7D3576EBDA09D6E8D052333 /* Freewing.app */,
+				35E314F52FDA8EC193B3CEDC /* FreewingTests.xctest */,
+				515BEADA1F296329513A0710 /* FreewingUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		1C4A63AF46FF08CA4DD8F7E9 = {
+			isa = PBXGroup;
+			children = (
+				15089353BA4BFE0AAB7A22F8 /* Products */,
+				F8B83CD126303DFC604190DB /* Frameworks */,
+				B58E7D4B9A64134029E52267 /* Freewing */,
+				F475C3C3C52BF57D31EC44E4 /* Tests */,
+				8D9EBBE738C38AADEBEC21F1 /* UITests */,
+			);
+			sourceTree = "<group>";
+		};
+		3E2F475AD059B097CFD3AAE5 /* Words */ = {
+			isa = PBXGroup;
+			children = (
+				4ED9CF1B68EE6BAE33A30F6B /* MixedWordStudy.swift */,
+				15DCC7C15121EA26640526EC /* WordBooks.swift */,
+				C65240E6E4B7F8862D326E75 /* WordLibrary.swift */,
+				BF77EC8EF2D9D0A77F282778 /* WordModels.swift */,
+				D67C3F7F144E76A70AEC3829 /* WordProgress.swift */,
+				5DF350745106BBC50D8BC83F /* WordStudy.swift */,
+				58DF38E2E595B2A75CB07ABF /* WordTools.swift */,
+				3DF50BAAC1124632345EBB73 /* WordEditor.swift */,
+				224CDBAA3CA9D782428ADE0A /* WordDetail.swift */,
+			);
+			name = Words;
+			path = Words;
+			sourceTree = "<group>";
+		};
+		5B9D03A07C8B5C82CE560AE9 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				672B0D2FD92AFE87683F31C1 /* PronounceButton.swift */,
+				C8F6AAC37F250491BFC3C7FD /* StoredSession.swift */,
+				5C130379339151EAAC475228 /* Transport.swift */,
+			);
+			name = Core;
+			path = Core;
+			sourceTree = "<group>";
+		};
+		5ED715F02A1FB9E4B9C3925E /* Listening */ = {
+			isa = PBXGroup;
+			children = (
+				4EB98A7D097DE047E8D12C2A /* ListeningAttempt.swift */,
+				1DDD72595787328241658FCB /* ListeningDiagram.swift */,
+				4E8E235D2B274806B50FEAFC /* ListeningJobs.swift */,
+				968E0FCC3460DE26B2AEE927 /* ListeningLibrary.swift */,
+				ED606D6B4170776597F505AA /* ListeningPaper.swift */,
+				3B66B283CB47CE7A03C497FD /* ListeningQuestions.swift */,
+			);
+			name = Listening;
+			path = Listening;
+			sourceTree = "<group>";
+		};
+		69DC2F9C10A674274E54D6A8 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				47FDB7CE63241B48D992B345 /* AccessView.swift */,
+				6819A27D065BC917BACEC64A /* AccountView.swift */,
+				BE752B24DD98C02FFFB6DE91 /* MessagesPage.swift */,
+				D052EAA91DAE2742B2568583 /* FreewingApp.swift */,
+				054D7948B6B72A5407852590 /* SceneListeningView.swift */,
+				1A98795773196F6133D49E03 /* Toolbox.swift */,
+				07D4A6315175E0BE3B3EEE05 /* StudyToolArt.swift */,
+				37F342077ED095A375F41CC4 /* StudyDesign.swift */,
+			);
+			name = App;
+			path = App;
+			sourceTree = "<group>";
+		};
+		72C3852DF17B5EAC69D1EA78 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				A65742A2393EBE54ECA34002 /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		8D9EBBE738C38AADEBEC21F1 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				0716D78B313FBFC2999B4358 /* FreewingUITests.swift */,
+			);
+			name = UITests;
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		B58E7D4B9A64134029E52267 /* Freewing */ = {
+			isa = PBXGroup;
+			children = (
+				69DC2F9C10A674274E54D6A8 /* App */,
+				5B9D03A07C8B5C82CE560AE9 /* Core */,
+				5ED715F02A1FB9E4B9C3925E /* Listening */,
+				FDC0930BF20A87F379558CA8 /* Reading */,
+				3E2F475AD059B097CFD3AAE5 /* Words */,
+				E31AC2D36BEBC6BBFA600171 /* Assets.xcassets */,
+			);
+			name = Freewing;
+			path = Freewing;
+			sourceTree = "<group>";
+		};
+		F475C3C3C52BF57D31EC44E4 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				EBBDCDD85A4EA561FB264C5D /* CoreTests.swift */,
+				BF49949D29F0EA69DBE778F0 /* ListeningTests.swift */,
+				8E2D4C5250F6CBD9D823735E /* ReadingTests.swift */,
+				B8A8DAA399F61473F8896704 /* WordsTests.swift */,
+			);
+			name = Tests;
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		F8B83CD126303DFC604190DB /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				72C3852DF17B5EAC69D1EA78 /* iOS */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		FDC0930BF20A87F379558CA8 /* Reading */ = {
+			isa = PBXGroup;
+			children = (
+				D993C2D5FC0A4B75A43C72A6 /* IntensiveReader.swift */,
+				4B10D7174928DA63AC38D8C7 /* IntensiveReading.swift */,
+				A0853FD3B5DE2D8BF6FE4C44 /* KnowledgeNotes.swift */,
+				D18E64DDF5BEC71E2A528E2A /* MaterialUpload.swift */,
+				D644F7E565D755B243F0287B /* ReadingLibrary.swift */,
+				6E57D945A062F71C11C11BC0 /* ReadingReview.swift */,
+				F6867C9DBD0D2C4B051E344C /* ReadingSession.swift */,
+				0BED37C716AE52A2066DD44E /* ReadingText.swift */,
+			);
+			name = Reading;
+			path = Reading;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		9743A2BA3D634AD141574956 /* FreewingTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2ED7D3B01457E4A5937E2D83 /* Build configuration list for PBXNativeTarget "FreewingTests" */;
+			buildPhases = (
+				6DF6BD297D050E252CC50E31 /* Sources */,
+				BC2D8FEACD7BAF2D6744626A /* Frameworks */,
+				BB4010DE84B0AB75B9A7E485 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				716AB4228DF71EF811F5C019 /* PBXTargetDependency */,
+			);
+			name = FreewingTests;
+			productName = FreewingTests;
+			productReference = 35E314F52FDA8EC193B3CEDC /* FreewingTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		9E3E7B048CB1D1D08CBF2E9A /* Freewing */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CF0531E09620D6986FC83791 /* Build configuration list for PBXNativeTarget "Freewing" */;
+			buildPhases = (
+				776A93B225CA6E6B94C6351F /* Sources */,
+				1B795D898CEE59182A444BAD /* Frameworks */,
+				CD4FAF2FC593BF25DC365B43 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Freewing;
+			productName = Freewing;
+			productReference = E7D3576EBDA09D6E8D052333 /* Freewing.app */;
+			productType = "com.apple.product-type.application";
+		};
+		BC5F9F494306E45B0C72535F /* FreewingUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D22D8BB2B590E5BD650FFB25 /* Build configuration list for PBXNativeTarget "FreewingUITests" */;
+			buildPhases = (
+				1FF29A3F70867B80C08797BC /* Sources */,
+				2195E2E823431B03216265CA /* Frameworks */,
+				885EA694DB8AF1E4349B1656 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D35C24CA7FB37CCF36106A44 /* PBXTargetDependency */,
+			);
+			name = FreewingUITests;
+			productName = FreewingUITests;
+			productReference = 515BEADA1F296329513A0710 /* FreewingUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		EEBC949AF1A18BBCF2F4F555 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = 22FE3BE860313DF93F74B3B3 /* Build configuration list for PBXProject "Freewing" */;
+			compatibilityVersion = "Xcode 3.2";
+			developmentRegion = "zh-Hans";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				"zh-Hans",
+				en,
+				Base,
+			);
+			mainGroup = 1C4A63AF46FF08CA4DD8F7E9;
+			minimizedProjectReferenceProxies = 0;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 15089353BA4BFE0AAB7A22F8 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				9E3E7B048CB1D1D08CBF2E9A /* Freewing */,
+				9743A2BA3D634AD141574956 /* FreewingTests */,
+				BC5F9F494306E45B0C72535F /* FreewingUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		885EA694DB8AF1E4349B1656 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BB4010DE84B0AB75B9A7E485 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CD4FAF2FC593BF25DC365B43 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F5F7B4EAB5938B696CB1F69D /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1FF29A3F70867B80C08797BC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				ABD1208AE7825CAEB6D670E5 /* FreewingUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6DF6BD297D050E252CC50E31 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B283E4DB0C606C9DF95AB65A /* CoreTests.swift in Sources */,
+				CE0E770FA047602E8912D9B4 /* ListeningTests.swift in Sources */,
+				A9B1957A0C3CF6B58D9DB1F1 /* ReadingTests.swift in Sources */,
+				271A379E5E15D7D85150C81A /* WordsTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		776A93B225CA6E6B94C6351F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10CC0468C9DD42482503757 /* AccessView.swift in Sources */,
+				B19988C0BF0A387841A0259E /* AccountView.swift in Sources */,
+				DE602611F9248A093F356312 /* MessagesPage.swift in Sources */,
+				50CBDAB4B0255876B1D48ECF /* FreewingApp.swift in Sources */,
+				49B57E6CE0791B47E2E5312B /* SceneListeningView.swift in Sources */,
+				24B8E16114E8C3088190A626 /* PronounceButton.swift in Sources */,
+				219BF1E9B107BCFA30A208A7 /* StoredSession.swift in Sources */,
+				25128622928FD405044630F8 /* Transport.swift in Sources */,
+				7EAAABF8998A0981DD1CCA72 /* ListeningAttempt.swift in Sources */,
+				57FDD66DD2FD5530F8E16C12 /* ListeningDiagram.swift in Sources */,
+				6E9A3247048CAD7FBA6CD03B /* ListeningJobs.swift in Sources */,
+				848F8DD17F301356535D30E2 /* ListeningLibrary.swift in Sources */,
+				AD581EF3BB71FB00319AD4EF /* ListeningPaper.swift in Sources */,
+				90B7F425972AB3E8970B88C2 /* ListeningQuestions.swift in Sources */,
+				72B2A11F0E73D4D949945795 /* IntensiveReader.swift in Sources */,
+				6FF284143BC01861F4727B42 /* IntensiveReading.swift in Sources */,
+				EB84B5FBC7337A810EA9679C /* KnowledgeNotes.swift in Sources */,
+				90A0CD6EA748930EA46F5CB9 /* MaterialUpload.swift in Sources */,
+				12A4F413D8F09720CD989384 /* ReadingLibrary.swift in Sources */,
+				EE085E632C9678BE64B19CCA /* ReadingReview.swift in Sources */,
+				D4AD4322701409EE49BE4455 /* ReadingSession.swift in Sources */,
+				A9C1861BDA580F17A727F00A /* ReadingText.swift in Sources */,
+				F710156ECC508D4F23066CFD /* MixedWordStudy.swift in Sources */,
+				DD963E0C89201871B7264F07 /* WordBooks.swift in Sources */,
+				CF313FE1A567A6497FB08FA5 /* WordLibrary.swift in Sources */,
+				580A41370906C40C1C66A145 /* WordModels.swift in Sources */,
+				7FC1933718E87FDDA7333649 /* WordProgress.swift in Sources */,
+				EDE21CED301B2FB7038F0FFE /* WordStudy.swift in Sources */,
+				1659D1EC8CDF88941DFA05A4 /* WordTools.swift in Sources */,
+				32C94FEB7B4FC79CBF6CD5EB /* Toolbox.swift in Sources */,
+				95AEE614EEFAD70789D850A7 /* StudyToolArt.swift in Sources */,
+				6ECD231312868BF25B8BC4AE /* StudyDesign.swift in Sources */,
+				8D5F7561EF508CE39B09EEE8 /* WordEditor.swift in Sources */,
+				FFAE6625D94EE92CB52E5411 /* WordDetail.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		716AB4228DF71EF811F5C019 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = Freewing;
+			target = 9E3E7B048CB1D1D08CBF2E9A /* Freewing */;
+			targetProxy = 06FB897841BFA8A320ACD3EE /* PBXContainerItemProxy */;
+		};
+		D35C24CA7FB37CCF36106A44 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = Freewing;
+			target = 9E3E7B048CB1D1D08CBF2E9A /* Freewing */;
+			targetProxy = D088C610A5124484BFFF9725 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		075D7AF3D72731A26BCA820A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 8;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Freewing;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.1.5;
+				PRODUCT_BUNDLE_IDENTIFIER = com.liulin.englishworld;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		2A6D6ADFBB5068762DFB4E6E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		4006566330A0B8FE1300C85F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		6FAC4227F995664844DB242B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 8;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Freewing;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.1.5;
+				PRODUCT_BUNDLE_IDENTIFIER = com.liulin.englishworld;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		8F512C6B92A0ADC7765FFED3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 8;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.1.5;
+				PRODUCT_BUNDLE_IDENTIFIER = com.liulin.englishworld.tests;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Freewing.app/Freewing";
+			};
+			name = Debug;
+		};
+		C1ADA724FBCCED8B8DC8EF1C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 8;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.1.5;
+				PRODUCT_BUNDLE_IDENTIFIER = com.liulin.englishworld.tests;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Freewing.app/Freewing";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		D42756AB88BE3E1D3C6D206F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 8;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.1.5;
+				PRODUCT_BUNDLE_IDENTIFIER = com.liulin.englishworld.uitests;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Freewing;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		E743B67239EFFB991B5DA012 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 8;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.1.5;
+				PRODUCT_BUNDLE_IDENTIFIER = com.liulin.englishworld.uitests;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Freewing;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		22FE3BE860313DF93F74B3B3 /* Build configuration list for PBXProject "Freewing" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4006566330A0B8FE1300C85F /* Debug */,
+				2A6D6ADFBB5068762DFB4E6E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		2ED7D3B01457E4A5937E2D83 /* Build configuration list for PBXNativeTarget "FreewingTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C1ADA724FBCCED8B8DC8EF1C /* Release */,
+				8F512C6B92A0ADC7765FFED3 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CF0531E09620D6986FC83791 /* Build configuration list for PBXNativeTarget "Freewing" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				075D7AF3D72731A26BCA820A /* Release */,
+				6FAC4227F995664844DB242B /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D22D8BB2B590E5BD650FFB25 /* Build configuration list for PBXNativeTarget "FreewingUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D42756AB88BE3E1D3C6D206F /* Release */,
+				E743B67239EFFB991B5DA012 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = EEBC949AF1A18BBCF2F4F555 /* Project object */;
+}
