@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-26",
+  "updated": "2026-12-27",
   "purpose": "需求来源索引；不是已实现功能或自动化覆盖承诺",
   "modules": [
     {
@@ -119,6 +119,18 @@
       ]
     },
     {
+      "id": "writing",
+      "name": "写作",
+      "entry": "writing/prd.md",
+      "baselineStatus": "partial",
+      "primaryFeatures": [
+        "ielts-writing",
+        "daily-journal"
+      ],
+      "relatedFeatures": [],
+      "designReferences": []
+    },
+    {
       "id": "notes",
       "name": "知识笔记",
       "entry": "notes/prd.md",
@@ -160,7 +172,8 @@
         "student-inbox"
       ],
       "relatedFeatures": [
-        "add-recipients"
+        "add-recipients",
+        "ielts-writing"
       ],
       "designReferences": []
     },
@@ -182,7 +195,9 @@
         "account-access",
         "mcp-notes",
         "ielts-listening",
-        "learning-session"
+        "learning-session",
+        "ielts-writing",
+        "daily-journal"
       ],
       "designReferences": [
         "docs/superpowers/specs/2026-08-17-english-world-mobile-pwa-full-redesign-design.md"
@@ -540,6 +555,27 @@
       "primaryModule": "notifications",
       "relatedModules": [],
       "prd": "notifications/features/student-inbox/prd.md"
+    },
+    {
+      "id": "ielts-writing",
+      "title": "雅思写作（学术类）",
+      "primaryModule": "writing",
+      "relatedModules": [
+        "settings",
+        "notifications"
+      ],
+      "prd": "writing/features/ielts-writing/prd.md",
+      "status": "approved"
+    },
+    {
+      "id": "daily-journal",
+      "title": "英文日记",
+      "primaryModule": "writing",
+      "relatedModules": [
+        "settings"
+      ],
+      "prd": "writing/features/daily-journal/prd.md",
+      "status": "approved"
     }
   ]
 }

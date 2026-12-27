@@ -22,6 +22,8 @@
 - [知识笔记 MCP 与确认归档](../notes/features/mcp-notes/prd.md)（`notes/mcp-notes`，授权能力及本人数据访问关联；正文只维护一份）。
 - [雅思听力题型与模拟练习](../review/features/ielts-listening/prd.md)（`review/ielts-listening`，AI 原创、六题型与单部分/全套模拟；已授权研发，个人学习 Web 适用 iPad 修订，发布状态另查交付记录）
 - [个人选词记忆与听写](../review/features/learning-session/prd.md)（`review/learning-session`，现状核对稿）
+- [雅思写作（学术类）](../writing/features/ielts-writing/prd.md)（`writing/ielts-writing`，写作入口与限时练习）
+- [英文日记](../writing/features/daily-journal/prd.md)（`writing/daily-journal`，独立日记入口）
 
 模块 ID：`settings`。范围：用户设置、主题、导航、通用布局和安装离线能力。
 

@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "featureId": "writing/daily-journal",
+  "sourceHash": "af0498ced1303dadb8ed0938c2269a7ce67e68731bd3d00662d434626b995394",
+  "cases": [
+    {
+      "id": "writing/daily-journal/CASE-01",
+      "title": "免标题输入、自动保存与补记",
+      "status": "ready",
+      "requirementIds": [
+        "writing/daily-journal/FR-01",
+        "writing/daily-journal/FR-02",
+        "writing/daily-journal/FR-03",
+        "writing/daily-journal/AC-01"
+      ],
+      "preconditions": [
+        "隔离数据库和个人测试账号，生成及批改由本地供应商替身响应。"
+      ],
+      "steps": [
+        "从写作导航进入日记，输入含换行的中英混合正文，刷新后补写昨天并回到今天。"
+      ],
+      "expectedResults": [
+        "首次无空记录，不必输入标题，历史一日一条，两天内容独立。"
+      ],
+      "cleanup": "清理隔离账号和临时材料，不保留真实练习内容。",
+      "bindings": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > keeps journal dates independent through navigation and deletion"
+        }
+      ],
+      "reviewNote": "核对真实 HTTP 和页面行为，外部模型质量另验。"
+    },
+    {
+      "id": "writing/daily-journal/CASE-02",
+      "title": "删除确认",
+      "status": "ready",
+      "requirementIds": [
+        "writing/daily-journal/FR-04"
+      ],
+      "preconditions": [
+        "隔离数据库和个人测试账号，生成及批改由本地供应商替身响应。"
+      ],
+      "steps": [
+        "取消删除再确认删除当天日记，刷新并检查历史。"
+      ],
+      "expectedResults": [
+        "取消保留，确认后只剩另一篇。"
+      ],
+      "cleanup": "清理隔离账号和临时材料，不保留真实练习内容。",
+      "bindings": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > keeps journal dates independent through navigation and deletion"
+        }
+      ],
+      "reviewNote": "核对真实 HTTP 和页面行为，外部模型质量另验。"
+    },
+    {
+      "id": "writing/daily-journal/CASE-03",
+      "title": "保存失败与并发",
+      "status": "ready",
+      "requirementIds": [
+        "writing/daily-journal/FR-05",
+        "writing/daily-journal/AC-03"
+      ],
+      "preconditions": [
+        "隔离数据库和个人测试账号，生成及批改由本地供应商替身响应。"
+      ],
+      "steps": [
+        "中断写入后重试，通过第二客户端保存新版本，回旧页再写。"
+      ],
+      "expectedResults": [
+        "保留本次输入，可对照新文，不覆盖已保存版本。"
+      ],
+      "cleanup": "清理隔离账号和临时材料，不保留真实练习内容。",
+      "bindings": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > retains a journal edit across interruption and conflicting writes"
+        }
+      ],
+      "reviewNote": "核对真实 HTTP 和页面行为，外部模型质量另验。"
+    },
+    {
+      "id": "writing/daily-journal/CASE-04",
+      "title": "午夜边界",
+      "status": "draft",
+      "requirementIds": [
+        "writing/daily-journal/AC-02"
+      ],
+      "preconditions": [
+        "使用独立测试环境及获授权的材料，按场景准备测试设备或账号。"
+      ],
+      "steps": [
+        "接近午夜时编辑并补记昨天，过零点继续编辑。"
+      ],
+      "expectedResults": [
+        "当前日期不跳变，主动回到今天后打开新的一天。"
+      ],
+      "cleanup": "清理隔离账号和临时材料，不保留真实练习内容。",
+      "bindings": [],
+      "reviewNote": "尚无完整浏览器自动化证据。"
+    },
+    {
+      "id": "writing/daily-journal/CASE-05",
+      "title": "清空和删除后的延迟写",
+      "status": "draft",
+      "requirementIds": [
+        "writing/daily-journal/AC-04"
+      ],
+      "preconditions": [
+        "使用独立测试环境及获授权的材料，按场景准备测试设备或账号。"
+      ],
+      "steps": [
+        "清空已保存日记，删除后同日再写并重放旧版本提交。"
+      ],
+      "expectedResults": [
+        "清空不删除，旧写入不能覆盖新文。"
+      ],
+      "cleanup": "清理隔离账号和临时材料，不保留真实练习内容。",
+      "bindings": [],
+      "reviewNote": "尚无完整浏览器自动化证据。"
+    },
+    {
+      "id": "writing/daily-journal/CASE-06",
+      "title": "本人日期数据",
+      "status": "ready",
+      "requirementIds": [
+        "writing/daily-journal/FR-07"
+      ],
+      "preconditions": [
+        "隔离数据库和个人测试账号，生成及批改由本地供应商替身响应。"
+      ],
+      "steps": [
+        "换账号，访问同一天的日记并尝试删除，再切回。"
+      ],
+      "expectedResults": [
+        "账号乙无历史，既不能读取也不能删除甲的日记，甲的记录仍在。"
+      ],
+      "cleanup": "清理隔离账号和临时材料，不保留真实练习内容。",
+      "bindings": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > rejects a deleted version and keeps journal dates private across accounts"
+        }
+      ],
+      "reviewNote": "核对真实 HTTP 和页面行为，外部模型质量另验。"
+    },
+    {
+      "id": "writing/daily-journal/CASE-07",
+      "title": "会话切换",
+      "status": "draft",
+      "requirementIds": [
+        "writing/daily-journal/FR-08",
+        "writing/daily-journal/AC-05"
+      ],
+      "preconditions": [
+        "使用独立测试环境及获授权的材料，按场景准备测试设备或账号。"
+      ],
+      "steps": [
+        "换账号后访问同日期和后退，测试失效重验。"
+      ],
+      "expectedResults": [
+        "隐藏原文，旧账号日记仍可本人重开。"
+      ],
+      "cleanup": "清理隔离账号和临时材料，不保留真实练习内容。",
+      "bindings": [],
+      "reviewNote": "尚无完整浏览器自动化证据。"
+    },
+    {
+      "id": "writing/daily-journal/CASE-08",
+      "title": "隔离学习数据",
+      "status": "draft",
+      "requirementIds": [
+        "writing/daily-journal/FR-06",
+        "writing/daily-journal/AC-06"
+      ],
+      "preconditions": [
+        "使用独立测试环境及获授权的材料，按场景准备测试设备或账号。"
+      ],
+      "steps": [
+        "保存日记后申请雅思批改，查模型请求、常规列表、笔记工具和日志。"
+      ],
+      "expectedResults": [
+        "不发送和展示日记内容。"
+      ],
+      "cleanup": "清理隔离账号和临时材料，不保留真实练习内容。",
+      "bindings": [],
+      "reviewNote": "尚无完整浏览器自动化证据。"
+    },
+    {
+      "id": "writing/daily-journal/CASE-09",
+      "title": "焦点与软键盘",
+      "status": "draft",
+      "requirementIds": [
+        "writing/daily-journal/FR-09",
+        "writing/daily-journal/AC-07"
+      ],
+      "preconditions": [
+        "使用独立测试环境及获授权的材料，按场景准备测试设备或账号。"
+      ],
+      "steps": [
+        "键盘输入换行，iPad切换横竖屏和软键盘。"
+      ],
+      "expectedResults": [
+        "光标及日期稳定，可继续保存。"
+      ],
+      "cleanup": "清理隔离账号和临时材料，不保留真实练习内容。",
+      "bindings": [],
+      "reviewNote": "尚无完整浏览器自动化证据。"
+    }
+  ]
+}

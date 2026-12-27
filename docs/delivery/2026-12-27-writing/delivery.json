@@ -1,0 +1,300 @@
+{
+  "schemaVersion": 1,
+  "featureId": "writing/ielts-writing",
+  "changeId": "2026-12-27-writing",
+  "title": "个人 Web 雅思写作与英文日记",
+  "deliveryRef": "docs/delivery/2026-12-27-writing/delivery.json",
+  "relatedFeatureIds": [
+    "writing/daily-journal"
+  ],
+  "createdAt": "2026-12-27T17:45:00+08:00",
+  "updatedAt": "2026-12-27T18:04:18+08:00",
+  "status": "pending",
+  "scope": [
+    "个人学习 Web",
+    "电脑和 iPad",
+    "NestJS"
+  ],
+  "requestRef": "docs/delivery/2026-12-27-writing/request.md",
+  "authorization": "用户同意按原型开发，未要求推送与发布",
+  "stages": [
+    {
+      "stageId": "prd",
+      "status": "passed",
+      "artifactIds": [
+        "2026-12-27-writing/prd",
+        "2026-12-27-writing/diary",
+        "2026-12-27-writing/decisions",
+        "2026-12-27-writing/journal-decisions"
+      ],
+      "runIds": [],
+      "reason": "用户确认学术类与两种题目来源"
+    },
+    {
+      "stageId": "ui-design",
+      "status": "passed",
+      "artifactIds": [
+        "2026-12-27-writing/ui-design",
+        "2026-12-27-writing/prototype"
+      ],
+      "runIds": [],
+      "reason": "用户查看原型后确认开发"
+    },
+    {
+      "stageId": "spec",
+      "status": "passed",
+      "artifactIds": [
+        "2026-12-27-writing/spec",
+        "2026-12-27-writing/tasks",
+        "2026-12-27-writing/plan"
+      ],
+      "runIds": [],
+      "reason": "已有项目工具前提检查和人工一致性核对"
+    },
+    {
+      "stageId": "implementation",
+      "status": "passed",
+      "artifactIds": [],
+      "runIds": [],
+      "reason": "Web 与 Nest 工作树，新增两份迁移"
+    },
+    {
+      "stageId": "verification",
+      "status": "pending",
+      "artifactIds": [
+        "2026-12-27-writing/cases",
+        "2026-12-27-writing/journal-cases"
+      ],
+      "runIds": [
+        "2026-12-27T10-00-41-594Z-02865174"
+      ],
+      "reason": "浏览器部分覆盖，仍需真机和校准证据"
+    },
+    {
+      "stageId": "analysis",
+      "status": "passed",
+      "artifactIds": [],
+      "runIds": [
+        "2026-12-27T10-00-41-594Z-02865174"
+      ],
+      "reason": "已复核失败、复跑和未覆盖项"
+    },
+    {
+      "stageId": "cloud",
+      "status": "passed",
+      "artifactIds": [],
+      "runIds": [
+        "2026-12-27T10-00-41-594Z-02865174"
+      ],
+      "reason": "https://cloud.cypress.io/projects/hajrxe/runs/102"
+    },
+    {
+      "stageId": "archive",
+      "status": "passed",
+      "artifactIds": [],
+      "runIds": [],
+      "reason": "本地证据清单与报告，未另建远端备份"
+    },
+    {
+      "stageId": "release",
+      "status": "skipped",
+      "artifactIds": [],
+      "runIds": [],
+      "reason": "本次限于开发"
+    }
+  ],
+  "artifacts": [
+    {
+      "artifactId": "2026-12-27-writing/prd",
+      "type": "prd",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "docs/prd/writing/features/ielts-writing/prd.md"
+      },
+      "sha256": "01dc332f3e4f1c1b3f5827e43b9c771ec742978cbd3bad955bb5fc3ddd247664",
+      "createdAt": "2026-12-27T18:04:18+08:00",
+      "state": "passed",
+      "derivedFrom": []
+    },
+    {
+      "artifactId": "2026-12-27-writing/diary",
+      "type": "diary",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "docs/prd/writing/features/daily-journal/prd.md"
+      },
+      "sha256": "72f0f91985c840b3866637ed2dec365f75c06cdbfba7ffd1a1d044c51604ff76",
+      "createdAt": "2026-12-27T18:04:18+08:00",
+      "state": "passed",
+      "derivedFrom": []
+    },
+    {
+      "artifactId": "2026-12-27-writing/decisions",
+      "type": "decisions",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "docs/prd/writing/features/ielts-writing/.decision-log.md"
+      },
+      "sha256": "d32e07c4b918fb1529a4571b4eebc06e4842e4a93ebafac0407595b7064d3914",
+      "createdAt": "2026-12-27T18:04:18+08:00",
+      "state": "passed",
+      "derivedFrom": []
+    },
+    {
+      "artifactId": "2026-12-27-writing/journal-decisions",
+      "type": "journal-decisions",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "docs/prd/writing/features/daily-journal/.decision-log.md"
+      },
+      "sha256": "1c45c52886a3f7ff9de248485bff5a1a2f99939a926cd89643d497a535271233",
+      "createdAt": "2026-12-27T18:04:18+08:00",
+      "state": "passed",
+      "derivedFrom": []
+    },
+    {
+      "artifactId": "2026-12-27-writing/ui-design",
+      "type": "ui-design",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "docs/design/writing/ielts-writing/design.md"
+      },
+      "sha256": "42d328708bbf58bcb75696c51863b8930fc5a60cda85cc1cebdf90f100d54116",
+      "createdAt": "2026-12-27T18:04:18+08:00",
+      "state": "passed",
+      "derivedFrom": []
+    },
+    {
+      "artifactId": "2026-12-27-writing/prototype",
+      "type": "prototype",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "docs/design/writing/ielts-writing/prototype/index.html"
+      },
+      "sha256": "385afab05df6a3afde5213af16da6b7230bd3055f1f69ec55d13f0359f7eb02b",
+      "createdAt": "2026-12-27T18:04:18+08:00",
+      "state": "passed",
+      "derivedFrom": []
+    },
+    {
+      "artifactId": "2026-12-27-writing/spec",
+      "type": "spec",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "specs/013-writing/spec.md"
+      },
+      "sha256": "34a8848534929be92ad65b43ba80b0ad802f343b8ebe9e9cbe753b3b154a14a6",
+      "createdAt": "2026-12-27T18:04:18+08:00",
+      "state": "passed",
+      "derivedFrom": []
+    },
+    {
+      "artifactId": "2026-12-27-writing/plan",
+      "type": "plan",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "specs/013-writing/plan.md"
+      },
+      "sha256": "1e974000fae9bf8edbc410f492fc94c4635c12c55c6369c2296c4640252f8aa1",
+      "createdAt": "2026-12-27T18:04:18+08:00",
+      "state": "passed",
+      "derivedFrom": []
+    },
+    {
+      "artifactId": "2026-12-27-writing/tasks",
+      "type": "tasks",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "specs/013-writing/tasks.md"
+      },
+      "sha256": "f61e0b263f600d7346e0041adff4493089c2e28561101731a8d6dd42925eaa5c",
+      "createdAt": "2026-12-27T18:04:18+08:00",
+      "state": "passed",
+      "derivedFrom": []
+    },
+    {
+      "artifactId": "2026-12-27-writing/cases",
+      "type": "cases",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "docs/testing/cases/writing/ielts-writing.json"
+      },
+      "sha256": "bb36c5c8672d0703b1d333b05ad2637cc07ad9654b4e8e930da2f74a123fd592",
+      "createdAt": "2026-12-27T18:04:18+08:00",
+      "state": "passed",
+      "derivedFrom": []
+    },
+    {
+      "artifactId": "2026-12-27-writing/journal-cases",
+      "type": "journal-cases",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "docs/testing/cases/writing/daily-journal.json"
+      },
+      "sha256": "e5d993869a67c846dffb7a8c249e67ab3358bddc2bbb384e1d5291bdcced061e",
+      "createdAt": "2026-12-27T18:04:18+08:00",
+      "state": "passed",
+      "derivedFrom": []
+    }
+  ],
+  "approvals": [],
+  "runRefs": [
+    {
+      "runId": "2026-12-27T09-54-11-382Z-86f46d9b",
+      "manifestRef": "docs/delivery/2026-12-27-writing/runs/2026-12-27T09-54-11-382Z-86f46d9b/manifest.json"
+    },
+    {
+      "runId": "2026-12-27T09-56-28-372Z-10d87b6c",
+      "manifestRef": "docs/delivery/2026-12-27-writing/runs/2026-12-27T09-56-28-372Z-10d87b6c/manifest.json"
+    },
+    {
+      "runId": "2026-12-27T10-00-41-594Z-02865174",
+      "manifestRef": "docs/delivery/2026-12-27-writing/runs/2026-12-27T10-00-41-594Z-02865174/manifest.json"
+    }
+  ],
+  "traceabilityRef": "docs/delivery/2026-12-27-writing/traceability.json",
+  "codeVersions": {
+    "frontend": {
+      "branch": "mvp1.0",
+      "commit": "19e486136c159c6f28c0de6c41c313d6025f661d",
+      "dirty": true,
+      "diffHash": "4de1a5c27574d1035e8fbddf54f6d44c16d5521845749f6d6dd0379100d2a1c0"
+    },
+    "backend": {
+      "branch": "mvp1.0",
+      "commit": "646f40c5107a567c536687aa2b198149f67b1da9",
+      "dirty": true,
+      "diffHash": "a12695dffa2dcf4ce29737ffc6b3af2b37caf0c832a75a909678f596ba914a1e"
+    }
+  },
+  "blockers": [
+    "实体 iPad 软键盘和触控",
+    "供应商输出和授权样文校准"
+  ],
+  "nextActions": [
+    "真实样文校准",
+    "实体 iPad 验证"
+  ]
+}

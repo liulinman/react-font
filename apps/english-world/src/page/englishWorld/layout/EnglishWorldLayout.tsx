@@ -1,3 +1,4 @@
+import { WritingFocusContext } from "@/writing/WritingFocus";
 import "../EnglishWorld.css";
 import "@/theme/desktopStudy.css";
 import { LeftOutlined } from "@ant-design/icons";
@@ -60,7 +61,10 @@ export function EnglishWorldLayout({
   const listeningFocus =
     activeKey === "ieltsListening" && !!new URLSearchParams(location.search).get("attempt");
   const { setFocused } = useNotifications();
-  const focused = readingFocus || listeningFocus;
+  const [writingFocus, setWritingFocus] = useState(false);
+  const writingExam = activeKey === "ieltsWriting" && writingFocus;
+  const focused = readingFocus || listeningFocus || writingExam;
+  const workspace = writingExam ? "english-world-writing" : listeningFocus ? "english-world-listening" : "english-world";
   useEffect(() => {
     setFocused(focused);
     return () => setFocused(false);
@@ -87,7 +91,7 @@ export function EnglishWorldLayout({
         sidebarCollapsed ? " english-world-shell-collapsed" : ""
       }${readingFocus ? " english-world-reading-focus" : ""}`}
     >
-      {!readingFocus && !listeningFocus && (
+      {!focused && (
         <EnglishHeader
           activeKey={activeKey}
           collapsed={sidebarCollapsed}
@@ -95,8 +99,8 @@ export function EnglishWorldLayout({
           onNavClick={onNavClick}
         />
       )}
-      <div className={listeningFocus ? "english-world-listening-workspace" : "english-world-workspace"}>
-        {!readingFocus && !listeningFocus && <EnglishWorldContextBar activeKey={section} />}
+      <div className={workspace + "-workspace"}>
+        {!focused && <EnglishWorldContextBar activeKey={section} />}
         {readingDetail && (
           <button
             className="reading-navigation-toggle"
@@ -107,10 +111,12 @@ export function EnglishWorldLayout({
             {readingFocus ? "显示导航" : "专注阅读"}
           </button>
         )}
-        <main data-section={section} className={listeningFocus ? "english-world-listening-main" : "english-world-main"}>{children}</main>
+        <main data-section={section} className={workspace + "-main"}>
+          <WritingFocusContext.Provider value={setWritingFocus}>{children}</WritingFocusContext.Provider>
+        </main>
       </div>
-      <PwaUpdatePrompt optionalProvider />
-      {openedFromMobile && !listeningFocus ? (
+      {!writingExam && <PwaUpdatePrompt optionalProvider />}
+      {openedFromMobile && !listeningFocus && !writingExam ? (
         <button
           type="button"
           className="english-world-mobile-return"

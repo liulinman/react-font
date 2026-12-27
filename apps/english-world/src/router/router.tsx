@@ -52,9 +52,11 @@ function protectedDesktopLayoutRoute(
     ]);
 
     function DesktopLayoutPage() {
+      const { user } = useAuth();
+      const personalWriting = activeKey === "ieltsWriting" || activeKey === "journal";
       return (
         <EnglishWorldLayout activeKey={activeKey}>
-          <ChildPage />
+          <ChildPage key={personalWriting ? user?.id : undefined} />
         </EnglishWorldLayout>
       );
     }
@@ -116,12 +118,16 @@ const classroomRoutes = CLASSROOM_ENABLED
   : [{ path: "/englishWorld/classrooms/*", element: <Navigate replace to="/englishWorld/reading-practices" /> }];
 const readingPracticeRoute = protectedDesktopLayoutRoute("readingPractices", () => import("@/readingPractice/ReadingPracticePage"));
 
+const ieltsWritingRoute = protectedDesktopLayoutRoute("ieltsWriting", () => import("@/writing/ielts/IeltsWritingPage"));
+const journalRoute = protectedDesktopLayoutRoute("journal", () => import("@/writing/journal/JournalPage"));
 const ieltsListeningRoute = protectedDesktopLayoutRoute("ieltsListening", () => import("@/ieltsListening/IeltsListeningPage"));
 
 const aiListeningRoute = protectedDesktopLayoutRoute("aiListening", () => import("@/aiListening/AiListeningPage"));
 
 export const router = createBrowserRouter([
   ...classroomRoutes,
+  { path: "/englishWorld/ielts-writing", lazy: ieltsWritingRoute },
+  { path: "/englishWorld/journal", lazy: journalRoute },
   { path: "/englishWorld/ielts-listening", lazy: ieltsListeningRoute },
   { path: "/englishWorld/ai-listening", lazy: aiListeningRoute },
   { path: "/", element: <AppEntry /> },

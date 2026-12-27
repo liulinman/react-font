@@ -13,6 +13,7 @@
 ### 跨模块关联
 
 - [已发布阅读练习追加接收人](../reading/features/add-recipients/prd.md)（`reading/add-recipients`，只维护一份正文）
+- [雅思写作（学术类）](../writing/features/ielts-writing/prd.md)（`writing/ielts-writing`，延续专注答题免打扰规则）
 
 模块 ID：`notifications`。范围：公告发布、通知接收、未读和跳转。
 

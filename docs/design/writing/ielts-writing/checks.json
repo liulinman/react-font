@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-27",
+  "scope": "local prototype, synthetic data only",
+  "browser": "Chrome through Playwright CLI",
+  "interactions": {
+    "t": [
+      "chart enlarge, regenerate, error retry",
+      "own question, clock, saved on refresh, leave/resume, timeout",
+      "no invented band",
+      "whole exam, independent essays, cancel, failed score, retry",
+      "4 quotes and return to essay",
+      "revision, preserved original, delete",
+      "diary saved and date switch, dark"
+    ],
+    "err": []
+  },
+  "touch": [
+    "orientation draft retained",
+    "task switch retains first",
+    "touch zoom",
+    "compact question",
+    "compact draft retained",
+    "image preview"
+  ],
+  "viewportChecks": [
+    {
+      "screen": "start",
+      "width": 1440,
+      "overflow": []
+    },
+    {
+      "screen": "start",
+      "width": 820,
+      "overflow": []
+    },
+    {
+      "screen": "start",
+      "width": 1180,
+      "overflow": []
+    },
+    {
+      "screen": "start",
+      "width": 320,
+      "overflow": []
+    },
+    {
+      "screen": "start",
+      "width": 390,
+      "overflow": []
+    },
+    {
+      "screen": "start",
+      "width": 1920,
+      "overflow": []
+    },
+    {
+      "screen": "feedback",
+      "width": 1440,
+      "overflow": []
+    },
+    {
+      "screen": "feedback",
+      "width": 820,
+      "overflow": []
+    },
+    {
+      "screen": "feedback",
+      "width": 1180,
+      "overflow": []
+    },
+    {
+      "screen": "feedback",
+      "width": 390,
+      "overflow": []
+    },
+    {
+      "screen": "feedback",
+      "width": 320,
+      "overflow": []
+    },
+    {
+      "screen": "diary",
+      "width": 1440,
+      "overflow": []
+    },
+    {
+      "screen": "diary",
+      "width": 820,
+      "overflow": []
+    },
+    {
+      "screen": "diary",
+      "width": 1180,
+      "overflow": []
+    },
+    {
+      "screen": "diary",
+      "width": 390,
+      "overflow": []
+    },
+    {
+      "screen": "diary",
+      "width": 320,
+      "overflow": []
+    },
+    {
+      "screen": "exam",
+      "width": 1440,
+      "overflow": []
+    },
+    {
+      "screen": "exam",
+      "width": 820,
+      "overflow": []
+    },
+    {
+      "screen": "exam",
+      "width": 1180,
+      "overflow": []
+    },
+    {
+      "screen": "exam",
+      "width": 390,
+      "overflow": []
+    },
+    {
+      "screen": "exam",
+      "width": 320,
+      "overflow": []
+    }
+  ]
+}

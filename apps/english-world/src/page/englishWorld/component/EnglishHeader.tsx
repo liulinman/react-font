@@ -2,7 +2,7 @@ import "./EnglishHeader.css";
 import { brand } from "@/brand";
 import {
   BarChartOutlined, BookOutlined, CalendarOutlined, ClockCircleOutlined,
-  CloudUploadOutlined, CustomerServiceOutlined, FileTextOutlined,
+  CloudUploadOutlined, CustomerServiceOutlined, FileTextOutlined, EditOutlined, FormOutlined,
   LineChartOutlined, MenuFoldOutlined, MenuOutlined, MenuUnfoldOutlined,
   QuestionCircleOutlined, ReadOutlined, SoundOutlined, StarOutlined,
 } from "@ant-design/icons";
@@ -31,6 +31,10 @@ const groups: { title: string; items: Destination[] }[] = [
   { title: "听力", items: [
     { key: "ieltsListening", icon: <CustomerServiceOutlined /> },
     { key: "aiListening", icon: <SoundOutlined /> },
+  ] },
+  { title: "写作", items: [
+    { key: "ieltsWriting", icon: <FormOutlined /> },
+    { key: "journal", icon: <EditOutlined /> },
   ] },
   { title: "学习记录", items: [
     { key: "knowledgeNotes", icon: <FileTextOutlined /> },

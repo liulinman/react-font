@@ -44,6 +44,8 @@ export const HASH_TO_NAV: Record<string, string> = {
 
 export const PATH_TO_NAV: Record<string, string> = {
   "/englishworld": "cockpit",
+  "/englishworld/ielts-writing": "ieltsWriting",
+  "/englishworld/journal": "journal",
   "/englishworld/ielts-listening": "ieltsListening",
   "/englishworld/ai-listening": "aiListening",
   "/englishworld/words": "words",
@@ -107,6 +109,8 @@ export function getLegacyPathFromHash(hash: string): string | undefined {
 
 export function getPathForNav(key: string): string {
   const normalizedKey = normalizeActiveKey(key);
+  if (normalizedKey === "ieltsWriting") return "/englishWorld/ielts-writing";
+  if (normalizedKey === "journal") return "/englishWorld/journal";
   if (normalizedKey === "ieltsListening") return "/englishWorld/ielts-listening";
   if (normalizedKey === "aiListening") return "/englishWorld/ai-listening";
 

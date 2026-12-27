@@ -1,0 +1,1666 @@
+.ew-ielts-writing {
+  --paper: var(--ew-surface);
+  --page: var(--ew-page-bg);
+  --ink: var(--ew-text);
+  --line: var(--ew-border);
+  --mute: color-mix(in srgb, var(--ew-text-secondary) 88%, var(--ink));
+  --tint: var(--ew-surface-muted);
+  --link: color-mix(in srgb, var(--ew-accent) 91%, var(--ink));
+  --soft: var(--ew-accent-soft);
+  --blue: var(--ew-accent);
+  --green: var(--ew-success);
+  --red: var(--ew-danger);
+  --radius: var(--ew-radius-sm);
+  --gap: clamp(20px, 2.35vw, 38px);
+  --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  color-scheme: light;
+}
+:root[data-theme="dark"] .ew-ielts-writing {
+  color-scheme: dark;
+  --link: color-mix(in srgb, var(--blue) 40%, var(--ink));
+  --soft: color-mix(in srgb, var(--blue) 20%, var(--paper));
+}
+.ew-ielts-writing * {
+  box-sizing: border-box;
+}
+.ew-ielts-writing {
+  color: var(--ink);
+  font:
+    14px/1.55 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.ew-ielts-writing h1,
+.ew-ielts-writing h2,
+.ew-ielts-writing h3,
+.ew-ielts-writing h4,
+.ew-ielts-writing p,
+.ew-ielts-writing figure {
+  margin: 0;
+}
+.ew-ielts-writing h1 {
+  font-size: 26px;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  font-weight: 680;
+}
+.ew-ielts-writing h2 {
+  font-size: 18px;
+  line-height: 1.45;
+  font-weight: 650;
+}
+.ew-ielts-writing h3 {
+  font-size: 16px;
+}
+.ew-ielts-writing h4 {
+  font-size: 14px;
+}
+.ew-ielts-writing button,
+.ew-ielts-writing input,
+.ew-ielts-writing textarea {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+}
+.ew-ielts-writing button,
+.ew-ielts-writing a {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.ew-ielts-writing button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.ew-ielts-writing button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+.ew-ielts-writing a {
+  color: var(--link);
+  text-decoration: none;
+}
+.ew-ielts-writing button:focus-visible,
+.ew-ielts-writing a:focus-visible,
+.ew-ielts-writing input:focus-visible,
+.ew-ielts-writing textarea:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 3px;
+}
+.ew-ielts-writing main:focus {
+  outline: none;
+}
+.ew-ielts-writing input[type="checkbox"] {
+  accent-color: var(--blue);
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  flex: none;
+  cursor: pointer;
+}
+.ew-ielts-writing textarea {
+  resize: vertical;
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  padding: 12px 14px;
+  line-height: 1.6;
+  font-size: 16px;
+}
+.ew-ielts-writing textarea::placeholder,
+.ew-ielts-writing input::placeholder {
+  color: var(--mute);
+  opacity: 0.9;
+}
+.ew-ielts-writing .muted,
+.ew-ielts-writing small {
+  color: var(--mute);
+  font-size: 13px;
+}
+.ew-ielts-writing .error {
+  color: var(--red);
+  font-size: 14px;
+}
+.ew-ielts-writing .row,
+.ew-ielts-writing .inline,
+.ew-ielts-writing .actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ew-ielts-writing .row {
+  justify-content: space-between;
+}
+.ew-ielts-writing .actions {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ew-ielts-writing .btn,
+.ew-ielts-writing .icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: var(--radius);
+  font-weight: 550;
+  padding: 8px 16px;
+  line-height: 1.4;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  transition:
+    color 0.15s,
+    background-color 0.15s,
+    border-color 0.15s;
+}
+.ew-ielts-writing .btn:hover:not(:disabled),
+.ew-ielts-writing .icon-btn:hover {
+  color: var(--link);
+  background: var(--soft);
+}
+.ew-ielts-writing .primary,
+.ew-ielts-writing .btn.primary {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: white;
+  font-weight: 600;
+}
+.ew-ielts-writing .btn.primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--blue) 88%, black);
+  color: white;
+}
+.ew-ielts-writing .btn.quiet,
+.ew-ielts-writing .icon-btn {
+  border-color: transparent;
+  background: none;
+  color: var(--link);
+  padding-inline: 10px;
+}
+.ew-ielts-writing .icon-btn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 17px;
+  color: var(--mute);
+}
+.ew-ielts-writing .btn.danger {
+  color: var(--red);
+  border-color: var(--red);
+}
+.ew-ielts-writing .btn.danger:hover:not(:disabled) {
+  background: var(--red);
+  color: var(--paper);
+}
+.ew-ielts-writing .btn .anticon {
+  font-size: 16px;
+}
+.ew-ielts-writing .panel {
+  border: 1px solid var(--line);
+  border-radius: var(--ew-radius-md);
+  background: var(--paper);
+}
+.ew-ielts-writing .heading {
+  margin-bottom: 18px;
+  min-height: 44px;
+}
+.ew-ielts-writing .heading .btn.quiet {
+  margin-right: -8px;
+}
+.ew-ielts-writing .level {
+  font-size: 13px;
+  color: var(--mute);
+  border-left: 1px solid var(--line);
+  padding-left: 12px;
+}
+.ew-ielts-writing .setup {
+  display: grid;
+  grid-template-columns: minmax(276px, 30%) minmax(0, 1fr);
+  overflow: hidden;
+}
+.ew-ielts-writing .setup h2 {
+  font-size: 16px;
+}
+.ew-ielts-writing .options {
+  padding: 26px clamp(18px, 1.9vw, 30px) 30px;
+  border-right: 1px solid var(--line);
+}
+.ew-ielts-writing .choices {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 29px;
+}
+.ew-ielts-writing .choice {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 14px;
+  min-height: 78px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.ew-ielts-writing .choice:hover {
+  border-color: var(--link);
+}
+.ew-ielts-writing .choice > .anticon:first-child {
+  font-size: 22px;
+  color: var(--mute);
+}
+.ew-ielts-writing .choice > b,
+.ew-ielts-writing .choice b {
+  font-size: 16px;
+  font-weight: 600;
+}
+.ew-ielts-writing .choice em {
+  font-style: normal;
+  font-size: 12px;
+  margin-left: 4px;
+  color: var(--mute);
+}
+.ew-ielts-writing .choice small {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+}
+.ew-ielts-writing .choice small span {
+  padding-inline: 2px;
+}
+.ew-ielts-writing .choice i,
+.ew-ielts-writing .choice > .anticon:last-child {
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+  flex: none;
+  font-size: 16px;
+  color: var(--link);
+}
+.ew-ielts-writing .choice i {
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--line) 55%, var(--mute));
+}
+.ew-ielts-writing .choice[aria-pressed="true"] {
+  background: var(--soft);
+  border-color: var(--link);
+  box-shadow: inset 0 0 0 0.5px var(--link);
+}
+.ew-ielts-writing .choice[aria-pressed="true"] :is(.anticon, b) {
+  color: var(--link);
+}
+.ew-ielts-writing .switcher {
+  display: inline-flex;
+  padding: 3px;
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  gap: 3px;
+}
+.ew-ielts-writing .switcher button {
+  color: var(--mute);
+  font-weight: 550;
+  font-size: 14px;
+  min-height: 34px;
+  padding: 3px 14px;
+  border-radius: calc(var(--radius) - 3px);
+  white-space: nowrap;
+}
+.ew-ielts-writing .switcher button:hover {
+  color: var(--link);
+}
+.ew-ielts-writing .switcher button[aria-pressed="true"] {
+  color: var(--link);
+  background: var(--paper);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.ew-ielts-writing .options .switcher {
+  display: flex;
+  margin-top: 13px;
+}
+.ew-ielts-writing .options .switcher button {
+  flex: 1;
+  min-height: 36px;
+}
+.ew-ielts-writing .preview {
+  min-width: 0;
+  padding: 16px clamp(24px, 2.7vw, 46px) 22px;
+}
+.ew-ielts-writing .preview > header {
+  min-height: 44px;
+  margin-bottom: 11px;
+}
+.ew-ielts-writing .preview > header .btn {
+  margin-right: -9px;
+}
+.ew-ielts-writing .preview-body {
+  min-height: 350px;
+}
+.ew-ielts-writing .preview-body.busy {
+  opacity: 0.55;
+}
+.ew-ielts-writing .question,
+.ew-ielts-writing .writing-note,
+.ew-ielts-writing .instruction,
+.ew-ielts-writing .original {
+  font: 19px/1.63 var(--serif);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  letter-spacing: 0.003em;
+}
+.ew-ielts-writing .question {
+  white-space: pre-wrap;
+}
+.ew-ielts-writing .question::first-line {
+  font-variant-numeric: lining-nums;
+}
+.ew-ielts-writing .preview .question {
+  line-height: 1.5;
+  font-size: 18px;
+}
+.ew-ielts-writing .essay-topic {
+  max-width: 64ch;
+  padding: 22px 0 12px;
+}
+.ew-ielts-writing .essay-topic .question {
+  font-size: 21px;
+  line-height: 1.65;
+}
+.ew-ielts-writing .writing-note,
+.ew-ielts-writing .instruction {
+  font-size: 17px;
+  color: var(--mute);
+  margin-top: 24px;
+  font-style: italic;
+}
+.ew-ielts-writing .graph {
+  margin: 19px auto 0;
+  padding: 16px 38px 38px 30px;
+  border-radius: var(--radius);
+  background: var(--tint);
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+.ew-ielts-writing .graph figcaption {
+  text-align: center;
+  font-weight: 620;
+  font-size: 14px;
+  padding: 0 10px;
+}
+.ew-ielts-writing .keys,
+.ew-ielts-writing .keys span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ew-ielts-writing .keys {
+  gap: 20px;
+  margin: 6px 0 23px;
+}
+.ew-ielts-writing .keys span {
+  font-size: 12px;
+  gap: 6px;
+  color: var(--mute);
+}
+.ew-ielts-writing .keys i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.ew-ielts-writing .plot {
+  position: relative;
+  height: clamp(120px, 14.8vh, 176px);
+  display: flex;
+  justify-content: space-around;
+  margin-left: 33px;
+}
+.ew-ielts-writing .gridline {
+  position: absolute;
+  width: 100%;
+  border-top: 1px solid var(--line);
+  height: 1px;
+}
+.ew-ielts-writing .gridline span {
+  position: absolute;
+  right: calc(100% + 9px);
+  transform: translateY(-55%);
+  font-size: 11px;
+  color: var(--mute);
+}
+.ew-ielts-writing .bars {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  width: 24%;
+}
+.ew-ielts-writing .bar {
+  width: clamp(18px, 22%, 36px);
+  position: relative;
+  border-radius: 3px 3px 0 0;
+}
+.ew-ielts-writing .fill0 {
+  background: color-mix(in srgb, var(--link) 35%, var(--line));
+}
+.ew-ielts-writing .fill1 {
+  background: var(--blue);
+}
+.ew-ielts-writing .bar b {
+  position: absolute;
+  font-size: 11px;
+  bottom: calc(100% + 1px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-weight: 600;
+}
+.ew-ielts-writing .bars > span {
+  position: absolute;
+  top: calc(100% + 8px);
+  font-size: 12px;
+  font-weight: 500;
+}
+.ew-ielts-writing .figureblock {
+  position: relative;
+}
+.ew-ielts-writing .figureblock .icon-btn {
+  position: absolute;
+  right: 2px;
+  top: 0;
+  font-size: 16px;
+}
+.ew-ielts-writing .attachment {
+  width: 100%;
+  object-fit: contain;
+  max-height: 300px;
+}
+.ew-ielts-writing .data-table {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 8;
+  background: var(--tint);
+  padding: 16px 44px 16px 16px;
+}
+.ew-ielts-writing .custom label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ew-ielts-writing .custom textarea {
+  margin-top: 8px;
+  font-weight: 400;
+}
+.ew-ielts-writing .custom .row {
+  margin-top: 10px;
+}
+.ew-ielts-writing .custom .error {
+  margin-top: 8px;
+}
+.ew-ielts-writing .setup-action {
+  grid-column: 1/-1;
+  border-top: 1px solid var(--line);
+  padding: 16px clamp(20px, 2.1vw, 32px);
+  gap: 14px;
+}
+.ew-ielts-writing .setup-action .primary {
+  min-height: 46px;
+  min-width: 148px;
+  font-size: 16px;
+}
+.ew-ielts-writing .consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  font-weight: 550;
+}
+.ew-ielts-writing .consent input {
+  margin-top: 2px;
+}
+.ew-ielts-writing .consent small {
+  font-weight: 400;
+  display: block;
+  font-size: 12px;
+  margin-top: 2px;
+}
+.ew-ielts-writing .records {
+  margin-top: 19px;
+}
+.ew-ielts-writing .records header {
+  margin-bottom: 8px;
+}
+.ew-ielts-writing .records header .btn {
+  color: var(--mute);
+  padding-right: 2px;
+}
+.ew-ielts-writing .records h2 {
+  font-size: 17px;
+}
+.ew-ielts-writing .history-row {
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 10px;
+}
+.ew-ielts-writing .history-row + .history-row {
+  border-top: 1px solid var(--line);
+}
+.ew-ielts-writing .history-row:hover {
+  background: var(--tint);
+}
+.ew-ielts-writing .record {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 70px;
+  flex: 1;
+  text-align: left;
+}
+.ew-ielts-writing .record-name {
+  flex: 1;
+  min-width: 0;
+}
+.ew-ielts-writing .record-name strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 570;
+}
+.ew-ielts-writing .record-name small {
+  font-size: 12px;
+}
+.ew-ielts-writing .record-symbol {
+  color: var(--link);
+  display: grid;
+  place-items: center;
+  background: var(--soft);
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius);
+  font-size: 18px;
+}
+.ew-ielts-writing .history-row:nth-child(even) .record-symbol {
+  color: var(--green);
+  background: color-mix(in srgb, var(--green) 8%, var(--paper));
+}
+.ew-ielts-writing .record-score {
+  font-size: 13px;
+}
+.ew-ielts-writing .record-score b {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.ew-ielts-writing .record-next {
+  margin-left: 26px;
+  color: var(--mute);
+  font-size: 13px;
+}
+.ew-ielts-writing .record > .anticon {
+  font-size: 12px;
+  color: var(--mute);
+}
+.ew-ielts-writing .record:hover .record-next,
+.ew-ielts-writing .record:hover .record-name strong {
+  color: var(--link);
+}
+.ew-ielts-writing .resume,
+.ew-ielts-writing .notice {
+  padding: 14px 20px;
+  background: var(--soft);
+  border-radius: var(--radius);
+  margin-bottom: 14px;
+}
+.ew-ielts-writing .resume small {
+  display: block;
+}
+.ew-ielts-writing .resume > div:first-child {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.ew-ielts-writing .resume .actions {
+  flex: none;
+}
+.ew-ielts-writing .empty {
+  color: var(--mute);
+  padding: 42px 18px;
+  text-align: center;
+}
+.ew-ielts-writing .mobile-only {
+  display: none;
+}
+.ew-ielts-writing dialog {
+  width: min(450px, calc(100vw - 24px));
+  max-height: 90dvh;
+  background: var(--paper);
+  border-radius: var(--ew-radius-md);
+  color: var(--ink);
+  padding: 0;
+  border: 1px solid var(--line);
+  box-shadow: var(--ew-shadow-lifted);
+  overscroll-behavior: contain;
+}
+.ew-ielts-writing dialog::backdrop {
+  background: rgb(12 26 49 / 0.4);
+}
+.ew-ielts-writing dialog.wide {
+  width: min(900px, calc(100vw - 24px));
+}
+.ew-ielts-writing dialog.wide .attachment {
+  max-height: none;
+}
+.ew-ielts-writing dialog.wide .plot {
+  height: 32dvh;
+}
+.ew-ielts-writing dialog > header {
+  padding: 12px 14px 10px 24px;
+  border-bottom: 1px solid var(--line);
+}
+.ew-ielts-writing .dialog-content {
+  padding: 22px 24px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.ew-ielts-writing .dialog-content > * + * {
+  margin-top: 14px;
+}
+.ew-ielts-writing dialog > footer {
+  padding: 16px 24px;
+  justify-content: flex-end;
+  border-top: 1px solid var(--line);
+}
+.ew-ielts-writing .confirm-count {
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+
+/* Focused writing and reading */
+.ew-ielts-writing .exam {
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: 72px minmax(0, 1fr);
+  background: var(--paper);
+}
+.ew-ielts-writing .exam-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  border-bottom: 1px solid var(--line);
+  padding: 0 var(--gap);
+}
+.ew-ielts-writing .exam-header h1 {
+  font-size: 18px;
+  border-left: 1px solid var(--line);
+  padding-left: 24px;
+}
+.ew-ielts-writing .exam-header h1 span {
+  font-weight: 500;
+  color: var(--mute);
+  font-size: 15px;
+}
+.ew-ielts-writing .exam-header .btn.quiet {
+  margin-left: -10px;
+  color: var(--mute);
+}
+.ew-ielts-writing .exam-header .primary {
+  min-width: 100px;
+}
+.ew-ielts-writing .spacer {
+  flex: 1;
+}
+.ew-ielts-writing .clock {
+  font-size: 21px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.ew-ielts-writing .clock.late {
+  color: var(--red);
+}
+.ew-ielts-writing .exam-grid {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: 44% minmax(0, 1fr);
+}
+.ew-ielts-writing .source-pane,
+.ew-ielts-writing .answer-pane,
+.ew-ielts-writing .report-paper {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.ew-ielts-writing .source-pane {
+  border-right: 1px solid var(--line);
+  background: var(--tint);
+}
+.ew-ielts-writing :is(.source-pane, .answer-pane, .report-paper) > header {
+  padding: 12px var(--gap);
+  border-bottom: 1px solid var(--line);
+  min-height: 70px;
+  flex: none;
+}
+.ew-ielts-writing .source-pane h2,
+.ew-ielts-writing .answer-pane h2 {
+  font-size: 16px;
+}
+.ew-ielts-writing .source-pane .graph {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  margin-top: 30px;
+}
+.ew-ielts-writing .pane-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: var(--gap);
+  min-height: 0;
+  flex: 1;
+}
+.ew-ielts-writing .essay {
+  min-height: 0;
+  flex: 1;
+  resize: none;
+  font: 20px/1.82 var(--serif);
+  border: none;
+  border-radius: 0;
+  padding: 28px var(--gap);
+  scroll-padding: 20px;
+}
+.ew-ielts-writing .essay:focus {
+  outline: none;
+}
+.ew-ielts-writing .answer-pane:focus-within > header {
+  box-shadow: inset 0 -2px var(--link);
+}
+.ew-ielts-writing .editor-footer {
+  padding: 14px var(--gap);
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.ew-ielts-writing .editor-footer b {
+  color: var(--ink);
+  font-size: 17px;
+}
+.ew-ielts-writing .separator {
+  margin: 0 3px;
+}
+.ew-ielts-writing .report-head .icon-btn {
+  margin-left: -10px;
+}
+.ew-ielts-writing .report {
+  display: grid;
+  grid-template-columns: 55% 45%;
+  height: clamp(570px, calc(100dvh - 208px), 940px);
+  overflow: hidden;
+}
+.ew-ielts-writing .report-paper {
+  border-right: 1px solid var(--line);
+}
+.ew-ielts-writing .report-paper > header {
+  padding: 10px 24px;
+  min-height: 64px;
+}
+.ew-ielts-writing .report-paper > .pane-scroll {
+  padding: 24px clamp(22px, 2.1vw, 36px);
+}
+.ew-ielts-writing .original {
+  font-size: 19px;
+  line-height: 1.76;
+  white-space: pre-wrap;
+}
+.ew-ielts-writing .quote {
+  text-align: left;
+  display: inline;
+  font: inherit;
+  letter-spacing: inherit;
+  white-space: inherit;
+  border-bottom: 1.5px dashed color-mix(in srgb, var(--link) 68%, transparent);
+}
+.ew-ielts-writing .quote:hover,
+.ew-ielts-writing .quote[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--link) 14%, var(--paper));
+  border-bottom: 1.5px solid var(--link);
+  color: var(--ink);
+}
+.ew-ielts-writing .feedback {
+  min-height: 0;
+  min-width: 0;
+  padding: 24px clamp(20px, 2vw, 32px);
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.ew-ielts-writing .score-head {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.ew-ielts-writing .score-head > div:first-child {
+  flex: none;
+  color: var(--mute);
+  font-size: 13px;
+}
+.ew-ielts-writing .eyeline {
+  margin-bottom: 4px;
+}
+.ew-ielts-writing .band {
+  font-size: 42px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  color: var(--ink);
+  font-weight: 670;
+  letter-spacing: -0.03em;
+}
+.ew-ielts-writing .priority {
+  border-left: 1px solid var(--line);
+  padding-left: 20px;
+}
+.ew-ielts-writing .priority b {
+  color: var(--link);
+  font-size: 13px;
+}
+.ew-ielts-writing .priority p {
+  margin-top: 3px;
+  line-height: 1.65;
+}
+.ew-ielts-writing .criteria {
+  display: grid;
+  gap: 2px;
+  margin: 16px -10px;
+}
+.ew-ielts-writing .criteria button {
+  border-radius: var(--radius);
+  display: grid;
+  min-height: 43px;
+  align-items: center;
+  grid-template-columns: 1.25fr 1fr 32px;
+  gap: 15px;
+  text-align: left;
+  padding: 6px 10px;
+  font-size: 14px;
+}
+.ew-ielts-writing .criteria button:hover {
+  background: var(--tint);
+}
+.ew-ielts-writing .criteria button[aria-pressed="true"] {
+  background: var(--soft);
+  color: var(--link);
+  font-weight: 600;
+}
+.ew-ielts-writing .criteria b {
+  text-align: right;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.ew-ielts-writing .track {
+  height: 6px;
+  border-radius: 6px;
+  background: var(--line);
+}
+.ew-ielts-writing .track i {
+  display: block;
+  background: color-mix(in srgb, var(--link) 55%, var(--line));
+  border-radius: inherit;
+  height: 100%;
+}
+.ew-ielts-writing .criteria button[aria-pressed="true"] i {
+  background: var(--link);
+}
+.ew-ielts-writing .comment {
+  border-top: 1px solid var(--line);
+  padding: 18px 0 14px;
+  line-height: 1.72;
+}
+.ew-ielts-writing .locate {
+  background: var(--soft);
+  padding: 10px 14px;
+  border-left: 3px solid var(--link);
+  text-align: left;
+  margin: 12px 0 10px;
+  color: var(--link);
+  font: 17px/1.5 var(--serif);
+  width: 100%;
+}
+.ew-ielts-writing .locate:hover {
+  text-decoration: underline;
+}
+.ew-ielts-writing .comment h4 {
+  font-weight: 600;
+  color: var(--green);
+  margin: 14px 0 5px;
+}
+.ew-ielts-writing .rewrite {
+  font: 17px/1.5 var(--serif);
+}
+.ew-ielts-writing .disclaimer {
+  font-size: 12px;
+}
+.ew-ielts-writing .report-foot {
+  margin-top: 8px;
+}
+.ew-ielts-writing .report-foot .quiet {
+  color: var(--mute);
+}
+.ew-ielts-writing .no-score {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  height: 100%;
+  gap: 16px;
+  max-width: 400px;
+  margin: auto;
+}
+.ew-ielts-writing .no-score > .anticon {
+  font-size: 30px;
+  color: var(--link);
+}
+.ew-ielts-writing .no-score p {
+  color: var(--mute);
+  line-height: 1.8;
+}
+@media (min-width: 1600px) {
+  .ew-ielts-writing .options {
+    padding: 32px;
+  }
+  .ew-ielts-writing .choice {
+    min-height: 88px;
+  }
+  .ew-ielts-writing .preview {
+    padding-block: 24px 28px;
+  }
+  .ew-ielts-writing .graph {
+    margin-top: 24px;
+  }
+  .ew-ielts-writing .preview .question {
+    font-size: 20px;
+  }
+}
+@media (max-width: 1220px) {
+  .ew-ielts-writing .options {
+    padding-inline: 20px;
+  }
+  .ew-ielts-writing .choice {
+    padding-inline: 12px;
+    gap: 10px;
+  }
+}
+@media (max-width: 1000px) {
+  .ew-ielts-writing .setup {
+    grid-template-columns: 252px minmax(0, 1fr);
+  }
+  .ew-ielts-writing .choice {
+    gap: 8px;
+  }
+  .ew-ielts-writing .choice em {
+    display: none;
+  }
+  .ew-ielts-writing .preview {
+    padding: 16px 22px 22px;
+  }
+  .ew-ielts-writing .options {
+    padding: 24px 17px;
+  }
+  .ew-ielts-writing .preview .question {
+    font-size: 17px;
+  }
+  .ew-ielts-writing .graph {
+    padding-inline: 15px;
+  }
+  .ew-ielts-writing .graph figcaption {
+    padding: 0 28px;
+  }
+  .ew-ielts-writing .report {
+    grid-template-columns: 52% 48%;
+    height: calc(100dvh - 226px);
+    min-height: 600px;
+  }
+  .ew-ielts-writing .feedback {
+    padding: 18px;
+  }
+  .ew-ielts-writing .score-head {
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .ew-ielts-writing .priority {
+    padding-left: 12px;
+  }
+  .ew-ielts-writing .criteria button {
+    font-size: 13px;
+    grid-template-columns: 1.6fr minmax(42px, 1fr) 27px;
+    gap: 8px;
+  }
+  .ew-ielts-writing .exam-grid {
+    grid-template-columns: 46% 54%;
+  }
+  .ew-ielts-writing .question,
+  .ew-ielts-writing .original,
+  .ew-ielts-writing .essay {
+    font-size: 18px;
+  }
+  .ew-ielts-writing .answer-pane > header,
+  .ew-ielts-writing .source-pane > header {
+    padding: 10px 14px;
+  }
+  .ew-ielts-writing .source-pane .figureblock .icon-btn {
+    background: var(--paper);
+  }
+  .ew-ielts-writing .switcher button {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 740px) {
+  .ew-ielts-writing {
+    --gap: 15px;
+  }
+  .ew-ielts-writing .timer-info,
+  .ew-ielts-writing .level,
+  .ew-ielts-writing .wide-only {
+    display: none;
+  }
+  .ew-ielts-writing .heading {
+    margin-bottom: 12px;
+  }
+  .ew-ielts-writing .heading .btn {
+    font-size: 13px;
+  }
+  .ew-ielts-writing h1 {
+    font-size: 22px;
+  }
+  .ew-ielts-writing .heading .inline {
+    gap: 8px;
+  }
+  .ew-ielts-writing .heading {
+    gap: 4px;
+  }
+  .ew-ielts-writing .setup {
+    display: block;
+  }
+  .ew-ielts-writing .options {
+    padding: 16px;
+    border: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .ew-ielts-writing .options h2,
+  .ew-ielts-writing .preview h2 {
+    font-size: 15px;
+  }
+  .ew-ielts-writing .choices {
+    display: flex;
+    gap: 7px;
+    margin: 10px 0 17px;
+  }
+  .ew-ielts-writing .choice {
+    padding: 9px 3px;
+    min-height: 60px;
+    text-align: center;
+    justify-content: center;
+    flex: 1;
+  }
+  .ew-ielts-writing .choice > .anticon,
+  .ew-ielts-writing .choice i {
+    display: none;
+  }
+  .ew-ielts-writing .choice b {
+    font-size: 14px;
+  }
+  .ew-ielts-writing .choice small {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .ew-ielts-writing .choice small span {
+    display: block;
+    font-size: 0;
+  }
+  .ew-ielts-writing .choice small span::after {
+    content: "";
+    display: block;
+  }
+  .ew-ielts-writing .options h2:nth-of-type(2) {
+    display: inline-block;
+    margin-right: 10px;
+    font-size: 14px;
+  }
+  .ew-ielts-writing .options .switcher {
+    display: inline-flex;
+    margin: 0;
+    vertical-align: middle;
+  }
+  .ew-ielts-writing .options .switcher button {
+    padding-inline: 10px;
+  }
+  .ew-ielts-writing .preview {
+    padding: 10px 16px 18px;
+  }
+  .ew-ielts-writing .preview-body {
+    min-height: 0;
+  }
+  .ew-ielts-writing .preview .question {
+    font-size: 16px;
+  }
+  .ew-ielts-writing .essay-topic {
+    padding: 10px 0;
+  }
+  .ew-ielts-writing .writing-note {
+    font-size: 15px;
+  }
+  .ew-ielts-writing .preview > header {
+    margin-bottom: 6px;
+  }
+  .ew-ielts-writing .graph {
+    padding: 14px 8px 36px;
+  }
+  .ew-ielts-writing .keys {
+    margin: 7px 0 19px;
+  }
+  .ew-ielts-writing .graph figcaption {
+    font-size: 13px;
+  }
+  .ew-ielts-writing .plot {
+    margin-left: 27px;
+  }
+  .ew-ielts-writing .gridline span {
+    right: calc(100% + 4px);
+    font-size: 10px;
+  }
+  .ew-ielts-writing .bars {
+    gap: 4px;
+  }
+  .ew-ielts-writing .bar {
+    width: 28%;
+    max-width: 34px;
+  }
+  .ew-ielts-writing .setup-action {
+    padding: 14px 16px;
+    flex-wrap: wrap;
+  }
+  .ew-ielts-writing .setup-action .inline,
+  .ew-ielts-writing .setup-action .btn {
+    width: 100%;
+  }
+  .ew-ielts-writing .record-next {
+    display: none;
+  }
+  .ew-ielts-writing .history-row {
+    padding: 0 12px;
+    gap: 2px;
+  }
+  .ew-ielts-writing .record {
+    gap: 9px;
+  }
+  .ew-ielts-writing .record-name strong {
+    font-size: 14px;
+  }
+  .ew-ielts-writing .record-score b {
+    font-size: 15px;
+  }
+  .ew-ielts-writing .mobile-only {
+    display: flex;
+  }
+  .ew-ielts-writing .btn.mobile-only {
+    display: inline-flex;
+  }
+  .ew-ielts-writing .hidden-small {
+    display: none;
+  }
+  .ew-ielts-writing .exam {
+    grid-template-rows: 60px minmax(0, 1fr);
+  }
+  .ew-ielts-writing .exam-grid {
+    display: flex;
+    flex-direction: column;
+  }
+  .ew-ielts-writing .exam-header h1,
+  .ew-ielts-writing .source-pane {
+    display: none;
+  }
+  .ew-ielts-writing .source-pane.opened {
+    display: flex;
+    flex: 1;
+    border: none;
+  }
+  .ew-ielts-writing .answer-pane {
+    flex: 1;
+    padding-bottom: 40px;
+  }
+  .ew-ielts-writing .exam-header {
+    gap: 10px;
+  }
+  .ew-ielts-writing .exam-header .primary {
+    min-width: 0;
+  }
+  .ew-ielts-writing .clock {
+    font-size: 18px;
+    gap: 6px;
+  }
+  .ew-ielts-writing .answer-pane > header,
+  .ew-ielts-writing .source-pane > header {
+    gap: 3px;
+    min-height: 55px;
+    padding: 6px 9px;
+  }
+  .ew-ielts-writing .exam .btn.quiet {
+    font-size: 13px;
+    padding-inline: 6px;
+  }
+  .ew-ielts-writing .exam .switcher button {
+    font-size: 13px;
+    padding-inline: 7px;
+  }
+  .ew-ielts-writing .exam .essay {
+    padding: 18px;
+    line-height: 1.72;
+  }
+  .ew-ielts-writing .editor-footer {
+    padding: 10px 14px;
+  }
+  .ew-ielts-writing .report-switch {
+    margin-bottom: 12px;
+  }
+  .ew-ielts-writing .report-head {
+    flex-wrap: wrap;
+  }
+  .ew-ielts-writing .report-head > .inline {
+    flex-wrap: wrap;
+  }
+  .ew-ielts-writing .report-head .switcher {
+    order: 3;
+  }
+  .ew-ielts-writing .report-head .primary {
+    padding-inline: 9px;
+    white-space: nowrap;
+  }
+  .ew-ielts-writing .report {
+    display: block;
+    min-height: 420px;
+    height: auto;
+  }
+  .ew-ielts-writing .report-paper,
+  .ew-ielts-writing .feedback {
+    height: auto;
+  }
+  .ew-ielts-writing .report-paper {
+    border: 0;
+  }
+  .ew-ielts-writing .report-paper > header {
+    padding: 10px 14px;
+  }
+  .ew-ielts-writing .report-paper .pane-scroll {
+    padding: 20px 16px;
+  }
+  .ew-ielts-writing .report-paper .switcher button {
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+  .ew-ielts-writing .no-score {
+    min-height: 330px;
+  }
+  .ew-ielts-writing .score-head {
+    gap: 16px;
+  }
+  .ew-ielts-writing .resume {
+    flex-wrap: wrap;
+  }
+  .ew-ielts-writing .resume .actions {
+    margin-left: auto;
+  }
+  .ew-ielts-writing .resume .primary {
+    padding-inline: 10px;
+  }
+  .ew-ielts-writing .dialog-content {
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 430px) {
+  .ew-ielts-writing .report-head h1 {
+    font-size: 20px;
+  }
+  .ew-ielts-writing .report-head {
+    align-items: flex-start;
+  }
+  .ew-ielts-writing .report-head > .inline {
+    max-width: 60%;
+  }
+  .ew-ielts-writing .report-head .primary {
+    margin-left: auto;
+  }
+  .ew-ielts-writing .report-head .switcher {
+    margin-left: 0;
+  }
+}
+@media (pointer: coarse) {
+  .ew-ielts-writing .switcher button,
+  .ew-ielts-writing .criteria button {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ew-ielts-writing .preview-body:not(.busy) {
+    animation: ew-ielts-reveal 0.22s ease-out;
+  }
+  @keyframes ew-ielts-reveal {
+    from {
+      opacity: 0.6;
+      transform: translateY(3px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ew-ielts-writing * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media (min-width: 1001px) and (max-height: 950px) {
+  .ew-ielts-writing .heading {
+    margin-bottom: 14px;
+  }
+  .ew-ielts-writing .records {
+    margin-top: 14px;
+  }
+  .ew-ielts-writing .record {
+    min-height: 64px;
+  }
+  .ew-ielts-writing .graph {
+    margin-top: 14px;
+  }
+  .ew-ielts-writing .preview {
+    padding-bottom: 18px;
+  }
+}
+@media (min-width: 741px) and (max-width: 1000px) {
+  .ew-ielts-writing .choices .choice {
+    padding-inline: 10px;
+    gap: 8px;
+  }
+  .ew-ielts-writing .choice small {
+    font-size: 12px;
+  }
+  .ew-ielts-writing .preview .btn.quiet {
+    white-space: nowrap;
+  }
+  .ew-ielts-writing .answer-pane .btn.quiet {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 400px) {
+  .ew-ielts-writing .exam .answer-pane .btn.quiet .anticon {
+    display: none;
+  }
+  .ew-ielts-writing .exam .answer-pane .btn.quiet {
+    padding-inline: 2px;
+  }
+  .ew-ielts-writing .exam .source-pane > header {
+    flex-wrap: wrap;
+  }
+  .ew-ielts-writing .exam .answer-pane .switcher button {
+    padding-inline: 5px;
+  }
+  .ew-ielts-writing .switcher button {
+    font-size: 13px;
+  }
+  .ew-ielts-writing .preview > header .btn {
+    padding-inline: 4px;
+    margin: 0;
+  }
+  .ew-ielts-writing .preview > header .switcher button {
+    padding: 2px 6px;
+  }
+}
+.ew-ielts-writing .revision-note {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.ew-ielts-writing .revision-note .inline {
+  gap: 4px;
+}
+.ew-ielts-writing .revision-note h4 {
+  margin: 12px 0 6px;
+  color: var(--green);
+}
+.ew-ielts-writing .revision-note .btn {
+  margin-top: 6px;
+  padding-inline: 0;
+}
+.ew-ielts-writing .revision-note .locate {
+  border-color: var(--link);
+  background: var(--paper);
+}
+@media (max-width: 1000px) {
+  .ew-ielts-writing .source-pane > header,
+  .ew-ielts-writing .answer-pane > header {
+    flex-wrap: wrap;
+  }
+}
+
+.ew-ielts-writing {
+  width: min(100%, 1320px);
+  min-width: 0;
+  margin-inline: auto;
+}
+.ew-ielts-writing .exam {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+}
+.ew-ielts-writing .btn.primary.danger {
+  background: var(--red);
+  color: var(--paper);
+}
+.ew-ielts-writing .origin {
+  display: inline-block;
+  margin-bottom: 6px;
+  color: var(--link);
+}
+.ew-ielts-writing .topic-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 14px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.ew-ielts-writing .topic-field input {
+  flex: 1;
+  padding: 8px 12px;
+  min-height: 42px;
+  font-size: 16px;
+  font-weight: 400;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.ew-ielts-writing .preview-body {
+  min-height: 0;
+}
+.ew-ielts-writing .topic-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--mute);
+  padding: 20px;
+  background: var(--tint);
+  border-radius: var(--radius);
+  min-height: 290px;
+}
+.ew-ielts-writing .topic-empty h3 {
+  color: var(--ink);
+  font-size: 18px;
+}
+.ew-ielts-writing .topic-empty .anticon {
+  font-size: 32px;
+  color: var(--link);
+  margin-bottom: 8px;
+}
+.ew-ielts-writing .topic-empty p:last-child {
+  font-size: 13px;
+}
+.ew-ielts-writing .preview .error {
+  margin: 10px 0;
+}
+.ew-ielts-writing .figureblock summary {
+  cursor: pointer;
+  color: var(--link);
+  padding-block: 12px;
+}
+.ew-ielts-writing .graph {
+  padding-bottom: 14px;
+}
+.ew-ielts-writing .bars > span {
+  width: 100%;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.ew-ielts-writing .figureblock .icon-btn {
+  background: var(--paper);
+}
+.ew-ielts-writing .graph figcaption {
+  padding-inline: 12px 30px;
+  overflow-wrap: anywhere;
+}
+.ew-ielts-writing .plot {
+  margin-bottom: 58px;
+}
+.ew-ielts-writing .feedback {
+  overflow-wrap: anywhere;
+}
+.ew-ielts-writing .criteria button.text-only {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.ew-ielts-writing .criteria button.text-only span:last-child {
+  font-size: 12px;
+  color: var(--mute);
+  font-weight: 400;
+}
+.ew-ielts-writing .score-head.text-only {
+  display: grid;
+  gap: 8px;
+}
+.ew-ielts-writing .score-head.text-only .priority {
+  border-left: 0;
+  padding-left: 0;
+}
+.ew-ielts-writing .no-score .btn {
+  margin-top: 12px;
+}
+.ew-ielts-writing .setup-action .inline {
+  flex: none;
+}
+.ew-ielts-writing .editor-footer {
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.ew-ielts-writing .editor-footer button.error {
+  text-decoration: underline;
+}
+.ew-ielts-writing .dialog-content > label {
+  display: block;
+}
+.ew-ielts-writing .dialog-content > label.consent {
+  display: flex;
+}
+@media (max-width: 1000px) {
+  .ew-ielts-writing .plot {
+    margin-bottom: 76px;
+  }
+  .ew-ielts-writing .graph {
+    padding-inline: 14px;
+  }
+  .ew-ielts-writing .report-paper > header {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-inline: 12px;
+  }
+  .ew-ielts-writing .report-paper .switcher button {
+    padding-inline: 8px;
+  }
+  .ew-ielts-writing .exam-header {
+    gap: 12px;
+  }
+  .ew-ielts-writing .setup-action .timer-info {
+    display: none;
+  }
+}
+@media (max-width: 740px) {
+  .ew-ielts-writing .topic-empty {
+    min-height: 180px;
+  }
+  .ew-ielts-writing .heading > small {
+    display: none;
+  }
+  .ew-ielts-writing .exam .answer-pane {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .ew-ielts-writing .report-head .inline {
+    flex-wrap: wrap;
+  }
+}
+@media (max-height: 520px) {
+  .ew-ielts-writing .exam {
+    grid-template-rows: 50px minmax(0, 1fr);
+  }
+  .ew-ielts-writing .exam .row {
+    min-height: 0;
+    padding-block: 4px;
+  }
+  .ew-ielts-writing .exam .essay {
+    padding-block: 8px;
+    line-height: 1.55;
+  }
+}
+.ew-ielts-writing .deadline {
+  color: var(--red);
+  font-size: 14px;
+  font-weight: 600;
+}
+.ew-ielts-writing .report-foot {
+  flex-wrap: wrap;
+}
+@media (max-width: 520px) {
+  .ew-ielts-writing .deadline {
+    font-size: 12px;
+  }
+  .ew-ielts-writing .exam-header .clock .anticon {
+    display: none;
+  }
+}
+.ew-ielts-writing .pending-grant {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  background: var(--tint);
+  color: var(--red);
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.ew-ielts-writing .pending-grant .btn {
+  flex: none;
+  font-size: 13px;
+}
+.ew-ielts-writing .empty p + p {
+  margin-top: 8px;
+}
+.ew-ielts-writing .empty p + button {
+  margin-top: 16px;
+}

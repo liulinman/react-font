@@ -1,0 +1,666 @@
+{
+  "changeId": "2026-12-27-writing",
+  "runId": "2026-12-27T10-00-41-594Z-02865174",
+  "spec": "specs/013-writing/spec.md",
+  "method": "人工场景映射。status 为 PRD 运行器浏览器证据，含部分覆盖，不表示整条或整个场景均已验收。",
+  "rows": [
+    {
+      "requirementId": "writing/ielts-writing/FR-01",
+      "scenario": "W01",
+      "designState": "docs/design/writing/ielts-writing/screens/start-1440.png",
+      "caseIds": [
+        "writing/ielts-writing/CASE-01"
+      ],
+      "browserEvidence": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > restores both tasks and locks the saved original",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        },
+        {
+          "suite": "web-writing",
+          "title": "Web writing > previews a chart and reads feedback after consent on tablet",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        }
+      ],
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "requirementId": "writing/ielts-writing/FR-02",
+      "scenario": "W01",
+      "designState": "docs/design/writing/ielts-writing/screens/start-1440.png",
+      "caseIds": [
+        "writing/ielts-writing/CASE-01"
+      ],
+      "browserEvidence": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > restores both tasks and locks the saved original",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        },
+        {
+          "suite": "web-writing",
+          "title": "Web writing > previews a chart and reads feedback after consent on tablet",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        }
+      ],
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "requirementId": "writing/ielts-writing/FR-03",
+      "scenario": "W01",
+      "designState": "docs/design/writing/ielts-writing/screens/start-1440.png",
+      "caseIds": [
+        "writing/ielts-writing/CASE-02"
+      ],
+      "browserEvidence": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > restores both tasks and locks the saved original",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        },
+        {
+          "suite": "web-writing",
+          "title": "Web writing > previews a chart and reads feedback after consent on tablet",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        },
+        {
+          "suite": "web-writing",
+          "title": "Web writing > validates own figures and isolates the attached original",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        }
+      ],
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "requirementId": "writing/ielts-writing/FR-04",
+      "scenario": "W01",
+      "designState": "docs/design/writing/ielts-writing/screens/start-1440.png",
+      "caseIds": [
+        "writing/ielts-writing/CASE-03"
+      ],
+      "browserEvidence": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > restores both tasks and locks the saved original",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        }
+      ],
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "requirementId": "writing/ielts-writing/FR-05",
+      "scenario": "W02",
+      "designState": "docs/design/writing/ielts-writing/screens/exam-820.png",
+      "caseIds": [
+        "writing/ielts-writing/CASE-04"
+      ],
+      "browserEvidence": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > restores both tasks and locks the saved original",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        },
+        {
+          "suite": "web-writing",
+          "title": "Web writing > keeps a self-supplied essay through a save failure and retry",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        }
+      ],
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "requirementId": "writing/ielts-writing/FR-06",
+      "scenario": "W02",
+      "designState": "docs/design/writing/ielts-writing/screens/exam-820.png",
+      "caseIds": [
+        "writing/ielts-writing/CASE-04"
+      ],
+      "browserEvidence": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > restores both tasks and locks the saved original",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        },
+        {
+          "suite": "web-writing",
+          "title": "Web writing > keeps a self-supplied essay through a save failure and retry",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        }
+      ],
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "requirementId": "writing/ielts-writing/FR-07",
+      "scenario": "W03",
+      "designState": "docs/design/writing/ielts-writing/screens/exam-1180.png",
+      "caseIds": [
+        "writing/ielts-writing/CASE-03"
+      ],
+      "browserEvidence": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > restores both tasks and locks the saved original",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        }
+      ],
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "requirementId": "writing/ielts-writing/FR-08",
+      "scenario": "W03",
+      "designState": "docs/design/writing/ielts-writing/screens/exam-1180.png",
+      "caseIds": [
+        "writing/ielts-writing/CASE-06"
+      ],
+      "browserEvidence": [],
+      "status": "pending",
+      "reason": "Case 待 AI 细化与审查"
+    },
+    {
+      "requirementId": "writing/ielts-writing/FR-09",
+      "scenario": "W03",
+      "designState": "docs/design/writing/ielts-writing/screens/exam-1180.png",
+      "caseIds": [
+        "writing/ielts-writing/CASE-07"
+      ],
+      "browserEvidence": [],
+      "status": "pending",
+      "reason": "Case 待 AI 细化与审查"
+    },
+    {
+      "requirementId": "writing/ielts-writing/FR-10",
+      "scenario": "W04",
+      "designState": "docs/design/writing/ielts-writing/screens/feedback-1440.png",
+      "caseIds": [
+        "writing/ielts-writing/CASE-08"
+      ],
+      "browserEvidence": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > previews a chart and reads feedback after consent on tablet",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        }
+      ],
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "requirementId": "writing/ielts-writing/FR-11",
+      "scenario": "W04",
+      "designState": "docs/design/writing/ielts-writing/screens/feedback-1440.png",
+      "caseIds": [
+        "writing/ielts-writing/CASE-09"
+      ],
+      "browserEvidence": [],
+      "status": "pending",
+      "reason": "Case 待 AI 细化与审查"
+    },
+    {
+      "requirementId": "writing/ielts-writing/FR-12",
+      "scenario": "W05",
+      "designState": "docs/design/writing/ielts-writing/screens/rewrite-1440.png",
+      "caseIds": [
+        "writing/ielts-writing/CASE-08"
+      ],
+      "browserEvidence": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > previews a chart and reads feedback after consent on tablet",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        }
+      ],
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "requirementId": "writing/ielts-writing/FR-13",
+      "scenario": "W05",
+      "designState": "docs/design/writing/ielts-writing/screens/rewrite-1440.png",
+      "caseIds": [
+        "writing/ielts-writing/CASE-10"
+      ],
+      "browserEvidence": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > previews a chart and reads feedback after consent on tablet",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        },
+        {
+          "suite": "web-writing",
+          "title": "Web writing > validates own figures and isolates the attached original",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        }
+      ],
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "requirementId": "writing/ielts-writing/FR-14",
+      "scenario": "W06",
+      "designState": "docs/design/writing/ielts-writing/screens/exam-820.png",
+      "caseIds": [
+        "writing/ielts-writing/CASE-11"
+      ],
+      "browserEvidence": [],
+      "status": "pending",
+      "reason": "Case 待 AI 细化与审查"
+    },
+    {
+      "requirementId": "writing/ielts-writing/FR-15",
+      "scenario": "W04",
+      "designState": "docs/design/writing/ielts-writing/screens/feedback-1440.png",
+      "caseIds": [
+        "writing/ielts-writing/CASE-12"
+      ],
+      "browserEvidence": [],
+      "status": "pending",
+      "reason": "Case 待 AI 细化与审查"
+    },
+    {
+      "requirementId": "writing/ielts-writing/AC-01",
+      "scenario": "W01",
+      "designState": "docs/design/writing/ielts-writing/screens/start-1440.png",
+      "caseIds": [
+        "writing/ielts-writing/CASE-02"
+      ],
+      "browserEvidence": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > restores both tasks and locks the saved original",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        },
+        {
+          "suite": "web-writing",
+          "title": "Web writing > previews a chart and reads feedback after consent on tablet",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        },
+        {
+          "suite": "web-writing",
+          "title": "Web writing > validates own figures and isolates the attached original",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        }
+      ],
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "requirementId": "writing/ielts-writing/AC-02",
+      "scenario": "W02",
+      "designState": "docs/design/writing/ielts-writing/screens/exam-820.png",
+      "caseIds": [
+        "writing/ielts-writing/CASE-05"
+      ],
+      "browserEvidence": [],
+      "status": "pending",
+      "reason": "Case 待 AI 细化与审查"
+    },
+    {
+      "requirementId": "writing/ielts-writing/AC-03",
+      "scenario": "W02",
+      "designState": "docs/design/writing/ielts-writing/screens/exam-820.png",
+      "caseIds": [
+        "writing/ielts-writing/CASE-03"
+      ],
+      "browserEvidence": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > restores both tasks and locks the saved original",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        }
+      ],
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "requirementId": "writing/ielts-writing/AC-04",
+      "scenario": "W02",
+      "designState": "docs/design/writing/ielts-writing/screens/exam-820.png",
+      "caseIds": [
+        "writing/ielts-writing/CASE-06"
+      ],
+      "browserEvidence": [],
+      "status": "pending",
+      "reason": "Case 待 AI 细化与审查"
+    },
+    {
+      "requirementId": "writing/ielts-writing/AC-05",
+      "scenario": "W03",
+      "designState": "docs/design/writing/ielts-writing/screens/exam-1180.png",
+      "caseIds": [
+        "writing/ielts-writing/CASE-06"
+      ],
+      "browserEvidence": [],
+      "status": "pending",
+      "reason": "Case 待 AI 细化与审查"
+    },
+    {
+      "requirementId": "writing/ielts-writing/AC-06",
+      "scenario": "W03",
+      "designState": "docs/design/writing/ielts-writing/screens/exam-1180.png",
+      "caseIds": [
+        "writing/ielts-writing/CASE-07"
+      ],
+      "browserEvidence": [],
+      "status": "pending",
+      "reason": "Case 待 AI 细化与审查"
+    },
+    {
+      "requirementId": "writing/ielts-writing/AC-07",
+      "scenario": "W04",
+      "designState": "docs/design/writing/ielts-writing/screens/feedback-1440.png",
+      "caseIds": [
+        "writing/ielts-writing/CASE-09"
+      ],
+      "browserEvidence": [],
+      "status": "pending",
+      "reason": "Case 待 AI 细化与审查"
+    },
+    {
+      "requirementId": "writing/ielts-writing/AC-08",
+      "scenario": "W05",
+      "designState": "docs/design/writing/ielts-writing/screens/rewrite-1440.png",
+      "caseIds": [
+        "writing/ielts-writing/CASE-10"
+      ],
+      "browserEvidence": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > previews a chart and reads feedback after consent on tablet",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        },
+        {
+          "suite": "web-writing",
+          "title": "Web writing > validates own figures and isolates the attached original",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        }
+      ],
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "requirementId": "writing/ielts-writing/AC-09",
+      "scenario": "W06",
+      "designState": "docs/design/writing/ielts-writing/screens/exam-820.png",
+      "caseIds": [
+        "writing/ielts-writing/CASE-11"
+      ],
+      "browserEvidence": [],
+      "status": "pending",
+      "reason": "Case 待 AI 细化与审查"
+    },
+    {
+      "requirementId": "writing/ielts-writing/AC-10",
+      "scenario": "W04",
+      "designState": "docs/design/writing/ielts-writing/screens/feedback-1440.png",
+      "caseIds": [
+        "writing/ielts-writing/CASE-12"
+      ],
+      "browserEvidence": [],
+      "status": "pending",
+      "reason": "Case 待 AI 细化与审查"
+    },
+    {
+      "requirementId": "writing/daily-journal/FR-01",
+      "scenario": "J01",
+      "designState": "docs/design/writing/ielts-writing/screens/diary-1440.png",
+      "caseIds": [
+        "writing/daily-journal/CASE-01"
+      ],
+      "browserEvidence": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > keeps journal dates independent through navigation and deletion",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        }
+      ],
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "requirementId": "writing/daily-journal/FR-02",
+      "scenario": "J01",
+      "designState": "docs/design/writing/ielts-writing/screens/diary-1440.png",
+      "caseIds": [
+        "writing/daily-journal/CASE-01"
+      ],
+      "browserEvidence": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > keeps journal dates independent through navigation and deletion",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        }
+      ],
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "requirementId": "writing/daily-journal/FR-03",
+      "scenario": "J01",
+      "designState": "docs/design/writing/ielts-writing/screens/diary-1440.png",
+      "caseIds": [
+        "writing/daily-journal/CASE-01"
+      ],
+      "browserEvidence": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > keeps journal dates independent through navigation and deletion",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        }
+      ],
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "requirementId": "writing/daily-journal/FR-04",
+      "scenario": "J01",
+      "designState": "docs/design/writing/ielts-writing/screens/diary-1440.png",
+      "caseIds": [
+        "writing/daily-journal/CASE-02"
+      ],
+      "browserEvidence": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > keeps journal dates independent through navigation and deletion",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        }
+      ],
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "requirementId": "writing/daily-journal/FR-05",
+      "scenario": "J02",
+      "designState": "docs/design/writing/ielts-writing/screens/diary-820.png",
+      "caseIds": [
+        "writing/daily-journal/CASE-03"
+      ],
+      "browserEvidence": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > retains a journal edit across interruption and conflicting writes",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        }
+      ],
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "requirementId": "writing/daily-journal/FR-06",
+      "scenario": "J03",
+      "designState": "docs/design/writing/ielts-writing/screens/diary-1440.png",
+      "caseIds": [
+        "writing/daily-journal/CASE-08"
+      ],
+      "browserEvidence": [],
+      "status": "pending",
+      "reason": "Case 待 AI 细化与审查"
+    },
+    {
+      "requirementId": "writing/daily-journal/FR-07",
+      "scenario": "J03",
+      "designState": "docs/design/writing/ielts-writing/screens/diary-1440.png",
+      "caseIds": [
+        "writing/daily-journal/CASE-06"
+      ],
+      "browserEvidence": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > rejects a deleted version and keeps journal dates private across accounts",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        }
+      ],
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "requirementId": "writing/daily-journal/FR-08",
+      "scenario": "J02",
+      "designState": "docs/design/writing/ielts-writing/screens/diary-820.png",
+      "caseIds": [
+        "writing/daily-journal/CASE-07"
+      ],
+      "browserEvidence": [],
+      "status": "pending",
+      "reason": "Case 待 AI 细化与审查"
+    },
+    {
+      "requirementId": "writing/daily-journal/FR-09",
+      "scenario": "J04",
+      "designState": "docs/design/writing/ielts-writing/screens/diary-820.png",
+      "caseIds": [
+        "writing/daily-journal/CASE-09"
+      ],
+      "browserEvidence": [],
+      "status": "pending",
+      "reason": "Case 待 AI 细化与审查"
+    },
+    {
+      "requirementId": "writing/daily-journal/AC-01",
+      "scenario": "J01",
+      "designState": "docs/design/writing/ielts-writing/screens/diary-1440.png",
+      "caseIds": [
+        "writing/daily-journal/CASE-01"
+      ],
+      "browserEvidence": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > keeps journal dates independent through navigation and deletion",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        }
+      ],
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "requirementId": "writing/daily-journal/AC-02",
+      "scenario": "J01",
+      "designState": "docs/design/writing/ielts-writing/screens/diary-1440.png",
+      "caseIds": [
+        "writing/daily-journal/CASE-04"
+      ],
+      "browserEvidence": [],
+      "status": "pending",
+      "reason": "Case 待 AI 细化与审查"
+    },
+    {
+      "requirementId": "writing/daily-journal/AC-03",
+      "scenario": "J02",
+      "designState": "docs/design/writing/ielts-writing/screens/diary-820.png",
+      "caseIds": [
+        "writing/daily-journal/CASE-03"
+      ],
+      "browserEvidence": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > retains a journal edit across interruption and conflicting writes",
+          "artifact": "execution/web-writing.json",
+          "level": "real"
+        }
+      ],
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "requirementId": "writing/daily-journal/AC-04",
+      "scenario": "J01",
+      "designState": "docs/design/writing/ielts-writing/screens/diary-1440.png",
+      "caseIds": [
+        "writing/daily-journal/CASE-05"
+      ],
+      "browserEvidence": [],
+      "status": "pending",
+      "reason": "Case 待 AI 细化与审查"
+    },
+    {
+      "requirementId": "writing/daily-journal/AC-05",
+      "scenario": "J02",
+      "designState": "docs/design/writing/ielts-writing/screens/diary-820.png",
+      "caseIds": [
+        "writing/daily-journal/CASE-07"
+      ],
+      "browserEvidence": [],
+      "status": "pending",
+      "reason": "Case 待 AI 细化与审查"
+    },
+    {
+      "requirementId": "writing/daily-journal/AC-06",
+      "scenario": "J03",
+      "designState": "docs/design/writing/ielts-writing/screens/diary-1440.png",
+      "caseIds": [
+        "writing/daily-journal/CASE-08"
+      ],
+      "browserEvidence": [],
+      "status": "pending",
+      "reason": "Case 待 AI 细化与审查"
+    },
+    {
+      "requirementId": "writing/daily-journal/AC-07",
+      "scenario": "J04",
+      "designState": "docs/design/writing/ielts-writing/screens/diary-820.png",
+      "caseIds": [
+        "writing/daily-journal/CASE-09"
+      ],
+      "browserEvidence": [],
+      "status": "pending",
+      "reason": "Case 待 AI 细化与审查"
+    }
+  ]
+}

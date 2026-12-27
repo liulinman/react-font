@@ -1,5 +1,9 @@
 # 更新记录与验证口径
 
+## 2026-12-27 Web 写作
+
+[雅思学术类写作与英文日记](/frontend/react-state#writing-draft)在侧栏各有入口。可生成题目或自带题目，选择单练或两篇模拟，交卷后按需申请[四项试用反馈](/reference/configuration#writing-review)，保留原稿再修改。数字估分等待样文校准。日记支持按日期补记、自动保存和冲突对照。
+
 ## 2026-12-26 Web 与 iPhone 消息通知（本地修订，未发布）
 
 [Web 消息通知](/frontend/react-state#notification-inbox) 可以继续查看第 20 条之后的消息，筛选未读并在同一侧栏里阅读详情。返回时保留列表位置。专注答题期间常规通知不弹窗。

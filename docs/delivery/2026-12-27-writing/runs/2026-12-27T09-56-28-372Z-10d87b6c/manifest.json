@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "featureId": "writing/ielts-writing",
+  "relatedFeatureIds": [
+    "writing/daily-journal"
+  ],
+  "changeId": "2026-12-27-writing",
+  "runId": "2026-12-27T09-56-28-372Z-10d87b6c",
+  "previousRun": "2026-12-27T09-54-11-382Z-86f46d9b",
+  "codeVersions": {
+    "frontend": {
+      "branch": "mvp1.0",
+      "commit": "19e486136c159c6f28c0de6c41c313d6025f661d",
+      "dirty": true,
+      "diffHash": "ca51e6e9f57a0979cfd18569f06edde9707ad10d2f8c68cc10e3a30e6900aa66"
+    },
+    "backend": {
+      "branch": "mvp1.0",
+      "commit": "646f40c5107a567c536687aa2b198149f67b1da9",
+      "dirty": true,
+      "diffHash": "f7efeef20d45b2b6f0d394c50f68e78b1093e6cb8af6dbe472f9178f3c379d8d"
+    }
+  },
+  "localReport": "test-results/prd/2026-12-27T09-56-28-372Z-10d87b6c/report.html",
+  "cloudUrl": "https://cloud.cypress.io/projects/hajrxe/runs/101",
+  "mediaUploadIssues": [
+    "Test Replay"
+  ],
+  "cloudStatus": "已返回云端运行链接",
+  "environment": "loopback / MySQL + Redis / Nest / Vite / Cypress Electron / local provider double",
+  "analysis": {
+    "runId": "2026-12-27T09-56-28-372Z-10d87b6c",
+    "findings": [
+      {
+        "category": "test",
+        "conclusion": "所有已绑定浏览器路径通过，包括两篇切换、平板看图、交卷后反馈、日记和写作保存重试。原先的热重载和瞬时断网问题未复现。",
+        "nextStep": "保留真实浏览器流程，供应商校准和实机键盘另验。",
+        "evidence": [
+          "execution/web-writing.json",
+          "backend-integration.json",
+          "cypress-batch.log"
+        ]
+      },
+      {
+        "category": "test",
+        "conclusion": "自动化采用本机 HTTP、真实 MySQL 和合成账号。AI 只替换供应商边界。已通过的条目不构成正式评分准确性或真机体验的证明。",
+        "nextStep": "用获授权的成对样文和人工分重复校准，并在真实 iPad 上确认软键盘及后台切换。",
+        "evidence": [
+          "plan.json",
+          "analysis-input.json"
+        ]
+      }
+    ]
+  },
+  "caseSourceHashes": {
+    "writing/ielts-writing/CASE-01": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-02": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-03": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-04": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-05": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-06": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-07": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-08": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-09": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-10": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-11": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-12": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/daily-journal/CASE-01": "af0498ced1303dadb8ed0938c2269a7ce67e68731bd3d00662d434626b995394",
+    "writing/daily-journal/CASE-02": "af0498ced1303dadb8ed0938c2269a7ce67e68731bd3d00662d434626b995394",
+    "writing/daily-journal/CASE-03": "af0498ced1303dadb8ed0938c2269a7ce67e68731bd3d00662d434626b995394",
+    "writing/daily-journal/CASE-04": "af0498ced1303dadb8ed0938c2269a7ce67e68731bd3d00662d434626b995394",
+    "writing/daily-journal/CASE-05": "af0498ced1303dadb8ed0938c2269a7ce67e68731bd3d00662d434626b995394",
+    "writing/daily-journal/CASE-06": "af0498ced1303dadb8ed0938c2269a7ce67e68731bd3d00662d434626b995394",
+    "writing/daily-journal/CASE-07": "af0498ced1303dadb8ed0938c2269a7ce67e68731bd3d00662d434626b995394",
+    "writing/daily-journal/CASE-08": "af0498ced1303dadb8ed0938c2269a7ce67e68731bd3d00662d434626b995394"
+  },
+  "counts": {
+    "passed": 16,
+    "failed": 0,
+    "pending": 25
+  },
+  "tests": {
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0
+  },
+  "integration": {
+    "passed": 12,
+    "total": 12
+  },
+  "status": "incomplete",
+  "verifiedLocalFiles": {
+    "admin.log": "b35de1d69ab38d165fa9e1bab9a679f5a4d6549c092e1c5efda10170915cf5ab",
+    "analysis-input.json": "e2e507de72fef914c533173b59a5d682cc4a8e3b4dab721a670770ab0a56a1c3",
+    "analysis.json": "a3ef36220ebff17be06c83b96d82348f60a635fc6e4665ea943483e527f68b8e",
+    "analysis.md": "5121227f48fdc30a2b1c90bf55c8f645b4ef9ea90157cf08f1e57f68934a44c6",
+    "backend-integration.json": "b3d32bdd27919e6d25785595300480f279dc84235382826a3d80280528fd4636",
+    "backend.log": "c6edd1a3b5758fe3e5d52dc1911cfbc6213cc2e5094dc20eb2ee0bd683c3abd9",
+    "cypress-batch.log": "de7d89dea28db1074092d0d2f53682f15c09b10edef9ebfee71ed0bee0076696",
+    "execution/web-writing.json": "8c9be474ac36aecf45b1fd6866494341660554815fcec5d73ba797c97de49051",
+    "execution.json": "5e122b28e08065221d739a8798cfab04c370ca72c7dad10268e050395d0d2241",
+    "frontend.log": "ba6e714f3bc63716ed41e74600f18328bdb3ee61cd940a4ed7480c493cd82b02",
+    "plan.json": "3f81afa34d1382da919a048dd5a55160849924949a902d3b786113da1ca88e78",
+    "report.html": "bd1ea316be8773bd0faaf247fe46efad9a5e67aebb5274df472cd64ce77cee48",
+    "result.json": "b4def1f514538b417ba15146931a26c0e1872f0ede0e06e23648b88a13f01b2a",
+    "run.json": "030a65b5ca0b7da31ede9608d34d4be89f270facb457827a386e4a98d73915e9",
+    "screenshots/writing.cy.ts/exam-landscape.png": "2ab5a9c299534ea2b5cca9caef3830c176cc079db21efc14d21bbbe9217f99af",
+    "screenshots/writing.cy.ts/exam-portrait.png": "fa668084f31c092e1e2aabc4195d94441adfe2bea3cc2156654b5329001cb200",
+    "screenshots/writing.cy.ts/feedback-landscape.png": "82e66c99333bb226d5c62a1e14f067865588b6a52c8bd93442559c8edbe42073",
+    "screenshots/writing.cy.ts/journal-desktop.png": "221394996120ce5f02910e19db0af5d021524e7008909b0d8cfea65cc9337141",
+    "screenshots/writing.cy.ts/journal-tablet.png": "ed6183ba2eddfe62757d15d4197362d65ac223560b3b88bfd6791a8a42b7638b",
+    "screenshots/writing.cy.ts/prepare-full-desktop.png": "25104490088cbbb70caeef9cd7ee1d415064187e84dacbc76b28533081fa6162",
+    "screenshots/writing.cy.ts/prepare-tablet.png": "c4e7ba3a9eaf75dabeac9d8ad1108918f3845e3afe0a0d61dc5ab24d74f1f108",
+    "videos/writing.cy.ts.mp4": "157a6b18a20869b6d6b66c695e690262930a7d48d764bde22d2ab7ad082bd799"
+  },
+  "pending": [
+    "实体 iPad 软键盘和触控",
+    "供应商输出和授权样文校准",
+    "未单独托管本地完整报告"
+  ]
+}

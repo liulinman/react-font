@@ -7,6 +7,14 @@ import {
 } from "./navigation";
 
 describe("english world navigation helpers", () => {
+  it.each([
+    ["ieltsWriting", "/englishWorld/ielts-writing"],
+    ["journal", "/englishWorld/journal"],
+  ])("round-trips the personal writing destination %s", (key, path) => {
+    expect(getPathForNav(key)).toBe(path);
+    expect(getNavFromLocation(path, "")).toBe(key);
+  });
+
   it("keeps legacy hash keys mapped to current nav keys and paths", () => {
     expect(normalizeActiveKey("list")).toBe("words");
     expect(normalizeActiveKey("stat")).toBe("stats");

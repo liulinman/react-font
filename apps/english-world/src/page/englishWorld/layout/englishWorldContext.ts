@@ -3,6 +3,8 @@ import { READING_NAV } from "../navigation";
 
 const PRIMARY_LABELS: Record<string, string> = {
   cockpit: "今日复习",
+  ieltsWriting: "雅思写作",
+  journal: "英文日记",
   ieltsListening: "雅思听力",
   aiListening: "选词听力填空",
   readingPersonal: READING_NAV.readingPersonal.label,

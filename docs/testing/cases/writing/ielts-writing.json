@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 1,
+  "featureId": "writing/ielts-writing",
+  "sourceHash": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+  "cases": [
+    {
+      "id": "writing/ielts-writing/CASE-01",
+      "title": "两类题面和失败回退",
+      "status": "ready",
+      "requirementIds": [
+        "writing/ielts-writing/FR-01",
+        "writing/ielts-writing/FR-02"
+      ],
+      "preconditions": [
+        "隔离数据库和个人测试账号，生成及批改由本地供应商替身响应。"
+      ],
+      "steps": [
+        "分别选择生成图表及议论文，尝试换取缺数值的图表，再准备两份自带题。"
+      ],
+      "expectedResults": [
+        "预览出现四组两年共八条柱，换题失败保留原题，预览不计时，整套可选两篇。"
+      ],
+      "cleanup": "清理隔离账号和临时材料，不保留真实练习内容。",
+      "bindings": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > restores both tasks and locks the saved original"
+        },
+        {
+          "suite": "web-writing",
+          "title": "Web writing > previews a chart and reads feedback after consent on tablet"
+        }
+      ],
+      "reviewNote": "核对真实 HTTP 和页面行为，外部模型质量另验。"
+    },
+    {
+      "id": "writing/ielts-writing/CASE-02",
+      "title": "图片与数据可读性",
+      "status": "ready",
+      "requirementIds": [
+        "writing/ielts-writing/FR-03",
+        "writing/ielts-writing/AC-01"
+      ],
+      "preconditions": [
+        "隔离数据库和个人测试账号，生成及批改由本地供应商替身响应。"
+      ],
+      "steps": [
+        "粘贴自带图片、表格，替换为损坏文件，复原后放大。"
+      ],
+      "expectedResults": [
+        "坏图有提示，不开考。单图练习不猜测数据，无授权不传材料。"
+      ],
+      "cleanup": "清理隔离账号和临时材料，不保留真实练习内容。",
+      "bindings": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > restores both tasks and locks the saved original"
+        },
+        {
+          "suite": "web-writing",
+          "title": "Web writing > previews a chart and reads feedback after consent on tablet"
+        },
+        {
+          "suite": "web-writing",
+          "title": "Web writing > validates own figures and isolates the attached original"
+        }
+      ],
+      "reviewNote": "核对真实 HTTP 和页面行为，外部模型质量另验。"
+    },
+    {
+      "id": "writing/ielts-writing/CASE-03",
+      "title": "启动、字数与交卷确认",
+      "status": "ready",
+      "requirementIds": [
+        "writing/ielts-writing/FR-04",
+        "writing/ielts-writing/FR-07",
+        "writing/ielts-writing/AC-03"
+      ],
+      "preconditions": [
+        "隔离数据库和个人测试账号，生成及批改由本地供应商替身响应。"
+      ],
+      "steps": [
+        "核对默认授权，分别输入149、249词，补齐后取消交卷再确认。"
+      ],
+      "expectedResults": [
+        "提示剩余1词，达到最低要求后消失，取消不清空，确认仅保存一份原稿。"
+      ],
+      "cleanup": "清理隔离账号和临时材料，不保留真实练习内容。",
+      "bindings": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > restores both tasks and locks the saved original"
+        }
+      ],
+      "reviewNote": "核对真实 HTTP 和页面行为，外部模型质量另验。"
+    },
+    {
+      "id": "writing/ielts-writing/CASE-04",
+      "title": "词数、切换和保存状态",
+      "status": "ready",
+      "requirementIds": [
+        "writing/ielts-writing/FR-05",
+        "writing/ielts-writing/FR-06"
+      ],
+      "preconditions": [
+        "隔离数据库和个人测试账号，生成及批改由本地供应商替身响应。"
+      ],
+      "steps": [
+        "输入带连字符和缩写的正文，切换任务，刷新，再模拟一次写入失败并重试。"
+      ],
+      "expectedResults": [
+        "分篇计数，刷新显示原任务、原文、原始截止时刻，重试后文字一致。"
+      ],
+      "cleanup": "清理隔离账号和临时材料，不保留真实练习内容。",
+      "bindings": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > restores both tasks and locks the saved original"
+        },
+        {
+          "suite": "web-writing",
+          "title": "Web writing > keeps a self-supplied essay through a save failure and retry"
+        }
+      ],
+      "reviewNote": "核对真实 HTTP 和页面行为，外部模型质量另验。"
+    },
+    {
+      "id": "writing/ielts-writing/CASE-05",
+      "title": "三种时长及整套软提示",
+      "status": "draft",
+      "requirementIds": [
+        "writing/ielts-writing/AC-02"
+      ],
+      "preconditions": [
+        "使用独立测试环境及获授权的材料，按场景准备测试设备或账号。"
+      ],
+      "steps": [
+        "核对单练20和40分钟、整套60分钟，持续到第21分钟再切题。"
+      ],
+      "expectedResults": [
+        "两篇共用截止，允许继续小作文。"
+      ],
+      "cleanup": "清理隔离账号和临时材料，不保留真实练习内容。",
+      "bindings": [],
+      "reviewNote": "尚无完整浏览器自动化证据。"
+    },
+    {
+      "id": "writing/ielts-writing/CASE-06",
+      "title": "离线到时、并发与恢复",
+      "status": "draft",
+      "requirementIds": [
+        "writing/ielts-writing/AC-04",
+        "writing/ielts-writing/FR-08",
+        "writing/ielts-writing/AC-05"
+      ],
+      "preconditions": [
+        "使用独立测试环境及获授权的材料，按场景准备测试设备或账号。"
+      ],
+      "steps": [
+        "双标签编辑，关闭或断网到期后重连；交卷与自动收卷同时发起。"
+      ],
+      "expectedResults": [
+        "只认截止前版本，待确认文字保留，重复提交不覆盖，普通通知不弹出。"
+      ],
+      "cleanup": "清理隔离账号和临时材料，不保留真实练习内容。",
+      "bindings": [],
+      "reviewNote": "尚无完整浏览器自动化证据。"
+    },
+    {
+      "id": "writing/ielts-writing/CASE-07",
+      "title": "授权、重复申请和失败重试",
+      "status": "draft",
+      "requirementIds": [
+        "writing/ielts-writing/FR-09",
+        "writing/ielts-writing/AC-06"
+      ],
+      "preconditions": [
+        "使用独立测试环境及获授权的材料，按场景准备测试设备或账号。"
+      ],
+      "steps": [
+        "交卷取消授权，稍后申请，失败后重试，再核对请求及本人报告。"
+      ],
+      "expectedResults": [
+        "不重复批改成功篇，模型仅收到题干、必要数据和对应正文。"
+      ],
+      "cleanup": "清理隔离账号和临时材料，不保留真实练习内容。",
+      "bindings": [],
+      "reviewNote": "尚无完整浏览器自动化证据。"
+    },
+    {
+      "id": "writing/ielts-writing/CASE-08",
+      "title": "反馈与修订稿",
+      "status": "ready",
+      "requirementIds": [
+        "writing/ielts-writing/FR-10",
+        "writing/ielts-writing/FR-12"
+      ],
+      "preconditions": [
+        "隔离数据库和个人测试账号，生成及批改由本地供应商替身响应。"
+      ],
+      "steps": [
+        "交卷后申请反馈，点开第四项定位原句，重写提交，再查历史。"
+      ],
+      "expectedResults": [
+        "四项反馈可切换，修订为新稿，原稿未变化。"
+      ],
+      "cleanup": "清理隔离账号和临时材料，不保留真实练习内容。",
+      "bindings": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > previews a chart and reads feedback after consent on tablet"
+        }
+      ],
+      "reviewNote": "核对真实 HTTP 和页面行为，外部模型质量另验。"
+    },
+    {
+      "id": "writing/ielts-writing/CASE-09",
+      "title": "分项汇总和缺评",
+      "status": "draft",
+      "requirementIds": [
+        "writing/ielts-writing/FR-11",
+        "writing/ielts-writing/AC-07"
+      ],
+      "preconditions": [
+        "使用独立测试环境及获授权的材料，按场景准备测试设备或账号。"
+      ],
+      "steps": [
+        "两篇各6及8，均值6.25及6.75，模拟三条反馈和漏答。"
+      ],
+      "expectedResults": [
+        "整套分别为7.5和6.5，缺项不出整套分。"
+      ],
+      "cleanup": "清理隔离账号和临时材料，不保留真实练习内容。",
+      "bindings": [],
+      "reviewNote": "尚无完整浏览器自动化证据。"
+    },
+    {
+      "id": "writing/ielts-writing/CASE-10",
+      "title": "所有权与删除",
+      "status": "ready",
+      "requirementIds": [
+        "writing/ielts-writing/FR-13",
+        "writing/ielts-writing/AC-08"
+      ],
+      "preconditions": [
+        "隔离数据库和个人测试账号，生成及批改由本地供应商替身响应。"
+      ],
+      "steps": [
+        "重写后用另一账号访问原稿，切回后取消删除再确认。"
+      ],
+      "expectedResults": [
+        "其他账号不可读，不会泄露附件，删除后仅保留独立副本。"
+      ],
+      "cleanup": "清理隔离账号和临时材料，不保留真实练习内容。",
+      "bindings": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > previews a chart and reads feedback after consent on tablet"
+        },
+        {
+          "suite": "web-writing",
+          "title": "Web writing > validates own figures and isolates the attached original"
+        }
+      ],
+      "reviewNote": "核对真实 HTTP 和页面行为，外部模型质量另验。"
+    },
+    {
+      "id": "writing/ielts-writing/CASE-11",
+      "title": "电脑及平板真实输入",
+      "status": "draft",
+      "requirementIds": [
+        "writing/ielts-writing/FR-14",
+        "writing/ielts-writing/AC-09"
+      ],
+      "preconditions": [
+        "使用独立测试环境及获授权的材料，按场景准备测试设备或账号。"
+      ],
+      "steps": [
+        "键盘操作、iPad 旋转和开合软键盘，放大、切题、交卷。"
+      ],
+      "expectedResults": [
+        "不丢输入，焦点可恢复，倒计时及交卷可达。"
+      ],
+      "cleanup": "清理隔离账号和临时材料，不保留真实练习内容。",
+      "bindings": [],
+      "reviewNote": "尚无完整浏览器自动化证据。"
+    },
+    {
+      "id": "writing/ielts-writing/CASE-12",
+      "title": "双任务校准",
+      "status": "draft",
+      "requirementIds": [
+        "writing/ielts-writing/FR-15",
+        "writing/ielts-writing/AC-10"
+      ],
+      "preconditions": [
+        "使用独立测试环境及获授权的材料，按场景准备测试设备或账号。"
+      ],
+      "steps": [
+        "每种题型用有授权及人工分的样文重复评分，按四项分析。"
+      ],
+      "expectedResults": [
+        "未校准不显示分数，分别核对各维度偏差、超一分样本和波动。"
+      ],
+      "cleanup": "清理隔离账号和临时材料，不保留真实练习内容。",
+      "bindings": [],
+      "reviewNote": "尚无完整浏览器自动化证据。"
+    }
+  ]
+}

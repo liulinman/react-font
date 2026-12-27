@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "featureId": "writing/ielts-writing",
+  "relatedFeatureIds": [
+    "writing/daily-journal"
+  ],
+  "changeId": "2026-12-27-writing",
+  "runId": "2026-12-27T09-54-11-382Z-86f46d9b",
+  "previousRun": null,
+  "codeVersions": {
+    "frontend": {
+      "branch": "mvp1.0",
+      "commit": "19e486136c159c6f28c0de6c41c313d6025f661d",
+      "dirty": true,
+      "diffHash": "891146fdae1004f640d5b2f6f15f9f325630b8f2fc2322c4f57113f8229f6aa1"
+    },
+    "backend": {
+      "branch": "mvp1.0",
+      "commit": "646f40c5107a567c536687aa2b198149f67b1da9",
+      "dirty": true,
+      "diffHash": "f7efeef20d45b2b6f0d394c50f68e78b1093e6cb8af6dbe472f9178f3c379d8d"
+    }
+  },
+  "localReport": "test-results/prd/2026-12-27T09-54-11-382Z-86f46d9b/report.html",
+  "cloudUrl": "https://cloud.cypress.io/projects/hajrxe/runs/100",
+  "mediaUploadIssues": [],
+  "cloudStatus": "已返回云端运行链接",
+  "environment": "loopback / MySQL + Redis / Nest / Vite / Cypress Electron / local provider double",
+  "analysis": {
+    "runId": "2026-12-27T09-54-11-382Z-86f46d9b",
+    "findings": [
+      {
+        "category": "environment",
+        "conclusion": "平板切换大作文后题干未出现，失败图已回到空白小作文。Vite 日志同段有热更新和页面重载。热更新清空选题状态是较可能的原因，无法仅用截图确定。",
+        "nextStep": "冻结页面源码，以相同的出题和图表断言复测。",
+        "evidence": [
+          "frontend.log",
+          "cypress-batch.log",
+          "screenshots/writing.cy.ts/Web writing -- previews a chart and reads feedback after consent on tablet (failed).png"
+        ]
+      },
+      {
+        "category": "test",
+        "conclusion": "作文和日记都没出现预期的重试入口。一次 PUT 中断没有稳定制造离线状态，截图中的内容已保存。浏览器重发和页面自动重试都可能让请求成功。",
+        "nextStep": "让失败持续到用户看到重试按钮才恢复，保留真实后端持久化及回读断言。",
+        "evidence": [
+          "execution/web-writing.json",
+          "cypress-batch.log",
+          "screenshots/writing.cy.ts/Web writing -- retains a journal edit across interruption and conflicting writes (failed).png",
+          "screenshots/writing.cy.ts/Web writing -- keeps a self-supplied essay through a save failure and retry (failed).png"
+        ]
+      },
+      {
+        "category": "test",
+        "conclusion": "自动化采用本机 HTTP、真实 MySQL 和合成账号。AI 只替换供应商边界。已通过的条目不构成正式评分准确性或真机体验的证明。",
+        "nextStep": "用获授权的成对样文和人工分重复校准，并在真实 iPad 上确认软键盘及后台切换。",
+        "evidence": [
+          "plan.json",
+          "analysis-input.json"
+        ]
+      }
+    ]
+  },
+  "caseSourceHashes": {
+    "writing/ielts-writing/CASE-01": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-02": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-03": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-04": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-05": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-06": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-07": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-08": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-09": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-10": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-11": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-12": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/daily-journal/CASE-01": "af0498ced1303dadb8ed0938c2269a7ce67e68731bd3d00662d434626b995394",
+    "writing/daily-journal/CASE-02": "af0498ced1303dadb8ed0938c2269a7ce67e68731bd3d00662d434626b995394",
+    "writing/daily-journal/CASE-03": "af0498ced1303dadb8ed0938c2269a7ce67e68731bd3d00662d434626b995394",
+    "writing/daily-journal/CASE-04": "af0498ced1303dadb8ed0938c2269a7ce67e68731bd3d00662d434626b995394",
+    "writing/daily-journal/CASE-05": "af0498ced1303dadb8ed0938c2269a7ce67e68731bd3d00662d434626b995394",
+    "writing/daily-journal/CASE-06": "af0498ced1303dadb8ed0938c2269a7ce67e68731bd3d00662d434626b995394",
+    "writing/daily-journal/CASE-07": "af0498ced1303dadb8ed0938c2269a7ce67e68731bd3d00662d434626b995394",
+    "writing/daily-journal/CASE-08": "af0498ced1303dadb8ed0938c2269a7ce67e68731bd3d00662d434626b995394"
+  },
+  "counts": {
+    "passed": 8,
+    "failed": 8,
+    "pending": 25
+  },
+  "tests": {
+    "passed": 2,
+    "failed": 3,
+    "skipped": 0
+  },
+  "integration": {
+    "passed": 12,
+    "total": 12
+  },
+  "status": "failed",
+  "verifiedLocalFiles": {
+    "admin.log": "cf3fcd9d191322488bc3bc29a90eaa839e269b97ab2498f7d0a256b5c3206d97",
+    "analysis-input.json": "6d3fd2740123ae25cdef5239ee3ee69f78a9711249be4a79d5022715db31cd1f",
+    "analysis.json": "78a1ecd5aabc99ca27ac91de3af85454f37e1a4156515c07139ec53ce05df132",
+    "analysis.md": "fd2b80ca455a843c617d9ea1a17460a121027439907af8716f7110a5ca2f169f",
+    "backend-integration.json": "561f220cae782420771c63f17c6fd5633e5cec5d44ce979176deba1554e96570",
+    "backend.log": "a441b13324bf005b0bd9b21e52841d5c248aaa567151f035eb0239bb56d9a397",
+    "cypress-batch.log": "714db3609eafbe437a15ead8046957d89010c9bfce624c07d60a811ac0726cce",
+    "execution/web-writing.json": "b05fc8e2f53d3de307d2992004c2176d3ceaf3bc66933cf28309f98324bd168a",
+    "execution.json": "725b9dba0f24f0253e5677a8b4b54cae42c5eaef4267394b2b1375c3e6179f60",
+    "frontend.log": "77efa7eb5be39b3a4a18eb11441fe1c805d9b07faf7050fbebf827042abca250",
+    "plan.json": "2ca240b2f30b4609db1f6697fda8146a4b8262fefdf97003c2fe68c49661e8a4",
+    "report.html": "b4a191e52fe3bbdbdb9d3f183860f3365cff8931afa79d9e49b4fb2e29b7797f",
+    "result.json": "143f10d8a245c542559061e8da7d16a095dca31c43ff5a066ad67fbe0243a907",
+    "run.json": "5695e8c45e995ecf62bd29e8e24d7e500cb4cc76e04d2ec0b84bc1a32bd2dbf2",
+    "screenshots/writing.cy.ts/Web writing -- keeps a self-supplied essay through a save failure and retry (failed).png": "9fec0cad84d0ad5923ab07b482e7facbff4d7425b7dcabd4c99fc59497961aae",
+    "screenshots/writing.cy.ts/Web writing -- previews a chart and reads feedback after consent on tablet (failed).png": "f50cb25a11a98c44afc65eb6fb3ac2187e65f3fa03ac441fcdc33748d60da3af",
+    "screenshots/writing.cy.ts/Web writing -- retains a journal edit across interruption and conflicting writes (failed).png": "036c4ee3187ff499a56b247abc944d44046d7274f523a1e3534c68777e405ce2",
+    "screenshots/writing.cy.ts/journal-desktop.png": "221394996120ce5f02910e19db0af5d021524e7008909b0d8cfea65cc9337141",
+    "screenshots/writing.cy.ts/journal-tablet.png": "ed6183ba2eddfe62757d15d4197362d65ac223560b3b88bfd6791a8a42b7638b",
+    "screenshots/writing.cy.ts/prepare-full-desktop.png": "25104490088cbbb70caeef9cd7ee1d415064187e84dacbc76b28533081fa6162",
+    "videos/writing.cy.ts.mp4": "418abc75d6dddc78d8309dbb8898d4dbfe9a5fd1b6e7d3b8bae4d6b06bed237d"
+  },
+  "pending": [
+    "实体 iPad 软键盘和触控",
+    "供应商输出和授权样文校准",
+    "未单独托管本地完整报告"
+  ]
+}

@@ -17,6 +17,10 @@
 
 个人学习站不提供教师发题、文章精读或复习手册，出题不再使用 GPT-5.6。历史材料、已存题目和其他角色的规则保留。新增的选词记忆、批量导入、统计三份正文是**现状核对稿**。用户已确认的范围、实现细节和待确认问题见[本轮核对记录](maintenance/2026-12-23-personal-web.md)。
 
+## 写作 · 2026-12-27
+
+[写作](writing/prd.md)提供[雅思写作（学术类）](writing/features/ielts-writing/prd.md)和[英文日记](writing/features/daily-journal/prd.md)。雅思写作支持网站出题与自带题目、计时和评分。数字估分在完成样文校准后开放。日记独立保存。
+
 ## 模块索引
 
 | ID | 模块 | 当前需求状态 |
@@ -27,6 +31,7 @@
 | `context` | [语境练习](context/prd.md) | 已有局部 PRD，待确认模块整体完整性 |
 | `reading` | [阅读练习](reading/prd.md) | 已有局部 PRD，待确认模块整体完整性 |
 | `intensive-reading` | [精读](intensive-reading/prd.md) | 个人学习 Web 已移除，旧链接转自主练习，历史条款保留 |
+| `writing` | [写作](writing/prd.md) | 学术类雅思写作、试用反馈和独立日记 |
 | `notes` | [知识笔记](notes/prd.md) | 已有局部 PRD，待确认模块整体完整性 |
 | `word-books` | [复习册](word-books/prd.md) | 个人学习 Web 已移除，旧链接转词库，历史条款保留 |
 | `notifications` | [通知与公告](notifications/prd.md) | 已有局部 PRD，待确认模块整体完整性 |

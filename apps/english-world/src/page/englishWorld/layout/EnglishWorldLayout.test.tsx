@@ -1,3 +1,4 @@
+import { useWritingFocus } from "@/writing/WritingFocus";
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -72,6 +73,28 @@ describe("EnglishWorldLayout sidebar state", () => {
       expect(localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY)).toBeNull();
     },
   );
+
+  it("suppresses routine notifications only while writing and restores navigation for the report", () => {
+    function Draft({ active }: { active: boolean }) {
+      useWritingFocus(active);
+      return <textarea defaultValue="kept" />;
+    }
+    const page = (active: boolean) => (
+      <MemoryRouter initialEntries={["/englishWorld/ielts-writing?attempt=test"]}>
+        <EnglishWorldLayout activeKey="ieltsWriting"><Draft active={active} /></EnglishWorldLayout>
+      </MemoryRouter>
+    );
+    const { rerender } = render(page(true));
+    const editor = screen.getByRole("textbox");
+    expect(screen.getByRole("main")).toHaveClass("english-world-writing-main");
+    expect(setFocused).toHaveBeenLastCalledWith(true);
+    expect(screen.queryByRole("banner")).not.toBeInTheDocument();
+    rerender(page(false));
+    expect(screen.getByRole("textbox")).toBe(editor);
+    expect(setFocused).toHaveBeenLastCalledWith(false);
+    expect(screen.getByRole("link", { name: "雅思写作" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "英文日记" })).toHaveAttribute("href", "/englishWorld/journal");
+  });
 
   it("uses the reading workspace without changing the saved navigation preference", async () => {
     const user = userEvent.setup();

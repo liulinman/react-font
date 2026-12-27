@@ -1,0 +1,334 @@
+{
+  "schemaVersion": 1,
+  "featureId": "writing/ielts-writing",
+  "relatedFeatureIds": [
+    "writing/daily-journal"
+  ],
+  "changeId": "2026-12-27-writing",
+  "runId": "2026-12-27T10-00-41-594Z-02865174",
+  "previousRun": "2026-12-27T09-56-28-372Z-10d87b6c",
+  "codeVersions": {
+    "frontend": {
+      "branch": "mvp1.0",
+      "commit": "19e486136c159c6f28c0de6c41c313d6025f661d",
+      "dirty": true,
+      "diffHash": "4de1a5c27574d1035e8fbddf54f6d44c16d5521845749f6d6dd0379100d2a1c0"
+    },
+    "backend": {
+      "branch": "mvp1.0",
+      "commit": "646f40c5107a567c536687aa2b198149f67b1da9",
+      "dirty": true,
+      "diffHash": "a12695dffa2dcf4ce29737ffc6b3af2b37caf0c832a75a909678f596ba914a1e"
+    }
+  },
+  "localReport": "test-results/prd/2026-12-27T10-00-41-594Z-02865174/report.html",
+  "cloudUrl": "https://cloud.cypress.io/projects/hajrxe/runs/102",
+  "mediaUploadIssues": [],
+  "cloudStatus": "已返回云端运行链接",
+  "environment": "loopback / MySQL + Redis / Nest / Vite / Cypress Electron / local provider double",
+  "analysis": {
+    "runId": "2026-12-27T10-00-41-594Z-02865174",
+    "findings": [
+      {
+        "category": "test",
+        "conclusion": "所有已绑定浏览器路径通过，包括两篇切换、平板看图、交卷后反馈、日记和写作保存重试。原先的热重载和瞬时断网问题未复现。",
+        "nextStep": "保留真实浏览器流程，供应商校准和实机键盘另验。",
+        "evidence": [
+          "execution/web-writing.json",
+          "backend-integration.json",
+          "cypress-batch.log"
+        ]
+      },
+      {
+        "category": "test",
+        "conclusion": "自动化采用本机 HTTP、真实 MySQL 和合成账号。AI 只替换供应商边界。已通过的条目不构成正式评分准确性或真机体验的证明。",
+        "nextStep": "用获授权的成对样文和人工分重复校准，并在真实 iPad 上确认软键盘及后台切换。",
+        "evidence": [
+          "plan.json",
+          "analysis-input.json"
+        ]
+      }
+    ]
+  },
+  "caseSourceHashes": {
+    "writing/ielts-writing/CASE-01": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-02": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-03": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-04": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-05": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-06": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-07": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-08": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-09": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-10": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-11": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/ielts-writing/CASE-12": "7ca28eda0f36bdb51526c8b692f5c194a03f1ce70f32c5cc47c27d9774aaed01",
+    "writing/daily-journal/CASE-01": "af0498ced1303dadb8ed0938c2269a7ce67e68731bd3d00662d434626b995394",
+    "writing/daily-journal/CASE-02": "af0498ced1303dadb8ed0938c2269a7ce67e68731bd3d00662d434626b995394",
+    "writing/daily-journal/CASE-03": "af0498ced1303dadb8ed0938c2269a7ce67e68731bd3d00662d434626b995394",
+    "writing/daily-journal/CASE-04": "af0498ced1303dadb8ed0938c2269a7ce67e68731bd3d00662d434626b995394",
+    "writing/daily-journal/CASE-05": "af0498ced1303dadb8ed0938c2269a7ce67e68731bd3d00662d434626b995394",
+    "writing/daily-journal/CASE-06": "af0498ced1303dadb8ed0938c2269a7ce67e68731bd3d00662d434626b995394",
+    "writing/daily-journal/CASE-07": "af0498ced1303dadb8ed0938c2269a7ce67e68731bd3d00662d434626b995394",
+    "writing/daily-journal/CASE-08": "af0498ced1303dadb8ed0938c2269a7ce67e68731bd3d00662d434626b995394",
+    "writing/daily-journal/CASE-09": "af0498ced1303dadb8ed0938c2269a7ce67e68731bd3d00662d434626b995394"
+  },
+  "counts": {
+    "passed": 21,
+    "failed": 0,
+    "pending": 20
+  },
+  "tests": {
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0
+  },
+  "integration": {
+    "passed": 12,
+    "total": 12
+  },
+  "status": "incomplete",
+  "verifiedLocalFiles": {
+    "admin.log": "515df3a2927971a45688cdbdc15c3c140776d3c1670829416e6a17baef06e64d",
+    "analysis-input.json": "db86467a85c73ccd3021262d98f34d06a17bdc9631d5bc84b4bcd12f583a3fce",
+    "analysis.json": "347e056eef492fe7e602dbf7c13cad04db050b6f16b4d654b64b9e6e1a2c3ab0",
+    "analysis.md": "b238ee1aa5f52fe69abb0ed3113f7cf540a439b99f0871b6983397d4e4b202a8",
+    "backend-integration.json": "01875138e0dc2304bfe03c5adc08fe1f0547c8f390190ee1425d17db6315260b",
+    "backend.log": "99bced08401ca048ce887c98c45e0fe8f2b576852c102f6ff3752324dd8bac69",
+    "cypress-batch.log": "a711681787cde515750596489204f5e875092592072c864103ddd10fc8fee2ef",
+    "execution/web-writing.json": "0f52d9460f5e784bad8229025224c61cbb9a481d8c18e86841412b8b3ffbca06",
+    "execution.json": "26e4c451f4599dc194d599c35bc17c935a251b01d43e8d27227532d82090f607",
+    "frontend.log": "99d9da2462a5c13978b17cd8b47e3aab976897a83ff1bac461dfb64c4c394e8e",
+    "plan.json": "9b479e84786d6451cdf52754bdd5669cfe52e76749a6fc9d9770c448af09442f",
+    "report.html": "c9ad3a9cc26c2ce6b6766796752de1c61126a2517892a0f691615332f5bb3c6f",
+    "result.json": "26920915cf3049539c1bd07959cd3105f805927da35554450575efc79a6d0d1c",
+    "run.json": "c95850bf5ccc7b1617f6a7fe0dc0791553cd00fc41993ab5e81517df9f37e4e0",
+    "screenshots/writing.cy.ts/exam-landscape.png": "2ab5a9c299534ea2b5cca9caef3830c176cc079db21efc14d21bbbe9217f99af",
+    "screenshots/writing.cy.ts/exam-portrait.png": "fa668084f31c092e1e2aabc4195d94441adfe2bea3cc2156654b5329001cb200",
+    "screenshots/writing.cy.ts/feedback-landscape.png": "82e66c99333bb226d5c62a1e14f067865588b6a52c8bd93442559c8edbe42073",
+    "screenshots/writing.cy.ts/journal-desktop.png": "221394996120ce5f02910e19db0af5d021524e7008909b0d8cfea65cc9337141",
+    "screenshots/writing.cy.ts/journal-tablet.png": "ed6183ba2eddfe62757d15d4197362d65ac223560b3b88bfd6791a8a42b7638b",
+    "screenshots/writing.cy.ts/prepare-full-desktop.png": "25104490088cbbb70caeef9cd7ee1d415064187e84dacbc76b28533081fa6162",
+    "screenshots/writing.cy.ts/prepare-tablet.png": "c4e7ba3a9eaf75dabeac9d8ad1108918f3845e3afe0a0d61dc5ab24d74f1f108",
+    "videos/writing.cy.ts.mp4": "95134a612f2602ceab1cedffa745959ed5c582dd235847f7d1dd80dadfab59bf"
+  },
+  "pending": [
+    "实体 iPad 软键盘和触控",
+    "供应商输出和授权样文校准",
+    "未单独托管本地完整报告"
+  ],
+  "reviewedSources": {
+    "frontend": {
+      "apps/english-world/src/writing/WritingFocus.ts": "7611f8e5ca8319206f0f194bc7a2bb0040d9d7f6b641d1fe6b143418df46c053",
+      "apps/english-world/src/writing/ielts/Exam.tsx": "96fa7fe4aa5e3df6d457a35af0916093259ccdb87456cf451b99daa83a05d2af",
+      "apps/english-world/src/writing/ielts/IeltsWritingPage.test.tsx": "b0faea6fb229ea73dc4db9d7525d7e2ff590e3f54309a770d11cae880d42cb78",
+      "apps/english-world/src/writing/ielts/IeltsWritingPage.tsx": "9c76b757acb0d1de79739366cf50fa8efea1adad7e2dc6d8f5d49c8c4feb8a9b",
+      "apps/english-world/src/writing/ielts/Report.tsx": "d27265386b410172c846556c1986f55374137aadaf0f78e96112af989f99946c",
+      "apps/english-world/src/writing/ielts/api.ts": "2121e681440bd0956e5a77dbb4135a7eb99261d8acdf13592d5df1923d282db2",
+      "apps/english-world/src/writing/ielts/model.ts": "b8aec2fae7ad13b0183f25425987267becd0cfebf72e564886fed5f8fe77da64",
+      "apps/english-world/src/writing/ielts/setup.tsx": "d0149e567421a4d41700798d8496c2c72fa1f4841085ba8f92222199a0a1f21a",
+      "apps/english-world/src/writing/ielts/types.ts": "0f0f6ed5b92ef5ac8347040193fe5eb0f1950328724fcb2a9ded61c53b949e0f",
+      "apps/english-world/src/writing/ielts/ui.tsx": "55fe0b57286baddd86e7e65c080f96b1968f43b2b83f07174b8956de9e843c67",
+      "apps/english-world/src/writing/ielts/useDraft.ts": "1ed1c0c0cfe62100b1673739a88944d7d00197e73fb9aef2e2677cfc571e4645",
+      "apps/english-world/src/writing/ielts/writing.css": "e0824ea4ee3a7161c1693142eb5cda7c5f7a644fd39513582d7d3ef22ca9477a",
+      "apps/english-world/src/writing/journal/JournalPage.test.tsx": "a04c360921249ab0096962addd040eda12596affcd013bba3261553f3174246e",
+      "apps/english-world/src/writing/journal/JournalPage.tsx": "a7fc1eb86e9d1d563551a072b7799a54f660c8891fbf7ca9da50d6d3fa242752",
+      "apps/english-world/src/writing/journal/journal.css": "5a0bd80a200f24f91a8bfb5e9565321f258d3c4ebe76be4e796c1cdb8875eb73",
+      "apps/english-world/src/writing/journal/journalApi.ts": "d36ce4892c174daf118c53693e34723c7981fbff94f801823384a8be6c6e4ffe",
+      "apps/english-world/src/writing/journal/useJournal.ts": "ba4c803dafefee8a6b6d852628e138c12af488c0340f43748a69f0a01b3aac92",
+      "apps/english-world/cypress/integration/writing.cy.ts": "e684e2c4ac607f6d0dd877ad7c882fa6cc4be584b60932458730ac027e7dd451",
+      "apps/english-world/src/page/englishWorld/EnglishWorld.css": "79f2163e7b0aa6a13c851ee037bdb6beaee6b9dbb190a0de743f10d61a0e97f1",
+      "apps/english-world/src/page/englishWorld/navigation.ts": "a9d9dc678fe2f9e9baad33724f6e49b614d353da6c9680cc727dd8cd0d4beb46",
+      "apps/english-world/src/page/englishWorld/component/EnglishHeader.tsx": "c6be0c7c1da2e71e7b3660db5488bd59ae02963895f6e730c26ad1fcba5310a0",
+      "apps/english-world/src/page/englishWorld/layout/EnglishWorldLayout.tsx": "29068e435a92238c94599e080ab5d826f4377b3d142cc2ea0cae8b52634faa08",
+      "apps/english-world/src/page/englishWorld/layout/englishWorldContext.ts": "e02f333c79d8b6f17fc3367f0b42011fc13bfef509edc4496a69fe4819f5c865",
+      "apps/english-world/src/router/router.tsx": "2b91d12133fc9e343c956588a4ebf2a2c2e3784a1358e614add947513addf041",
+      "scripts/prd-testing/execute.mjs": "f32b0f935c47a948e3cbe24d80bff7d2dbbe3b6f7cce01856c7784da35aa6648",
+      "docs/testing/suites.json": "8ee2efc54b3ed61ce45dcdff2ac53e679afc5d0158c63f36b09d3ca5c34a0e58"
+    },
+    "backend": {
+      "src/interface/writing/journal/journal.controller.ts": "6711be408a8803290043f5b18e372450af4189fe9dfe82958a1f5a525b2236a9",
+      "src/interface/writing/journal/journal.dto.ts": "66e9ec474cb5b2d02693277bbb4d1152fc23a42c198b4e62901879a536e8e6c2",
+      "src/interface/writing/journal/journal.module.ts": "bd3d5375683c775017984b6e01fea89260b28e39ad951246f7d24fbe82d3bd7d",
+      "src/interface/writing/journal/journal.service.spec.ts": "db1c93556c391574811deca1f1cd458a61534ed7fb628f2f1be2a560fb812b1f",
+      "src/interface/writing/journal/journal.service.ts": "e3bc925dc2e71d041d58fb5cebe21e977ea3951dd0ae02b38dff65e89bd4e687",
+      "src/interface/writing/writing-ai.prompts.ts": "52cae3277dc4831b9236b25a05d2e25c5e6da1fabb299bdacc2cef406b82901e",
+      "src/interface/writing/writing-ai.service.spec.ts": "6e7b0f2411160c6c2fb10aab0687c9f9a24a8aab86dd11c71586a001467b9f48",
+      "src/interface/writing/writing-ai.service.ts": "3c6728724aec7a1e15b5c35108e6bcbf02b7085f579af5d7a45e8ae5c71d81a7",
+      "src/interface/writing/writing.controller.spec.ts": "2cb92bfc2727533c23b7c2ff39c011c9edcf117d50463e329e67d46aaa1701b2",
+      "src/interface/writing/writing.controller.ts": "300f7e55399269c681a7ff4144c118df0e72aa5cb6da4c8637ce2954080d895d",
+      "src/interface/writing/writing.input.ts": "e124ec6d3d5f7e5f649624f708ba7e236e80c1ea13c465e66f9758f3fe157a37",
+      "src/interface/writing/writing.module.ts": "987bb465a472613b85ad0624e175870476b58843556f02ece36f103a24a654f3",
+      "src/interface/writing/writing.repository.ts": "ffe8913ef517afb1f0be10d11c77c1f4a6b5a637415e18fbaba93de615739192",
+      "src/interface/writing/writing.service.spec.ts": "83221dd95d9e13963475191ccaf03a894b2be69a74e40f1f97fe0fb33e7cdb1f",
+      "src/interface/writing/writing.service.ts": "21797915f50eb9b631041dcad58316974928258fa6bd45b39465e8f49eb59b72",
+      "src/interface/writing/writing.types.ts": "9cfaf211a11f61290cf6f9aa351e2d8b4d8521bf30082367afc82b11d6d9753c",
+      "src/interface/writing/writing.worker.ts": "6995043f8e71e3cf96ba5c47a7ec09411a3860455203a4b192d1a36d9eb7f7c2",
+      "src/interface/ai-services/ai-services.service.ts": "110877e723614ec6419efa438e48d8cf503323960a68269b27978366577d9dc9",
+      "src/common/json-body.ts": "e1dd9bf8553157f2daedb9df03c91119b43b4b873394c91eeb98979f51fec185",
+      "src/app.module.ts": "d450fa453af9415fb864ba3b105b3d46557b3c980d1b58d9881bc5a65aa24af8",
+      "test/integration/writing.integration-spec.ts": "b6ae9a8a5d15db5d9a7e8afb75a798c79cd6375abc852ebe6e2452c2cf96e444",
+      "test/integration/writing.fixture.ts": "d140bbf461542610a53fddc4e8298418802de4d386cfefca5b10396d9ef47744",
+      "test/integration/harness.ts": "40b7318ae7a3594783e31e4d623db7573297372ec618234a275de3799be3a7a6",
+      "migrations/create-writing.sql": "60e31e6135f161e0d2bdd1eb8fe4d2951f93b99b05aedd88d9d8095d5f91eced",
+      "migrations/create-writing-journal.sql": "211219aa46e75931e46d4d91cfa59f5006aaa9647cc40a99593e3b2dbf42f23b",
+      "scripts/writing-calibration.mjs": "92747da7c44ffebbb9f1edbb11da644c0b753b0d1e53279caae07376822f44aa"
+    }
+  },
+  "documentSnapshotAtReview": [
+    {
+      "artifactId": "2026-12-27-writing/prd",
+      "type": "prd",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "docs/prd/writing/features/ielts-writing/prd.md"
+      },
+      "sha256": "01dc332f3e4f1c1b3f5827e43b9c771ec742978cbd3bad955bb5fc3ddd247664",
+      "createdAt": "2026-12-27T18:04:18+08:00",
+      "state": "passed",
+      "derivedFrom": []
+    },
+    {
+      "artifactId": "2026-12-27-writing/diary",
+      "type": "diary",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "docs/prd/writing/features/daily-journal/prd.md"
+      },
+      "sha256": "72f0f91985c840b3866637ed2dec365f75c06cdbfba7ffd1a1d044c51604ff76",
+      "createdAt": "2026-12-27T18:04:18+08:00",
+      "state": "passed",
+      "derivedFrom": []
+    },
+    {
+      "artifactId": "2026-12-27-writing/decisions",
+      "type": "decisions",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "docs/prd/writing/features/ielts-writing/.decision-log.md"
+      },
+      "sha256": "d32e07c4b918fb1529a4571b4eebc06e4842e4a93ebafac0407595b7064d3914",
+      "createdAt": "2026-12-27T18:04:18+08:00",
+      "state": "passed",
+      "derivedFrom": []
+    },
+    {
+      "artifactId": "2026-12-27-writing/journal-decisions",
+      "type": "journal-decisions",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "docs/prd/writing/features/daily-journal/.decision-log.md"
+      },
+      "sha256": "1c45c52886a3f7ff9de248485bff5a1a2f99939a926cd89643d497a535271233",
+      "createdAt": "2026-12-27T18:04:18+08:00",
+      "state": "passed",
+      "derivedFrom": []
+    },
+    {
+      "artifactId": "2026-12-27-writing/ui-design",
+      "type": "ui-design",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "docs/design/writing/ielts-writing/design.md"
+      },
+      "sha256": "42d328708bbf58bcb75696c51863b8930fc5a60cda85cc1cebdf90f100d54116",
+      "createdAt": "2026-12-27T18:04:18+08:00",
+      "state": "passed",
+      "derivedFrom": []
+    },
+    {
+      "artifactId": "2026-12-27-writing/prototype",
+      "type": "prototype",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "docs/design/writing/ielts-writing/prototype/index.html"
+      },
+      "sha256": "385afab05df6a3afde5213af16da6b7230bd3055f1f69ec55d13f0359f7eb02b",
+      "createdAt": "2026-12-27T18:04:18+08:00",
+      "state": "passed",
+      "derivedFrom": []
+    },
+    {
+      "artifactId": "2026-12-27-writing/spec",
+      "type": "spec",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "specs/013-writing/spec.md"
+      },
+      "sha256": "34a8848534929be92ad65b43ba80b0ad802f343b8ebe9e9cbe753b3b154a14a6",
+      "createdAt": "2026-12-27T18:04:18+08:00",
+      "state": "passed",
+      "derivedFrom": []
+    },
+    {
+      "artifactId": "2026-12-27-writing/plan",
+      "type": "plan",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "specs/013-writing/plan.md"
+      },
+      "sha256": "1e974000fae9bf8edbc410f492fc94c4635c12c55c6369c2296c4640252f8aa1",
+      "createdAt": "2026-12-27T18:04:18+08:00",
+      "state": "passed",
+      "derivedFrom": []
+    },
+    {
+      "artifactId": "2026-12-27-writing/tasks",
+      "type": "tasks",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "specs/013-writing/tasks.md"
+      },
+      "sha256": "f61e0b263f600d7346e0041adff4493089c2e28561101731a8d6dd42925eaa5c",
+      "createdAt": "2026-12-27T18:04:18+08:00",
+      "state": "passed",
+      "derivedFrom": []
+    },
+    {
+      "artifactId": "2026-12-27-writing/cases",
+      "type": "cases",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "docs/testing/cases/writing/ielts-writing.json"
+      },
+      "sha256": "bb36c5c8672d0703b1d333b05ad2637cc07ad9654b4e8e930da2f74a123fd592",
+      "createdAt": "2026-12-27T18:04:18+08:00",
+      "state": "passed",
+      "derivedFrom": []
+    },
+    {
+      "artifactId": "2026-12-27-writing/journal-cases",
+      "type": "journal-cases",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "docs/testing/cases/writing/daily-journal.json"
+      },
+      "sha256": "e5d993869a67c846dffb7a8c249e67ab3358bddc2bbb384e1d5291bdcced061e",
+      "createdAt": "2026-12-27T18:04:18+08:00",
+      "state": "passed",
+      "derivedFrom": []
+    }
+  ]
+}

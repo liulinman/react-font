@@ -6200,3 +6200,14 @@ html[data-theme="dark"] .overwrite-stats-table .ant-table-thead > tr > th {
 /* Compact brand symbol; text stays outside the image for legibility. */
 
 .english-world-brand-mark img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+.english-world-writing-workspace,
+.english-world-writing-main {
+  width: 100%;
+  min-width: 0;
+  background: white;
+}
+.english-world-writing-main {
+  height: 100dvh;
+  overflow: auto;
+}
