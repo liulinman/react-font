@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { Button, Checkbox, Dropdown, Empty, Image, Spin } from "antd";
+import { Button, Checkbox, Dropdown, Image, Spin } from "antd";
 import type { WordList } from "@/server/word/word.type";
 import { NoteContent } from "@/components/notes/NoteContent";
 import { BritishPronunciationButton } from "./BritishPronunciationButton";
@@ -40,7 +40,7 @@ type Props = {
   onLevel: (word: WordList, level: number) => void;
   updatingIds: number[];
   onReference?: (ref: ParsedContextLabReference, word: WordList) => void;
-  onAdd?: () => void;
+  emptyState?: ReactNode;
 };
 export function WordDictionary({
   filtered,
@@ -54,7 +54,7 @@ export function WordDictionary({
   onLevel,
   updatingIds,
   onReference,
-  onAdd,
+  emptyState,
 }: Props) {
   const [activeId, setActiveId] = useState<number | null>(null);
   const content = useRef<HTMLElement>(null);
@@ -70,12 +70,14 @@ export function WordDictionary({
     value ? new Date(value).toLocaleString() : "未记录";
   return (
     <Spin spinning={loading}>
-      <div className="word-dictionary" aria-label="词典式词库">
+      <div
+        className={`word-dictionary${words.length ? "" : " is-empty"}`}
+        aria-label="词典式词库"
+      >
         <aside className="word-dictionary-index" aria-label="词条索引">
           <header>
-            {selectedOnPage && selectionActions ? (
+            {selectedIds.length && selectionActions ? (
               <div className="word-dictionary-selected">
-                <strong>已选 {selectedOnPage}</strong>
                 {selectionActions}
               </div>
             ) : (
@@ -136,9 +138,7 @@ export function WordDictionary({
               </div>
             ))
           ) : (
-            <Empty description="没有找到词条">
-              <Button onClick={onAdd}>添加单词</Button>
-            </Empty>
+            emptyState
           )}
         </aside>
         <section
@@ -318,9 +318,7 @@ export function WordDictionary({
                 </dl>
               </section>
             </article>
-          ) : (
-            <p>选择词条后在这里阅读完整内容。</p>
-          )}
+          ) : null}
         </section>
       </div>
     </Spin>

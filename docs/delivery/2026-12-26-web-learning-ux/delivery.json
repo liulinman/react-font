@@ -1,0 +1,781 @@
+{
+  "schemaVersion": 1,
+  "featureId": "settings/desktop-learning-nav",
+  "changeId": "2026-12-26-web-learning-ux",
+  "title": "个人 Web 选词、听写重练与学习导航",
+  "deliveryRef": "docs/delivery/2026-12-26-web-learning-ux/delivery.json",
+  "relatedFeatureIds": [
+    "reading/unified-workspace",
+    "vocabulary/dictionary-workspace",
+    "vocabulary/bulk-import",
+    "review/learning-session",
+    "review/ielts-listening",
+    "notes/knowledge-notes"
+  ],
+  "createdAt": "2026-12-26T07:18:06.660850+00:00",
+  "updatedAt": "2026-12-26T15:58:48+08:00",
+  "status": "failed",
+  "requestRef": "docs/delivery/2026-12-26-web-learning-ux/request.md",
+  "scope": {
+    "surfaces": [
+      "desktop-web",
+      "ipad-web",
+      "api"
+    ],
+    "phase": "local-verification",
+    "roles": [
+      "learner-owner"
+    ]
+  },
+  "authorization": {
+    "source": "request.md",
+    "commit": false,
+    "push": false,
+    "publish": false,
+    "branch": "mvp1.0"
+  },
+  "stages": [
+    {
+      "stageId": "prd",
+      "status": "passed",
+      "startedAt": null,
+      "endedAt": null,
+      "artifactIds": [
+        "prd",
+        "decisions"
+      ],
+      "reason": "新增 AC-15 至 AC-24，目录检查通过。",
+      "runIds": []
+    },
+    {
+      "stageId": "ui-design",
+      "status": "passed",
+      "startedAt": null,
+      "endedAt": null,
+      "artifactIds": [
+        "ui",
+        "audit"
+      ],
+      "reason": "依据上轮走查和用户回复，沿用原有桌面和 iPad 视觉体系。",
+      "runIds": []
+    },
+    {
+      "stageId": "spec",
+      "status": "passed",
+      "startedAt": null,
+      "endedAt": null,
+      "artifactIds": [
+        "spec",
+        "plan",
+        "tasks",
+        "trace"
+      ],
+      "reason": "仓库校验脚本确认 011 目录，人工逐项映射。",
+      "runIds": []
+    },
+    {
+      "stageId": "implementation",
+      "status": "passed",
+      "startedAt": null,
+      "endedAt": null,
+      "artifactIds": [
+        "code"
+      ],
+      "reason": "两端工作区实现，未提交。",
+      "runIds": []
+    },
+    {
+      "stageId": "public-docs",
+      "status": "passed",
+      "startedAt": null,
+      "endedAt": null,
+      "artifactIds": [
+        "doc"
+      ],
+      "reason": "25 篇文章检查与 VitePress 构建通过，已在本地核对 6 篇。",
+      "runIds": []
+    },
+    {
+      "stageId": "verification",
+      "status": "failed",
+      "startedAt": null,
+      "endedAt": null,
+      "artifactIds": [
+        "cases",
+        "trace"
+      ],
+      "reason": "本地 34 项浏览器测试通过。整站回归存在失败和缺失证据。",
+      "runIds": [
+        "2026-12-26T07-22-21-310Z-6d9ce395",
+        "2026-12-26T07-26-01-786Z-a2562385",
+        "2026-12-26T07-26-05-408Z-0e09eae2",
+        "2026-12-26T07-26-41-710Z-1ea9dc71",
+        "2026-12-26T07-49-23-380Z-1e80e571",
+        "2026-12-26T07-54-01-916Z-2b74b997",
+        "web-learning-ux-20261226"
+      ]
+    },
+    {
+      "stageId": "ui-review",
+      "status": "passed",
+      "startedAt": null,
+      "endedAt": null,
+      "artifactIds": [
+        "review",
+        "screens"
+      ],
+      "reason": "示例账号和模拟视口，未使用实体 iPad。",
+      "runIds": [
+        "web-learning-ux-20261226"
+      ]
+    },
+    {
+      "stageId": "analysis",
+      "status": "passed",
+      "startedAt": null,
+      "endedAt": null,
+      "artifactIds": [
+        "ai-analysis-6d9ce395",
+        "ai-analysis-a2562385",
+        "ai-analysis-0e09eae2",
+        "ai-analysis-1ea9dc71",
+        "ai-analysis-1e80e571",
+        "ai-analysis-2b74b997"
+      ],
+      "reason": "已分析失败和覆盖缺口。",
+      "runIds": [
+        "2026-12-26T07-22-21-310Z-6d9ce395",
+        "2026-12-26T07-26-01-786Z-a2562385",
+        "2026-12-26T07-26-05-408Z-0e09eae2",
+        "2026-12-26T07-26-41-710Z-1ea9dc71",
+        "2026-12-26T07-49-23-380Z-1e80e571",
+        "2026-12-26T07-54-01-916Z-2b74b997"
+      ]
+    },
+    {
+      "stageId": "cloud",
+      "status": "passed",
+      "startedAt": null,
+      "endedAt": null,
+      "artifactIds": [],
+      "reason": "记录执行链接，上传与测试结果分开计。",
+      "runIds": [
+        "2026-12-26T07-26-41-710Z-1ea9dc71",
+        "2026-12-26T07-49-23-380Z-1e80e571",
+        "2026-12-26T07-54-01-916Z-2b74b997"
+      ]
+    },
+    {
+      "stageId": "archive",
+      "status": "passed",
+      "startedAt": null,
+      "endedAt": null,
+      "artifactIds": [],
+      "reason": "本地运行证据和摘要可读，未核实 Cloud 保留期，未上传整包。",
+      "runIds": [
+        "2026-12-26T07-22-21-310Z-6d9ce395",
+        "2026-12-26T07-26-01-786Z-a2562385",
+        "2026-12-26T07-26-05-408Z-0e09eae2",
+        "2026-12-26T07-26-41-710Z-1ea9dc71",
+        "2026-12-26T07-49-23-380Z-1e80e571",
+        "2026-12-26T07-54-01-916Z-2b74b997",
+        "web-learning-ux-20261226"
+      ]
+    },
+    {
+      "stageId": "release",
+      "status": "skipped",
+      "startedAt": null,
+      "endedAt": null,
+      "artifactIds": [],
+      "reason": "本轮仅授权实现及验证。",
+      "runIds": []
+    }
+  ],
+  "artifacts": [
+    {
+      "artifactId": "request",
+      "type": "request",
+      "revision": "local-web-1",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "docs/delivery/2026-12-26-web-learning-ux/request.md"
+      },
+      "sha256": "daad8426bee17074b75f184b76b26cd7e43012bf6327214e0531b999119a6a2d",
+      "derivedFrom": [],
+      "createdAt": "2026-12-26T07:18:06.660882+00:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "audit",
+      "type": "ui-review",
+      "revision": "local-web-1",
+      "locator": {
+        "kind": "run-file",
+        "runId": "web-learning-ux-20261226",
+        "path": "web-ux-review/index.html"
+      },
+      "sha256": "d77f7837c712dd2dd226a32af8d73557e0c88f5dbcda02b05a06092ab864a7ec",
+      "derivedFrom": [],
+      "createdAt": "2026-12-26T05:38:41.381615+00:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "prd",
+      "type": "prd",
+      "revision": "local-web-1",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "docs/prd/settings/features/desktop-learning-nav/prd.md"
+      },
+      "sha256": "a27543f90a681816ba7312d9d175ac87ecb82c38bed529dbf008aab57b86f992",
+      "derivedFrom": [
+        "request",
+        "audit"
+      ],
+      "createdAt": "2026-12-26T07:25:16.750661+00:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "decisions",
+      "type": "decision",
+      "revision": "local-web-1",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "docs/prd/settings/features/desktop-learning-nav/.decision-log.md"
+      },
+      "sha256": "7bc14d8f2a873eb64be397263f5d530d4295a8ff588d4fbca442675543fc7b5d",
+      "derivedFrom": [
+        "prd"
+      ],
+      "createdAt": "2026-12-26T07:25:16.751139+00:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "ui",
+      "type": "ui-design",
+      "revision": "local-web-1",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "docs/design/settings/desktop-learning-nav/web-learning-ux.md"
+      },
+      "sha256": "4a64c5790de353314b6c35dcf0f9d863d42ee1dd27774721a4470b0b0a230614",
+      "derivedFrom": [
+        "audit",
+        "prd"
+      ],
+      "createdAt": "2026-12-26T07:25:16.752775+00:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "spec",
+      "type": "spec",
+      "revision": "local-web-1",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "specs/011-web-learning-ux/spec.md"
+      },
+      "sha256": "10cffebb81337642e4ce2dc5666a9f0638cbd33a3cb78744e9d78d6ca15cb9ee",
+      "derivedFrom": [
+        "prd",
+        "ui"
+      ],
+      "createdAt": "2026-12-26T07:25:16.752637+00:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "plan",
+      "type": "plan",
+      "revision": "local-web-1",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "specs/011-web-learning-ux/plan.md"
+      },
+      "sha256": "69106f42de476e2818a9fd05c17a207377ea30a7903dd24e2e733b5d0af661f1",
+      "derivedFrom": [
+        "prd",
+        "ui"
+      ],
+      "createdAt": "2026-12-26T07:18:06.661074+00:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "tasks",
+      "type": "tasks",
+      "revision": "local-web-1",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "specs/011-web-learning-ux/tasks.md"
+      },
+      "sha256": "9a19e40a8fb2f402a2684476a70df8ea00f415351a50797d527fbb72ab0b9d98",
+      "derivedFrom": [
+        "prd",
+        "ui"
+      ],
+      "createdAt": "2026-12-26T07:41:06.377457+00:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "cases",
+      "type": "case",
+      "revision": "local-web-1",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "docs/testing/cases/settings/desktop-learning-nav.json"
+      },
+      "sha256": "c764504b812890c1f88a3c2b5a8f15ba2f52acb3dc37fa8fc22f64af01f99548",
+      "derivedFrom": [
+        "spec"
+      ],
+      "createdAt": "2026-12-26T07:41:06.365344+00:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "trace",
+      "type": "traceability",
+      "revision": "local-web-1",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "specs/011-web-learning-ux/traceability.json"
+      },
+      "sha256": "937cc643b1a0624399004aeecbf4740997cb2165195fc8af46d4e733c759254f",
+      "derivedFrom": [
+        "spec",
+        "ui",
+        "cases"
+      ],
+      "createdAt": "2026-12-26T07:58:48.079612+00:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "code",
+      "type": "code-version",
+      "revision": "local-web-1",
+      "locator": {
+        "kind": "run-file",
+        "runId": "web-learning-ux-20261226",
+        "path": "sources.json"
+      },
+      "sha256": "543a7d8c50134a011acc9bda9f65a9bf51d9b6a0b0952ec8032fba7249cccf15",
+      "derivedFrom": [
+        "tasks"
+      ],
+      "createdAt": "2026-12-26T07:54:38.203458+00:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "review",
+      "type": "ui-review",
+      "revision": "local-web-1",
+      "locator": {
+        "kind": "run-file",
+        "runId": "web-learning-ux-20261226",
+        "path": "review.md"
+      },
+      "sha256": "d251f929ce41a673256884095d9a8f63fc477b7a24df24ec10b8bb02ef51e38e",
+      "derivedFrom": [
+        "code"
+      ],
+      "createdAt": "2026-12-26T07:54:38.023338+00:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "screens",
+      "type": "implementation-screenshot",
+      "revision": "local-web-1",
+      "locator": {
+        "kind": "run-file",
+        "runId": "web-learning-ux-20261226",
+        "path": "web-learning-ux/index.html"
+      },
+      "sha256": "80debcb68b5a28581108a3ceee4f7fc4234513565d20ee23a5a9857cb84add3a",
+      "derivedFrom": [
+        "code"
+      ],
+      "createdAt": "2026-12-26T07:54:37.978326+00:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "doc",
+      "type": "technical-doc",
+      "revision": "local-web-1",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "apps/docs/content/reference/changelog.md"
+      },
+      "sha256": "9065a75e9fef1d21d1d25e1daeab357f151707f7f5c866edc19de666b39c6294",
+      "derivedFrom": [
+        "code"
+      ],
+      "createdAt": "2026-12-26T07:27:34.220297+00:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "test-report-6d9ce395",
+      "type": "test-report",
+      "revision": "local-web-1",
+      "locator": {
+        "kind": "run-file",
+        "runId": "2026-12-26T07-22-21-310Z-6d9ce395",
+        "path": "report.html"
+      },
+      "sha256": "2968a360148e0dd9e19c8a46c11cff377b763e7aa7ade65d670488fa75bb8aae",
+      "derivedFrom": [
+        "cases"
+      ],
+      "createdAt": "2026-12-26T07:42:33.310839+00:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "ai-analysis-6d9ce395",
+      "type": "ai-analysis",
+      "revision": "local-web-1",
+      "locator": {
+        "kind": "run-file",
+        "runId": "2026-12-26T07-22-21-310Z-6d9ce395",
+        "path": "analysis.md"
+      },
+      "sha256": "a648a57c8dc9ee355b9d96e1ece506a5b88acd2dce34a38bbebcca36a7266247",
+      "derivedFrom": [
+        "cases"
+      ],
+      "createdAt": "2026-12-26T07:42:32.996923+00:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "test-report-a2562385",
+      "type": "test-report",
+      "revision": "local-web-1",
+      "locator": {
+        "kind": "run-file",
+        "runId": "2026-12-26T07-26-01-786Z-a2562385",
+        "path": "report.html"
+      },
+      "sha256": "0fb839063a2e1a6422969578b03c4d23fa3a91674d35986a5e9191cf7c60b5c4",
+      "derivedFrom": [
+        "cases"
+      ],
+      "createdAt": "2026-12-26T07:42:33.611273+00:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "ai-analysis-a2562385",
+      "type": "ai-analysis",
+      "revision": "local-web-1",
+      "locator": {
+        "kind": "run-file",
+        "runId": "2026-12-26T07-26-01-786Z-a2562385",
+        "path": "analysis.md"
+      },
+      "sha256": "4c4b98a6dd2a462a9807e1ebba403cda662cb6fff6cf15283c3af2e2aeb33b1e",
+      "derivedFrom": [
+        "cases"
+      ],
+      "createdAt": "2026-12-26T07:42:33.000936+00:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "test-report-0e09eae2",
+      "type": "test-report",
+      "revision": "local-web-1",
+      "locator": {
+        "kind": "run-file",
+        "runId": "2026-12-26T07-26-05-408Z-0e09eae2",
+        "path": "report.html"
+      },
+      "sha256": "e5485c144a370beff7f97e41d3c2961fb6b458aece4cc03094242f9468fb8f3d",
+      "derivedFrom": [
+        "cases"
+      ],
+      "createdAt": "2026-12-26T07:42:33.874538+00:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "ai-analysis-0e09eae2",
+      "type": "ai-analysis",
+      "revision": "local-web-1",
+      "locator": {
+        "kind": "run-file",
+        "runId": "2026-12-26T07-26-05-408Z-0e09eae2",
+        "path": "analysis.md"
+      },
+      "sha256": "c4e347ed04b2dacfd8b5d21713d915dac10c37473e9fcee6ce473f5ad6a3f824",
+      "derivedFrom": [
+        "cases"
+      ],
+      "createdAt": "2026-12-26T07:42:33.005657+00:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "test-report-1ea9dc71",
+      "type": "test-report",
+      "revision": "local-web-1",
+      "locator": {
+        "kind": "run-file",
+        "runId": "2026-12-26T07-26-41-710Z-1ea9dc71",
+        "path": "report.html"
+      },
+      "sha256": "4cb8b877e9f70df0accd7fafccfc101be691884a25a12bf850aabb57b53a44c4",
+      "derivedFrom": [
+        "cases"
+      ],
+      "createdAt": "2026-12-26T07:49:26.956682+00:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "ai-analysis-1ea9dc71",
+      "type": "ai-analysis",
+      "revision": "local-web-1",
+      "locator": {
+        "kind": "run-file",
+        "runId": "2026-12-26T07-26-41-710Z-1ea9dc71",
+        "path": "analysis.md"
+      },
+      "sha256": "f7c4def89018a13f65ba27dab7460556af53626b130c778540147be2f7c53440",
+      "derivedFrom": [
+        "cases"
+      ],
+      "createdAt": "2026-12-26T07:49:26.771963+00:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "test-report-1e80e571",
+      "type": "test-report",
+      "revision": "local-web-1",
+      "locator": {
+        "kind": "run-file",
+        "runId": "2026-12-26T07-49-23-380Z-1e80e571",
+        "path": "report.html"
+      },
+      "sha256": "9b0c8e550045358cfdf1c37f0c078e487485b26f11c25231925c5cfba67cfb87",
+      "derivedFrom": [
+        "cases"
+      ],
+      "createdAt": "2026-12-26T07:54:27.084858+00:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "ai-analysis-1e80e571",
+      "type": "ai-analysis",
+      "revision": "local-web-1",
+      "locator": {
+        "kind": "run-file",
+        "runId": "2026-12-26T07-49-23-380Z-1e80e571",
+        "path": "analysis.md"
+      },
+      "sha256": "daae81a9cbd4994d4e764a1805b9775b01c9ad6cc0913df9f0a37125e4154cb9",
+      "derivedFrom": [
+        "cases"
+      ],
+      "createdAt": "2026-12-26T07:54:26.836216+00:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "test-report-2b74b997",
+      "type": "test-report",
+      "revision": "local-web-1",
+      "locator": {
+        "kind": "run-file",
+        "runId": "2026-12-26T07-54-01-916Z-2b74b997",
+        "path": "report.html"
+      },
+      "sha256": "ddb5fe447ac8dccdab1ca3151dc07153a349138420568a406adec6433983fbbe",
+      "derivedFrom": [
+        "cases"
+      ],
+      "createdAt": "2026-12-26T07:58:48.040309+00:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "ai-analysis-2b74b997",
+      "type": "ai-analysis",
+      "revision": "local-web-1",
+      "locator": {
+        "kind": "run-file",
+        "runId": "2026-12-26T07-54-01-916Z-2b74b997",
+        "path": "analysis.md"
+      },
+      "sha256": "58f40af5e7908151d33dfa36372c488a77075dd8990440fcfc551f66baa1b398",
+      "derivedFrom": [
+        "cases"
+      ],
+      "createdAt": "2026-12-26T07:58:47.873020+00:00",
+      "state": "passed"
+    }
+  ],
+  "approvals": [
+    {
+      "artifactId": "audit",
+      "sha256": "d77f7837c712dd2dd226a32af8d73557e0c88f5dbcda02b05a06092ab864a7ec",
+      "sourceRef": "docs/delivery/2026-12-26-web-learning-ux/request.md",
+      "approvedAt": null,
+      "scope": "同意按改名及交互走查落地，未确认最终页面或上线。"
+    }
+  ],
+  "runRefs": [
+    {
+      "runId": "2026-12-26T07-22-21-310Z-6d9ce395",
+      "manifest": "test-results/prd/2026-12-26T07-22-21-310Z-6d9ce395/run.json",
+      "status": "incomplete",
+      "cloudUrl": null,
+      "analysisStatus": "completed",
+      "rerunOf": null,
+      "tests": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "requirements": {
+        "passed": 0,
+        "failed": 0,
+        "pending": 285
+      },
+      "archive": "本地完整运行目录，未接入远端整包归档"
+    },
+    {
+      "runId": "2026-12-26T07-26-01-786Z-a2562385",
+      "manifest": "test-results/prd/2026-12-26T07-26-01-786Z-a2562385/run.json",
+      "status": "incomplete",
+      "cloudUrl": null,
+      "analysisStatus": "completed",
+      "rerunOf": "2026-12-26T07-22-21-310Z-6d9ce395",
+      "tests": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "requirements": {
+        "passed": 0,
+        "failed": 0,
+        "pending": 295
+      },
+      "archive": "本地完整运行目录，未接入远端整包归档"
+    },
+    {
+      "runId": "2026-12-26T07-26-05-408Z-0e09eae2",
+      "manifest": "test-results/prd/2026-12-26T07-26-05-408Z-0e09eae2/run.json",
+      "status": "failed",
+      "cloudUrl": null,
+      "analysisStatus": "completed",
+      "rerunOf": "2026-12-26T07-26-01-786Z-a2562385",
+      "tests": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "requirements": {
+        "passed": 0,
+        "failed": 0,
+        "pending": 295
+      },
+      "archive": "本地完整运行目录，未接入远端整包归档"
+    },
+    {
+      "runId": "2026-12-26T07-26-41-710Z-1ea9dc71",
+      "manifest": "test-results/prd/2026-12-26T07-26-41-710Z-1ea9dc71/run.json",
+      "status": "failed",
+      "cloudUrl": "https://cloud.cypress.io/projects/hajrxe/runs/96",
+      "analysisStatus": "completed",
+      "rerunOf": "2026-12-26T07-26-05-408Z-0e09eae2",
+      "tests": {
+        "passed": 80,
+        "failed": 18,
+        "skipped": 25
+      },
+      "requirements": {
+        "passed": 16,
+        "failed": 0,
+        "pending": 279
+      },
+      "archive": "本地完整运行目录，未接入远端整包归档"
+    },
+    {
+      "runId": "2026-12-26T07-49-23-380Z-1e80e571",
+      "manifest": "test-results/prd/2026-12-26T07-49-23-380Z-1e80e571/run.json",
+      "status": "failed",
+      "cloudUrl": "https://cloud.cypress.io/projects/hajrxe/runs/97",
+      "analysisStatus": "completed",
+      "rerunOf": "2026-12-26T07-26-41-710Z-1ea9dc71",
+      "tests": {
+        "passed": 36,
+        "failed": 1,
+        "skipped": 0
+      },
+      "requirements": {
+        "passed": 0,
+        "failed": 0,
+        "pending": 39
+      },
+      "archive": "本地完整运行目录，未接入远端整包归档"
+    },
+    {
+      "runId": "2026-12-26T07-54-01-916Z-2b74b997",
+      "manifest": "test-results/prd/2026-12-26T07-54-01-916Z-2b74b997/run.json",
+      "status": "incomplete",
+      "cloudUrl": "https://cloud.cypress.io/projects/hajrxe/runs/98",
+      "analysisStatus": "completed",
+      "rerunOf": "2026-12-26T07-49-23-380Z-1e80e571",
+      "tests": {
+        "passed": 37,
+        "failed": 0,
+        "skipped": 0
+      },
+      "requirements": {
+        "passed": 0,
+        "failed": 0,
+        "pending": 39
+      },
+      "archive": "本地完整运行目录，未接入远端整包归档"
+    },
+    {
+      "runId": "web-learning-ux-20261226",
+      "manifest": "test-results/web-learning-ux-20261226/run-manifest.json",
+      "status": "failed",
+      "cloudUrl": null,
+      "analysisStatus": "completed",
+      "rerunOf": null,
+      "reason": "本地 34 项浏览器测试通过。整站回归存在失败和缺失证据。"
+    }
+  ],
+  "traceabilityRef": "specs/011-web-learning-ux/traceability.json",
+  "codeVersions": [
+    {
+      "repo": "react-font",
+      "commit": "09adf38c8adcf631410b629c6efa2929fe4db223",
+      "branch": "mvp1.0",
+      "dirty": true,
+      "summaryAtReview": "工作区实现文件摘要见 code 产物"
+    },
+    {
+      "repo": "nestjs",
+      "commit": "f48be3835bced26cdb2f3245f55ca080a5fc5728",
+      "branch": "mvp1.0",
+      "dirty": true,
+      "summaryAtReview": "工作区实现文件摘要见 code 产物"
+    }
+  ],
+  "blockers": [
+    "全量前端单测仍有三项基线失败，阅读复盘用例并发时超时后单测通过。",
+    "设置与站点首轮含旧管理流程、登录流程、材料准备和试卷初始化失败。",
+    "部分条款仍依赖模拟接口，未做实体 iPad 走查。"
+  ],
+  "nextActions": [
+    "完成仍待验证的真实接口和设备场景。",
+    "如另行授权发布，先部署兼容旧客户端的接口，再替换 Web 静态资源。"
+  ],
+  "release": {
+    "status": "skipped",
+    "branch": "mvp1.0",
+    "deployedAt": null
+  }
+}

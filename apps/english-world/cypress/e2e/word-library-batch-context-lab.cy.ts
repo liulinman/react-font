@@ -77,17 +77,16 @@ describe("word-library batch Context Lab generation", () => {
     cy.contains(".ant-modal-title", "生成语境练习").should("be.visible");
     cy.contains("已选 3/20").should("be.visible");
     cy.contains(".ant-modal", /生成模型|GPT/i).should("not.exist");
-    cy.get('input[aria-label="雅思分数等级"]').clear().type("7.5");
+    cy.get('input[aria-label="目标难度（雅思参考）"]').clear().type("7.5");
     cy.contains("button", "开始生成").click();
     cy.wait("@createContextTask");
 
-    cy.location("pathname").should("eq", "/englishWorld/context-lab");
+    cy.location("pathname").should("eq", "/englishWorld/reading-practices");
     cy.location("search").should((search) => {
       const params = new URLSearchParams(search);
       expect(params.get("source")).to.equal("word-library");
       expect(params.get("taskId")).to.equal("44");
-      // The practice page may already have filled in its default mode.
-      expect(params.get("mode") ?? "practice").to.equal("practice");
+      expect(params.get("mode")).to.equal("practice");
     });
     cy.wait("@contextDetail");
     cy.contains('[aria-label="批量生成任务状态"]', "等待回调").should(

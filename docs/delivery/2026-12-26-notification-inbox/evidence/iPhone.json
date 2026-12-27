@@ -1,0 +1,248 @@
+{
+  "date": "2026-12-26",
+  "platform": "iOS 26.1 Simulator",
+  "testData": "scripts/fixture.mjs -LocalTesting",
+  "screen": "学习 → 消息通知",
+  "files": {
+    "Freewing/App/FreewingApp.swift": "e955918a54433567841d252f65430d4976857d8054efda342eac0deccb5053a3",
+    "Freewing/App/AccountView.swift": "75b6d39531d40fef2b3e66c5952b9e0e63c3776c8d2917153b4f1daff50d70ad",
+    "Freewing/App/MessagesPage.swift": "a230be49f232c1541f004cf32e109cd58919a7c4e5104a0b114ea858280d30a6",
+    "UITests/FreewingUITests.swift": "8e2b43127852122db4883e5211419234659610560444761ed97f01fe6cd180cf",
+    "scripts/fixture.mjs": "a762b86ee9da54672738b80b6ef7b423313b6dca3616996912f9b2ae977425a3"
+  },
+  "runs": [
+    {
+      "device": "iPhone 17 Pro",
+      "passed": 36,
+      "testCases": [
+        {
+          "suite": "FreewingTests.CoreTests",
+          "test": "testEnvelopeValuesAndAbsentFields",
+          "seconds": 0.001
+        },
+        {
+          "suite": "FreewingTests.CoreTests",
+          "test": "testForeignURLIsNotSentCredentials",
+          "seconds": 0.015
+        },
+        {
+          "suite": "FreewingTests.CoreTests",
+          "test": "testSessionStorageAndRemoval",
+          "seconds": 0.013
+        },
+        {
+          "suite": "FreewingTests.ListeningTests",
+          "test": "testClipOrderPreservesActualPartNumbersAndSpeakerGain",
+          "seconds": 0.001
+        },
+        {
+          "suite": "FreewingTests.ListeningTests",
+          "test": "testCompletionAvoidsRepeatingPromptsAndDistinguishesWordBank",
+          "seconds": 0.001
+        },
+        {
+          "suite": "FreewingTests.ListeningTests",
+          "test": "testCreationAndRepeatRetainScope",
+          "seconds": 0.001
+        },
+        {
+          "suite": "FreewingTests.ListeningTests",
+          "test": "testDraftRecoversLostAcknowledgementButRejectsConcurrentEdits",
+          "seconds": 0.005
+        },
+        {
+          "suite": "FreewingTests.ListeningTests",
+          "test": "testMapProjectionKeepsDiagonalPlansIntact",
+          "seconds": 0.0
+        },
+        {
+          "suite": "FreewingTests.ListeningTests",
+          "test": "testMapScrollAnchorUsesGroupAndRequiresAPresentPlan",
+          "seconds": 0.0
+        },
+        {
+          "suite": "FreewingTests.ListeningTests",
+          "test": "testMultiChoiceDoesNotRenumberRemainingLetters",
+          "seconds": 0.001
+        },
+        {
+          "suite": "FreewingTests.ListeningTests",
+          "test": "testOnlyEligibleDraftCanContinue",
+          "seconds": 0.001
+        },
+        {
+          "suite": "FreewingTests.ListeningTests",
+          "test": "testSubmittedPartThreeOpensReviewWithoutNetworkOrAnswerEdits",
+          "seconds": 0.011
+        },
+        {
+          "suite": "FreewingTests.MessageInboxTests",
+          "test": "testLocalDayBoundaryAndPreview",
+          "seconds": 0.001
+        },
+        {
+          "suite": "FreewingTests.MessageInboxTests",
+          "test": "testPaginationAndReadStatus",
+          "seconds": 0.001
+        },
+        {
+          "suite": "FreewingTests.ReadingTests",
+          "test": "testAnnotationOffsetsMatchJavaScriptUTF16AndVersion",
+          "seconds": 0.002
+        },
+        {
+          "suite": "FreewingTests.ReadingTests",
+          "test": "testArticleSplitsPreserveFirstSentence",
+          "seconds": 0.001
+        },
+        {
+          "suite": "FreewingTests.ReadingTests",
+          "test": "testClockFreezesForSubmissionRetries",
+          "seconds": 0.001
+        },
+        {
+          "suite": "FreewingTests.ReadingTests",
+          "test": "testCreationSourceSpecificFields",
+          "seconds": 0.0
+        },
+        {
+          "suite": "FreewingTests.ReadingTests",
+          "test": "testMaterialUpdatePreservesSourceReferencesAndParagraphIDs",
+          "seconds": 0.001
+        },
+        {
+          "suite": "FreewingTests.ReadingTests",
+          "test": "testMeaningTargetsSelectedOccurrenceWithinServerLimit",
+          "seconds": 0.002
+        },
+        {
+          "suite": "FreewingTests.ReadingTests",
+          "test": "testNoteValidationAndIdempotentRetries",
+          "seconds": 0.001
+        },
+        {
+          "suite": "FreewingTests.ReadingTests",
+          "test": "testTaskAndArticleExerciseHaveIndependentIDs",
+          "seconds": 0.003
+        },
+        {
+          "suite": "FreewingTests.WordPronunciationTests",
+          "test": "testLateResultCannotReplaceNewWordEvenWhenTheOldRowDisappears",
+          "seconds": 0.02
+        },
+        {
+          "suite": "FreewingTests.WordPronunciationTests",
+          "test": "testRepeatTapStopsLoadingAndSystemSpeech",
+          "seconds": 0.001
+        },
+        {
+          "suite": "FreewingTests.WordsTests",
+          "test": "testBookRejectsOverlappingOrMissingGroupsAndRestoresBookmark",
+          "seconds": 0.002
+        },
+        {
+          "suite": "FreewingTests.WordsTests",
+          "test": "testCardMustBeRevealedAndCannotBeCountedTwice",
+          "seconds": 0.002
+        },
+        {
+          "suite": "FreewingTests.WordsTests",
+          "test": "testDraftAccountAndSelectionIsolation",
+          "seconds": 0.01
+        },
+        {
+          "suite": "FreewingTests.WordsTests",
+          "test": "testLibraryAndDetailUseTheSameCompactLabels",
+          "seconds": 0.0
+        },
+        {
+          "suite": "FreewingTests.WordsTests",
+          "test": "testListMergeAndImportOnlySelectedItemsWithoutIdentity",
+          "seconds": 0.001
+        },
+        {
+          "suite": "FreewingTests.WordsTests",
+          "test": "testLookupPreservesPhrasesAndUsesCorrectPartIDs",
+          "seconds": 0.0
+        },
+        {
+          "suite": "FreewingTests.WordsTests",
+          "test": "testQueryKeepsZeroValuedFiltersAndChineseText",
+          "seconds": 0.0
+        },
+        {
+          "suite": "FreewingTests.WordsTests",
+          "test": "testRefreshingManyPagesKeepsExactOffsetsAndRespectsServerLimit",
+          "seconds": 0.0
+        },
+        {
+          "suite": "FreewingTests.WordsTests",
+          "test": "testTargetedDictationKeepsOrderAndBlankAnswers",
+          "seconds": 0.001
+        },
+        {
+          "suite": "FreewingUITests.FreewingUITests",
+          "test": "testInboxHomeAndAccount",
+          "seconds": 31.9
+        },
+        {
+          "suite": "FreewingUITests.FreewingUITests",
+          "test": "testInboxHomeProgress",
+          "seconds": 19.038
+        },
+        {
+          "suite": "FreewingUITests.FreewingUITests",
+          "test": "testInboxManyPages",
+          "seconds": 40.889
+        }
+      ]
+    },
+    {
+      "device": "iPhone 17 Pro",
+      "passed": 6,
+      "testCases": [
+        {
+          "suite": "FreewingUITests.FreewingUITests",
+          "test": "testAccountAndRestore",
+          "seconds": 17.132
+        },
+        {
+          "suite": "FreewingUITests.FreewingUITests",
+          "test": "testInboxBrowseAndRead",
+          "seconds": 32.493
+        },
+        {
+          "suite": "FreewingUITests.FreewingUITests",
+          "test": "testInboxEmpty",
+          "seconds": 12.359
+        },
+        {
+          "suite": "FreewingUITests.FreewingUITests",
+          "test": "testInboxReadAllRetry",
+          "seconds": 17.15
+        },
+        {
+          "suite": "FreewingUITests.FreewingUITests",
+          "test": "testInboxRecovery",
+          "seconds": 19.863
+        },
+        {
+          "suite": "FreewingUITests.FreewingUITests",
+          "test": "testTools",
+          "seconds": 21.867
+        }
+      ]
+    },
+    {
+      "device": "iPhone SE 3, dark, accessibility-medium",
+      "passed": 1,
+      "testCases": [
+        {
+          "suite": "FreewingUITests.FreewingUITests",
+          "test": "testInboxLargeText",
+          "seconds": 21.28
+        }
+      ]
+    }
+  ]
+}

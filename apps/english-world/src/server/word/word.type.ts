@@ -55,6 +55,17 @@ export type ImportMissingWordsResult = {
   updatedWords?: string[];
 };
 
+export type ImportUpdateField =
+  | "englishChinese"
+  | "englishPhonetic"
+  | "englishType"
+  | "englishLevel"
+  | "englishPartSpeech"
+  | "englishNote"
+  | "englishReference";
+
+export type ReviewedImportUpdate = WordList & { fields: ImportUpdateField[] };
+
 export type ImportMissingWordsPreviewResult = {
   received: number;
   normalized: number;
@@ -63,6 +74,7 @@ export type ImportMissingWordsPreviewResult = {
   skippedDuplicate: number;
   existingWords: string[];
   duplicateWords: string[];
+  existingEntries?: WordList[];
 };
 
 export type ImportMissingWordsEnrichPreviewParams = {

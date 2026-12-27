@@ -68,10 +68,10 @@ describe('AI listening persisted journeys', () => {
   [false,true].forEach(mobile=>it(`${mobile?'mobile':'desktop'} completes the visible review, playback, gap and persisted feedback flow`,()=>{
     configure(); student(); cy.viewport(mobile?390:1280,mobile?844:900);
     cy.visit(`${mobile?'/mobile':'/englishWorld'}/ai-listening?wordIds=${f.wordId}`);
-    cy.contains('button','开始复习').click();
+    cy.contains('button',mobile?'开始复习':'先复习单词').click();
     cy.contains('h2','看词复习').should('be.visible');
     cy.get('.ai-listening-words').should('contain.text','resilient');
-    cy.contains('button','看完了，生成场景').click();
+    cy.contains('button',mobile?'看完了，生成场景':'生成听力填空').click();
     cy.contains('h2','听场景填空').should('be.visible');
     cy.get('.ai-listening-question').should('not.contain.text','resilient').and('contain.text','______');
     cy.get('input[aria-label="场景 1 答案"]').type(' RESILIENT ');

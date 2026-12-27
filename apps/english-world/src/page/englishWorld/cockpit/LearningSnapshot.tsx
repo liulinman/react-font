@@ -55,8 +55,8 @@ export function LearningSnapshot({ summary, memory }: LearningSnapshotProps) {
           </ul>
         </div>
       )}
-      {memory === null && <p role="status">记忆地图暂不可用</p>}
-      <Link to="/englishWorld/memory-map">查看记忆地图<ArrowRightOutlined aria-hidden /></Link>
+      {memory === null && <p role="status">单词复习进度暂不可用</p>}
+      <Link to="/englishWorld/memory-map">查看单词复习进度<ArrowRightOutlined aria-hidden /></Link>
     </section>
   );
 }

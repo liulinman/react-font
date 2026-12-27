@@ -41,7 +41,7 @@ export function OverwriteStatsPage() {
       );
       setStats(response);
     } catch (error: unknown) {
-      message.error(error instanceof Error ? error.message : "覆盖统计加载失败");
+      message.error(error instanceof Error ? error.message : "重复更新次数加载失败");
       setStats({
         page,
         pageSize,
@@ -81,12 +81,12 @@ export function OverwriteStatsPage() {
         render: (value) => value || <Text type="secondary">待补充</Text>,
       },
       {
-        title: "覆盖次数",
+        title: "重复更新次数",
         key: "overwrite",
         width: 140,
         render: (_, item) => (
           <Tag color="blue" icon={<RiseOutlined />}>
-            覆盖 {item.englishOverwriteCount ?? 0} 次
+            更新 {item.englishOverwriteCount ?? 0} 次
           </Tag>
         ),
       },
@@ -132,19 +132,20 @@ export function OverwriteStatsPage() {
     <div className="overwrite-stats-page">
       <section className="learning-cockpit-hero overwrite-stats-hero">
         <div className="learning-cockpit-hero-copy">
-          <Title level={1}>覆盖统计</Title>
-          <Text>按覆盖次数排序，优先复习反复出现的词。</Text>
+          <Title level={1}>重复更新次数</Title>
+          <Text>仅统计已有词条被覆盖更新的次数，与阅读时遇到的次数和答错次数无关。</Text>
         </div>
+        <a href="/englishWorld/stats">返回词库统计</a>
       </section>
 
       <section className="learning-cockpit-card overwrite-stats-panel">
         <div className="learning-cockpit-card-heading">
           <div>
-            <Title level={3}>高频覆盖词</Title>
+            <Title level={3}>按更新次数排序</Title>
           </div>
           {topWord && (
             <Tag color="blue" icon={<RiseOutlined />}>
-              最高覆盖 {topWord.englishOverwriteCount ?? 0} 次
+              最多更新 {topWord.englishOverwriteCount ?? 0} 次
             </Tag>
           )}
         </div>
@@ -159,7 +160,7 @@ export function OverwriteStatsPage() {
             emptyText: (
               <Empty
                 image={Empty.PRESENTED_IMAGE_SIMPLE}
-                description="暂无覆盖记录"
+                description="暂无重复更新记录"
               />
             ),
           }}

@@ -9,6 +9,12 @@ import "../learning.css";
 export function MixedLearningSessionPage() {
   const params = useParams<{ sessionId: string }>();
   const sessionId = Number(params.sessionId);
+  // A repeat round reuses the same route with a new ID. Discard all previous
+  // draft, feedback, and result state before loading the new snapshot.
+  return <LearningSession key={sessionId} sessionId={sessionId} />;
+}
+
+function LearningSession({ sessionId }: { sessionId: number }) {
   const back = <Link className="learning-return" to="/englishWorld/words">返回词库</Link>;
   const learning = useLearningSession(sessionId);
 

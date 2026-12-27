@@ -21,7 +21,12 @@ export async function execute(root, dir, plan, onProgress) {
       if (plan.modules.some(m => m.id === 'auth')) specs.push('account-access');
       if (plan.modules.some(m => m.id === 'review')) specs.push('ai-listening','ielts-listening','ielts-listening-acceptance');
       if (plan.modules.some(m => m.id === 'intensive-reading')) specs.push('intensive-reading');
-      if (plan.modules.some(m => m.id === 'reading' || m.id === 'notifications')) specs.push('reading-practice', 'reading-review', 'reading-recipients', 'reading-analytics');
+      if (plan.suites.some(s => s.id === 'notification-inbox')) specs.push('notification-inbox');
+      // Full notifications runs also cover teacher deliveries. A student-inbox-only run has no classroom suite.
+      if (plan.modules.some(m => m.id === 'reading') ||
+          (plan.modules.some(m => m.id === 'notifications') && plan.suites.some(s => s.id === 'reading-recipients'))) {
+        specs.push('reading-practice', 'reading-review', 'reading-recipients', 'reading-analytics');
+      }
       env.E2E_BACKEND_TEST_SPECS = specs.map(s => `test/integration/${s}.integration-spec.ts`).join(',');
     } else if (extra.backend) delete env.E2E_BACKEND_TEST_SPECS;
     for (const key of Object.keys(env)) if (/API_KEY/i.test(key)) delete env[key];

@@ -233,3 +233,13 @@
 .knowledge-desktop.is-focus .document-reading { max-width: 1280px; grid-template-columns: minmax(0, 1fr) 170px; }
 .knowledge-desktop .knowledge-reader-pane[hidden],
 .knowledge-desktop .knowledge-list-pane[hidden] { display: none; }
+
+.knowledge-desktop .knowledge-selection .note-move-direct {
+  padding: 4px 8px;
+  min-height: 36px;
+  border: 1px solid var(--ew-border);
+  border-radius: 6px;
+  background: var(--ew-surface);
+  color: var(--ew-accent);
+  cursor: pointer;
+}

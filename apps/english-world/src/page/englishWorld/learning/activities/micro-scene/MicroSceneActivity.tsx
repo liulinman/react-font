@@ -65,7 +65,7 @@ function ContextActivity({
   };
 
   return (
-    <section aria-label="微场景练习" className="learning-activity micro-scene-activity">
+    <section aria-label="语境用词练习" className="learning-activity micro-scene-activity">
       {storyOpen ? (
         <StoryCard
           item={item}
@@ -206,7 +206,7 @@ function TransferActivity({
   const text = draft.kind === "output" ? draft.text : "";
   const showSpelling = hints.includes("show_spelling");
   return (
-    <section aria-label="微场景练习" className="learning-activity micro-scene-activity">
+    <section aria-label="语境用词练习" className="learning-activity micro-scene-activity">
       <article className="micro-scene-transfer-card">
         <span className="micro-scene-step-label">第 3 步 · 迁移运用</span>
         <h2>{item.sceneTitle}</h2>
@@ -270,7 +270,7 @@ function LegacyMicroSceneActivity({
 }: MicroSceneActivityProps & { item: MicroScenePublicItemV1 }) {
   const selectedValue = draft.kind === "choice" ? draft.selectedValue : "";
   return (
-    <section aria-label="微场景练习" className="learning-activity micro-scene-activity">
+    <section aria-label="语境用词练习" className="learning-activity micro-scene-activity">
       <blockquote>{item.scene}</blockquote>
       <fieldset disabled={submitting}>
         <legend>{item.prompt}</legend>

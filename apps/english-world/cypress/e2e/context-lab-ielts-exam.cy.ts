@@ -96,7 +96,7 @@ describe("Context Lab IELTS exam", () => {
     cy.visit("/englishWorld/reading-practices?mode=practice&source=personal");
     cy.wait("@history");
     cy.contains("button", "生成练习包").should("be.visible");
-    cy.contains("button", "进入考试").should("not.exist");
+    cy.contains("button", "设置时长").should("not.exist");
     for (const width of [1440, 1280, 1024, 820, 768]) {
       cy.viewport(width, 1080);
       cy.get(".desktop-reading-practice, .context-lab-generator-card, .context-lab-queue-card, .context-lab-history-item").each(($item) => {
@@ -117,9 +117,9 @@ describe("Context Lab IELTS exam", () => {
     cy.screenshot("practice-ipad-panes", { capture: "viewport" });
     cy.get(".desktop-practice-modal .ant-modal-close").click();
     cy.viewport(1440, 900);
-    cy.contains(".english-world-nav a", "雅思考试").click();
+    cy.contains(".english-world-nav a", "雅思单篇计时").click();
     cy.contains("button", "生成练习包").should("not.exist");
-    cy.contains("button", "进入考试").should("be.visible");
+    cy.contains("button", "设置时长").should("be.visible");
   });
 
   it("opens from the exam library, keeps independent panes and restores answers after reload", () => {
@@ -142,7 +142,7 @@ describe("Context Lab IELTS exam", () => {
         .should(($actions) => {
           const actions = $actions[0];
           const buttons = Array.from(actions.querySelectorAll("button"));
-          expect(buttons.some(button => button.textContent?.includes("进入考试"))).to.equal(true);
+          expect(buttons.some(button => button.textContent?.includes("设置时长"))).to.equal(true);
           for (const button of buttons) {
             const rect = button.getBoundingClientRect();
             const card = actions.getBoundingClientRect();
@@ -175,8 +175,8 @@ describe("Context Lab IELTS exam", () => {
       scale: true,
     });
     cy.viewport(1440, 900);
-    cy.contains("button", "进入考试").click();
-    cy.contains("button", "开始考试").click();
+    cy.contains("button", "设置时长").click();
+    cy.contains("button", "开始计时").click();
     for (const width of [768, 820]) {
       cy.viewport(width, 1080);
       cy.get(".ielts-exam-passage").should("be.visible");

@@ -54,7 +54,7 @@ const renderTable = (overrides: Partial<Parameters<typeof WordTable>[0]> = {}) =
     onDelete: vi.fn(),
     onLevel: vi.fn(),
     onPageChange: vi.fn(),
-    onAdd: vi.fn(),
+    emptyState: <div>暂无匹配词条</div>,
     onReference: vi.fn(),
   };
   const props = {
@@ -136,10 +136,15 @@ describe('WordTable', () => {
     expect(screen.getByText('收入相关笔记')).toBeVisible();
   });
 
-  it('shows an empty state that invites adding the first word', () => {
+  it('renders the shared empty state for the current query', () => {
     renderTable({ words: [], totalNum: 0 });
-    expect(screen.getByText('词库还是空的')).toBeVisible();
-    expect(screen.getByRole('button', { name: '添加第一个单词' })).toBeVisible();
+    expect(screen.getByText('暂无匹配词条')).toBeVisible();
+  });
+
+  it('keeps off-page words when checking a visible row', () => {
+    const { props } = renderTable({ selectedIds: [222] });
+    fireEvent.click(screen.getAllByRole('checkbox')[1]);
+    expect(props.onSelect).toHaveBeenCalledWith([222, words[0].id]);
   });
 
   it('switches to virtual rendering for large pages', () => {

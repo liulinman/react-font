@@ -15,8 +15,11 @@ vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({ user: { username: "tester" }, logout: vi.fn() }),
 }));
 
+const setFocused = vi.hoisted(() => vi.fn());
+
 vi.mock("@/notifications/NotificationContext", () => ({
   useNotifications: () => ({
+    setFocused,
     items: [],
     unreadCount: 0,
     loading: false,
@@ -64,6 +67,7 @@ describe("EnglishWorldLayout sidebar state", () => {
         </MemoryRouter>,
       );
       expect(!!screen.queryByRole("banner")).toBe(visible);
+    expect(setFocused).toHaveBeenLastCalledWith(!visible);
       expect(screen.getByRole("main")).toHaveClass(visible ? "english-world-main" : "english-world-listening-main");
       expect(localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY)).toBeNull();
     },
@@ -78,9 +82,12 @@ describe("EnglishWorldLayout sidebar state", () => {
     );
     expect(screen.queryByRole("banner")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "收起侧栏" })).not.toBeInTheDocument();
+    expect(setFocused).toHaveBeenLastCalledWith(true);
     await user.click(screen.getByRole("button", { name: "显示导航" }));
+    expect(setFocused).toHaveBeenLastCalledWith(false);
     expect(screen.getByRole("banner")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "专注阅读" }));
+    expect(setFocused).toHaveBeenLastCalledWith(true);
     expect(screen.queryByRole("banner")).not.toBeInTheDocument();
     expect(localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY)).toBeNull();
   });
@@ -136,7 +143,7 @@ describe("EnglishWorldLayout sidebar state", () => {
 
     const contextBar = screen.getByRole("banner");
     expect(contextBar).toHaveTextContent("Freewing");
-    expect(contextBar).toHaveTextContent("词库");
+    expect(contextBar).toHaveTextContent("我的单词");
     expect(
       contextBar.querySelector(".english-world-context-date"),
     ).toBeInTheDocument();

@@ -280,7 +280,7 @@ function WordDetails({ word }: { word: LearningWord }) {
             kind: "selection",
             wordIds: [word.id],
             count: 1,
-            masteryFilterLabel: `记忆地图 · ${word.word}`,
+            masteryFilterLabel: `单词复习进度 · ${word.word}`,
           }}
           onClose={() => setReviewOpen(false)}
         />
@@ -327,16 +327,16 @@ export function MemoryMapPage() {
   return (
     <div className="memory-map-page ew-map">
       <header className="ew-map-row">
-        <h1>记忆地图</h1>
+        <h1>单词复习进度</h1>
         <Button type="text" icon={<ArrowLeftOutlined aria-hidden />} onClick={() => navigate("/englishWorld/words")}>
-          返回单词列表
+          返回我的单词
         </Button>
       </header>
       {overview === undefined ? (
         <p className="ew-map-notice" role="status">正在读取学习记录…</p>
       ) : overview === null ? (
         <div className="ew-map-notice">
-          <p role="alert">记忆地图暂时无法加载，请稍后重试。</p>
+          <p role="alert">单词复习进度暂时无法加载，请稍后重试。</p>
           <Button icon={<ReloadOutlined aria-hidden />} onClick={() => {
             setOverview(undefined);
             setAttempt((count) => count + 1);

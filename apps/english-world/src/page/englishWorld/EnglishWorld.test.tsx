@@ -26,7 +26,9 @@ const { requestMock, tablePropsMock } = vi.hoisted(() => ({
 function LocationProbe() {
   const location = useLocation();
   return (
-    <div data-testid="location">{`${location.pathname}${location.search}`}</div>
+    <div data-testid="location" data-state={JSON.stringify(location.state)}>
+      {`${location.pathname}${location.search}`}
+    </div>
   );
 }
 
@@ -100,7 +102,7 @@ vi.mock("@font/api", () => ({
 
 vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({
-    user: { username: "tester" },
+    user: { id: 7, username: "tester" },
     logout: vi.fn(),
   }),
 }));
@@ -166,7 +168,7 @@ describe("EnglishWorld ToC routing", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole("heading", { name: "词库" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "我的单词" })).toBeInTheDocument();
     expect(screen.getByText("全部词条")).toBeInTheDocument();
     expect(screen.queryByText("词汇资产")).not.toBeInTheDocument();
     expect(
@@ -176,7 +178,7 @@ describe("EnglishWorld ToC routing", () => {
       screen.queryByText("保留筛选字段、表格列和添加/编辑单词字段"),
     ).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "AI 查词" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "记忆地图" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "单词复习进度" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "下载单词" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "更多工具" })).not.toBeInTheDocument();
     expect(screen.queryByText("制作复习手册")).not.toBeInTheDocument();
@@ -258,7 +260,7 @@ describe("EnglishWorld ToC routing", () => {
       </QueryClientProvider>,
     );
 
-    const startButton = await screen.findByRole("button", { name: "开始记忆" });
+    const startButton = await screen.findByRole("button", { name: "听写与练习" });
     expect(startButton).toBeDisabled();
     await user.click(screen.getByRole("checkbox", { name: "选择 word-1" }));
     expect(startButton).toBeEnabled();
@@ -274,6 +276,106 @@ describe("EnglishWorld ToC routing", () => {
       return call;
     });
     expect(previewCall?.[0].data.wordIds).toEqual([1]);
+  });
+
+  it("keeps a named selection across searches, page changes and views, removes one or clears all", async () => {
+    const words = ["probe", "detect", "magnetic"].map((englishWord, i) => ({ id: i + 1, englishWord }));
+    requestMock.mockImplementation(async ({ url, data }) => {
+      if (url === "/english/filterWordList") {
+        const match = data.englishWord
+          ? words.filter(w => w.englishWord === data.englishWord)
+          : data.page === 2 ? [words[2]] : words.slice(0, 2);
+        return { list: match, total: data.englishWord ? match.length : 11, totalPages: 2 };
+      }
+      if (url === "/learning-session/capabilities") {
+        return { modes: [{ mode: "listening", status: "enabled" }] };
+      }
+      if (url === "/learning-session/preview") {
+        return { wordCount: data.wordIds.length, estimatedSeconds: 70, words: [], blocks: [] };
+      }
+      return [];
+    });
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <MemoryRouter initialEntries={["/englishWorld/words"]}><EnglishWorld /></MemoryRouter>
+      </QueryClientProvider>,
+    );
+    fireEvent.click(await screen.findByLabelText("选择 probe"));
+    const input = screen.getByPlaceholderText("搜索单词或短语");
+    fireEvent.change(input, { target: { value: "detect" } });
+    await waitFor(() => expect(screen.queryByLabelText("选择 probe")).toBeNull());
+    fireEvent.click(screen.getByLabelText("选择 detect"));
+    fireEvent.change(input, { target: { value: "missing" } });
+    fireEvent.click(await screen.findByText("清空筛选"));
+    expect(await screen.findByLabelText("选择 probe")).toBeChecked();
+    fireEvent.click(screen.getByTitle("2"));
+    await screen.findByLabelText("选择 magnetic");
+    fireEvent.click(screen.getByLabelText("全选当前页"));
+    expect(screen.getByText("已选 3 个词")).toBeVisible();
+    fireEvent.click(screen.getByLabelText("全选当前页"));
+    expect(screen.getByText("已选 2 个词")).toBeVisible();
+    fireEvent.click(screen.getByLabelText("选择 magnetic"));
+    fireEvent.click(screen.getByText("表格"));
+    fireEvent.click(screen.getByLabelText("查看已选词"));
+    const list = await screen.findByRole("dialog", { name: "已选 3 个词" });
+    expect(within(list).getByRole("button", { name: "移除 magnetic" })).toBeEnabled();
+    expect(within(list).getByRole("button", { name: "移除 probe" })).toBeEnabled();
+    fireEvent.click(within(list).getByRole("button", { name: "移除 detect" }));
+    fireEvent.click(within(list).getByRole("button", { name: "完成" }));
+    fireEvent.click(screen.getByLabelText("听写与练习"));
+    await waitFor(() => expect(requestMock).toHaveBeenCalledWith(expect.objectContaining({
+      url: "/learning-session/preview", data: expect.objectContaining({ wordIds: [1, 3] }),
+    })));
+    expect(requestMock.mock.calls.some(([config]) => config.url === "/learning-session/create")).toBe(false);
+  });
+
+  it("previews and modifies only checked words on this page, leaving off-page selections untouched", async () => {
+    requestMock.mockImplementation(async ({ url, data }) => {
+      if (url === "/english/updateEnglishWordLevel") return true;
+      if (url !== "/english/filterWordList") return [];
+      return { list: [makeWordList(2)[data.page - 1]], total: 11, totalPages: 2 };
+    });
+    render(<MemoryRouter initialEntries={["/englishWorld/words"]}><EnglishWorld /></MemoryRouter>);
+    fireEvent.click(await screen.findByLabelText("选择 word-1"));
+    fireEvent.click(screen.getByTitle("2"));
+    fireEvent.click(await screen.findByLabelText("选择 word-2"));
+    fireEvent.click(screen.getByText("表格"));
+    fireEvent.click(screen.getByLabelText("批量设为精通"));
+    const modal = await screen.findByRole("dialog", {name: "将本页已选的 1 个词设为「精通」？"});
+    expect(within(modal).getByText("word-2")).toBeInTheDocument();
+    expect(within(modal).queryByText("word-1")).not.toBeInTheDocument();
+    const writes = () => requestMock.mock.calls.filter(([call]) => call.url === "/english/updateEnglishWordLevel");
+    expect(writes()).toHaveLength(0);
+    fireEvent.click(within(modal).getByRole("button", { name: "确认修改" }));
+    await waitFor(() => expect(writes()).toHaveLength(1));
+    expect(writes()[0][0].data).toEqual({ id: 2, englishLevel: 3 });
+    expect(screen.getByText("已选 2 个词")).toBeVisible();
+  });
+
+  it("passes only account-scoped names to listening for words selected across pages", async () => {
+    requestMock.mockImplementation(async ({ url, data }) => {
+      if (url !== "/english/filterWordList") return [];
+      const word = data.page === 2
+        ? { id: 25, englishWord: "probe" }
+        : { id: 1, englishWord: "detect" };
+      return { list: [{ ...word, englishNote: "private" }], total: 11, totalPages: 2 };
+    });
+    render(
+      <MemoryRouter initialEntries={["/englishWorld/words"]}>
+        <EnglishWorld />
+        <LocationProbe />
+      </MemoryRouter>,
+    );
+    fireEvent.click(await screen.findByLabelText("选择 detect"));
+    fireEvent.click(screen.getByTitle("2"));
+    fireEvent.click(await screen.findByLabelText("选择 probe"));
+    fireEvent.click(screen.getByText("表格"));
+    fireEvent.click(screen.getByText("选词听力填空（1～10词）"));
+    const destination = screen.getByTestId("location");
+    expect(destination.textContent).toBe("/englishWorld/ai-listening?wordIds=1,25");
+    expect(JSON.parse(destination.dataset.state!)).toEqual({
+      listeningSelection: { userId: 7, names: { 1: "detect", 25: "probe" } },
+    });
   });
 
   it("blocks more than twenty selected words before setup or preview", async () => {
@@ -301,7 +403,7 @@ describe("EnglishWorld ToC routing", () => {
     });
 
     expect(screen.getByRole("alert")).toHaveTextContent("一次最多 20 个单词");
-    expect(screen.getByRole("button", { name: "开始记忆" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "听写与练习" })).toBeDisabled();
     expect(screen.queryByRole("dialog", { name: "选择练习方式" })).not.toBeInTheDocument();
     expect(
       requestMock.mock.calls.some(
@@ -361,7 +463,7 @@ describe("EnglishWorld ToC routing", () => {
     await user.click(screen.getByRole("button", { name: "收起侧栏" }));
 
     expect(container.querySelector(".english-world-shell-collapsed")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "词库" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "我的单词" })).toBeInTheDocument();
   });
 
   it("shows a useful Chinese empty state for a new word library", async () => {
@@ -373,7 +475,7 @@ describe("EnglishWorld ToC routing", () => {
     );
 
     await user.click(screen.getByText("表格"));
-    expect(await screen.findByText("词库还是空的")).toBeInTheDocument();
+    expect(await screen.findByText("添加第一个单词，之后就能练听写")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "添加第一个单词" })).toBeInTheDocument();
   });
 
@@ -1058,8 +1160,9 @@ describe("EnglishWorld ToC routing", () => {
     await user.click(screen.getByRole("button", { name: "批量管理" }));
     await user.click(screen.getByRole("button", { name: "全选当前页" }));
 
-    expect(screen.getByText("已选 2 项")).toBeInTheDocument();
+    expect(screen.getByText("已选 2 个词")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "批量设为精通" }));
+    await user.click(await screen.findByRole("button", { name: "确认修改" }));
 
     await waitFor(() => {
       const levelCalls = requestMock.mock.calls.filter(
@@ -1171,7 +1274,7 @@ describe("EnglishWorld ToC routing", () => {
     expect(within(dialog).queryByText("生成模型")).not.toBeInTheDocument();
     expect(within(dialog).queryByText(/GPT/i)).not.toBeInTheDocument();
     const band = within(dialog).getByRole("spinbutton", {
-      name: "雅思分数等级",
+      name: "目标难度（雅思参考）",
     });
     await user.clear(band);
     await user.type(band, "7.5");
@@ -1237,7 +1340,7 @@ describe("EnglishWorld ToC routing", () => {
     await user.click(screen.getByRole("button", { name: "生成语境题" }));
     const dialog = screen.getByRole("dialog", { name: "生成语境练习" });
     const band = within(dialog).getByRole("spinbutton", {
-      name: "雅思分数等级",
+      name: "目标难度（雅思参考）",
     });
     await user.clear(band);
     await user.type(band, "7.5");
@@ -1280,7 +1383,7 @@ describe("EnglishWorld ToC routing", () => {
     await user.click(screen.getByRole("button", { name: "生成语境题" }));
     const dialog = screen.getByRole("dialog", { name: "生成语境练习" });
     const band = within(dialog).getByRole("spinbutton", {
-      name: "雅思分数等级",
+      name: "目标难度（雅思参考）",
     });
     await user.clear(band);
     await user.type(band, "7.5");
@@ -1305,7 +1408,7 @@ describe("EnglishWorld ToC routing", () => {
     });
     expect(screen.getByRole("dialog", { name: "生成语境练习" })).toBeVisible();
     expect(screen.getByText("已选 3/20")).toBeInTheDocument();
-    expect(screen.getByText("已选 3 项")).toBeInTheDocument();
+    expect(screen.getByText("已选 3 个词")).toBeInTheDocument();
     expect(band).toHaveValue("7.5");
   });
 
@@ -1329,13 +1432,14 @@ describe("EnglishWorld ToC routing", () => {
       </MemoryRouter>,
     );
 
-    await user.click(screen.getByText("卡片"));
+    fireEvent.click(screen.getByText("卡片"));
     await screen.findByText("word-1");
-    await user.click(screen.getByRole("button", { name: "批量管理" }));
-    await user.click(screen.getByRole("button", { name: "全选当前页" }));
-    await user.click(screen.getByRole("button", { name: "批量设为精通" }));
+    fireEvent.click(screen.getByText("批量管理"));
+    fireEvent.click(screen.getByText("全选当前页"));
+    await user.click(screen.getByLabelText("批量设为精通"));
+    await user.click(await screen.findByRole("button", { name: "确认修改" }));
 
-    const generateButton = screen.getByRole("button", { name: "生成语境题" });
+    const generateButton = screen.getByLabelText("生成语境题");
     expect(generateButton).toBeDisabled();
     await user.click(generateButton);
     expect(screen.queryByRole("dialog", { name: "生成语境练习" })).toBeNull();
@@ -1373,14 +1477,12 @@ describe("EnglishWorld ToC routing", () => {
       </MemoryRouter>,
     );
 
-    await user.click(screen.getByText("卡片"));
+    fireEvent.click(screen.getByText("卡片"));
     await screen.findByText("word-1");
-    await user.click(screen.getByRole("button", { name: "批量管理" }));
-    await user.click(screen.getByRole("button", { name: "全选当前页" }));
-    await user.click(screen.getByRole("button", { name: "生成语境题" }));
-    await user.click(
-      screen.getByRole("button", { name: "开始生成" }),
-    );
+    fireEvent.click(screen.getByText("批量管理"));
+    fireEvent.click(screen.getByText("全选当前页"));
+    await user.click(screen.getByLabelText("生成语境题"));
+    await user.click(screen.getByLabelText("开始生成"));
     await waitFor(() => {
       expect(
         requestMock.mock.calls.filter(
@@ -1389,7 +1491,7 @@ describe("EnglishWorld ToC routing", () => {
       ).toHaveLength(1);
     });
 
-    await user.click(screen.getByRole("button", { name: "离开词库" }));
+    await user.click(screen.getByText("离开词库"));
     expect(screen.getByTestId("location")).toHaveTextContent(
       "/englishWorld/stats",
     );
@@ -1452,7 +1554,7 @@ describe("EnglishWorld ToC routing", () => {
     ).toBeInTheDocument();
   });
 
-  it("clears card selection when leaving card view", async () => {
+  it("keeps card selection across view changes until explicitly cleared", async () => {
     const user = userEvent.setup();
     requestMock.mockResolvedValue({
       list: [
@@ -1477,13 +1579,15 @@ describe("EnglishWorld ToC routing", () => {
     await screen.findByText("humor");
     await user.click(screen.getByRole("button", { name: "批量管理" }));
     await user.click(screen.getByRole("button", { name: "全选当前页" }));
-    expect(screen.getByText("已选 1 项")).toBeInTheDocument();
+    expect(screen.getByText("已选 1 个词")).toBeInTheDocument();
 
     await user.click(screen.getByText("词典"));
     await user.click(screen.getByText("卡片"));
     await user.click(screen.getByRole("button", { name: "批量管理" }));
 
-    expect(screen.getByText("已选 0 项")).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "选择 humor" })).toBeChecked();
+    await user.click(screen.getByRole("button", { name: "清空选择" }));
+    expect(screen.getByRole("checkbox", { name: "选择 humor" })).not.toBeChecked();
   });
 
   it("renders stats when pathname is /englishWorld/stats", () => {

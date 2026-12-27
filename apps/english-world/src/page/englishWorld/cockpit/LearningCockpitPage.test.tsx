@@ -91,8 +91,8 @@ describe("LearningCockpitPage", () => {
     expect(screen.getByText("先复查昨天答错的词。")).toBeInTheDocument();
     expect(screen.getAllByText("culinary")).toHaveLength(1);
     expect(screen.getByText("烹饪的")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "查看记忆地图" })).toHaveAttribute("href", "/englishWorld/memory-map");
-    expect(screen.getByRole("link", { name: "数据统计" })).toHaveAttribute("href", "/englishWorld/stats");
+    expect(screen.getByRole("link", { name: "查看单词复习进度" })).toHaveAttribute("href", "/englishWorld/memory-map");
+    expect(screen.getByRole("link", { name: "词库统计" })).toHaveAttribute("href", "/englishWorld/stats");
     expect(requestMock).toHaveBeenCalledTimes(2);
     expect(requestMock).toHaveBeenCalledWith(expect.objectContaining({
       url: "/daily-coach/summary",
@@ -114,7 +114,7 @@ describe("LearningCockpitPage", () => {
 
   it("previews the recommended words in listening mode and only creates a session on confirmation", async () => {
     const user = renderHome();
-    await user.click(await screen.findByRole("button", { name: "开始记忆" }));
+    await user.click(await screen.findByRole("button", { name: "听写与练习" }));
     const drawer = await screen.findByRole("dialog", { name: "选择练习方式" });
     expect(within(drawer).getByText("范围：今日推荐")).toBeInTheDocument();
     expect(within(drawer).getByText("本次 2 个词")).toBeInTheDocument();
@@ -144,7 +144,7 @@ describe("LearningCockpitPage", () => {
     );
     expect(await screen.findByRole("link", { name: "批量导入" })).toHaveAttribute("href", "/englishWorld/bulk-import");
     expect(screen.queryByText(/分钟|0%/)).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "开始记忆" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "听写与练习" })).not.toBeInTheDocument();
   });
 
   it("retries loading without reloading the page or showing demo values", async () => {
@@ -159,8 +159,8 @@ describe("LearningCockpitPage", () => {
 
   it("keeps practice and daily metrics available if the memory map is offline", async () => {
     renderHome(summary, null);
-    expect(await screen.findByText("记忆地图暂不可用")).toBeInTheDocument();
+    expect(await screen.findByText("单词复习进度暂不可用")).toBeInTheDocument();
     expect(screen.getByText("84%")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "开始记忆" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "听写与练习" })).toBeEnabled();
   });
 });

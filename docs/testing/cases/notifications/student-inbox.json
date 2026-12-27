@@ -1,0 +1,203 @@
+{
+  "schemaVersion": 1,
+  "featureId": "notifications/student-inbox",
+  "sourceHash": "3c8c33e9f5052b25f17d927b59cf3b7c9987babbb8ba2ec8f4f0b73e81079893",
+  "cases": [
+    {
+      "id": "notifications/student-inbox/CASE-01",
+      "title": "iPhone 首页与我的共享一个角标",
+      "status": "draft",
+      "requirementIds": [
+        "notifications/student-inbox/FR-01",
+        "notifications/student-inbox/AC-01"
+      ],
+      "preconditions": [
+        "iOS 模拟器，准备 3 条未读及一项生成任务。"
+      ],
+      "steps": [
+        "首页阅读一条，从我的清空，回到首页，打开任务并等待完成。"
+      ],
+      "expectedResults": [
+        "计数依次为 3、2、隐藏。我的底栏没有重复角标，任务结束仍有工具入口。"
+      ],
+      "cleanup": "关闭测试会话，丢弃临时账号和样本数据。",
+      "bindings": [],
+      "reviewNote": "由独立 SwiftUI XCUITest 执行，Cypress 未覆盖。"
+    },
+    {
+      "id": "notifications/student-inbox/CASE-02",
+      "title": "桌面和 iPad 可阅读中英文长消息",
+      "status": "ready",
+      "requirementIds": [
+        "notifications/student-inbox/FR-02",
+        "notifications/student-inbox/AC-02"
+      ],
+      "preconditions": [
+        "个人 Web 隔离账号，今天、昨天及更早的长消息。"
+      ],
+      "steps": [
+        "在三种视口打开铃铛，查看日期、摘要及全文，返回列表。"
+      ],
+      "expectedResults": [
+        "分组可见，摘要不超过两行，正文不截断，无横向溢出，阅读后未读数减少。"
+      ],
+      "cleanup": "关闭测试会话，丢弃临时账号和样本数据。",
+      "bindings": [
+        {
+          "suite": "notification-inbox",
+          "title": "Notification inbox (local API fixtures) > keeps summaries compact and the full body readable at 1366px"
+        },
+        {
+          "suite": "notification-inbox",
+          "title": "Notification inbox (local API fixtures) > keeps summaries compact and the full body readable at 820px"
+        },
+        {
+          "suite": "notification-inbox",
+          "title": "Notification inbox (local API fixtures) > keeps summaries compact and the full body readable at 390px"
+        }
+      ],
+      "reviewNote": "以隔离的模拟通知服务验证 Web 操作，不作为数据库持久化证明。"
+    },
+    {
+      "id": "notifications/student-inbox/CASE-03",
+      "title": "加载 47 条及回到末尾",
+      "status": "ready",
+      "requirementIds": [
+        "notifications/student-inbox/FR-03",
+        "notifications/student-inbox/AC-03"
+      ],
+      "preconditions": [
+        "个人 Web，47 条，三批，游标不同于消息 ID。"
+      ],
+      "steps": [
+        "点两次加载更多，打开第 47 条并返回。"
+      ],
+      "expectedResults": [
+        "条目从 20 到 40 到 47，末尾无继续加载按钮，列表恢复原位置。"
+      ],
+      "cleanup": "关闭测试会话，丢弃临时账号和样本数据。",
+      "bindings": [
+        {
+          "suite": "notification-inbox",
+          "title": "Notification inbox (local API fixtures) > loads all 47 rows and restores a scrolled position on return from a late message"
+        }
+      ],
+      "reviewNote": "以隔离的模拟通知服务验证 Web 操作，不作为数据库持久化证明。"
+    },
+    {
+      "id": "notifications/student-inbox/CASE-04",
+      "title": "空页后仍可继续，错页可重试",
+      "status": "ready",
+      "requirementIds": [
+        "notifications/student-inbox/FR-03",
+        "notifications/student-inbox/AC-03"
+      ],
+      "preconditions": [
+        "个人 Web，后段有未读，首批之后模拟空页并另测一次加载异常。"
+      ],
+      "steps": [
+        "选择未读后打开第 21 条，返回后全部已读。再次打开有失败页的列表并重试。"
+      ],
+      "expectedResults": [
+        "未读筛选找到第 47 条，回执只在操作时写入。失败保留原 20 条，重试可看到第 21 条。"
+      ],
+      "cleanup": "关闭测试会话，丢弃临时账号和样本数据。",
+      "bindings": [
+        {
+          "suite": "notification-inbox",
+          "title": "Notification inbox (local API fixtures) > finds unread messages beyond a withdrawn page and marks all read only on request"
+        },
+        {
+          "suite": "notification-inbox",
+          "title": "Notification inbox (local API fixtures) > retains the first page on load failure and retries the same cursor"
+        }
+      ],
+      "reviewNote": "以隔离的模拟通知服务验证 Web 操作，不作为数据库持久化证明。"
+    },
+    {
+      "id": "notifications/student-inbox/CASE-05",
+      "title": "阅读回执的失败与重试",
+      "status": "ready",
+      "requirementIds": [
+        "notifications/student-inbox/FR-04",
+        "notifications/student-inbox/AC-04"
+      ],
+      "preconditions": [
+        "个人 Web，单条与全部已读接口分别首次失败，另备慢网络。"
+      ],
+      "steps": [
+        "分别在详情和列表重试已读。延迟第一个回执，快速打开相邻两条。"
+      ],
+      "expectedResults": [
+        "失败保留未读状态，重试执行原操作，连续阅读各写入一次。"
+      ],
+      "cleanup": "关闭测试会话，丢弃临时账号和样本数据。",
+      "bindings": [
+        {
+          "suite": "notification-inbox",
+          "title": "Notification inbox (local API fixtures) > keeps a failed receipt unread and lets the reader retry from the open message"
+        },
+        {
+          "suite": "notification-inbox",
+          "title": "Notification inbox (local API fixtures) > preserves all unread rows on a failed read-all and offers the correct retry"
+        },
+        {
+          "suite": "notification-inbox",
+          "title": "Notification inbox (local API fixtures) > keeps both reads when the second message opens before the first receipt arrives"
+        }
+      ],
+      "reviewNote": "以隔离的模拟通知服务验证 Web 操作，不作为数据库持久化证明。"
+    },
+    {
+      "id": "notifications/student-inbox/CASE-06",
+      "title": "两种空状态",
+      "status": "ready",
+      "requirementIds": [
+        "notifications/student-inbox/FR-04",
+        "notifications/student-inbox/AC-04"
+      ],
+      "preconditions": [
+        "个人 Web，一组没有记录，一组仍有 4 条未读。"
+      ],
+      "steps": [
+        "分别打开空列表与未读列表，对后者标记全部已读并切回全部。"
+      ],
+      "expectedResults": [
+        "无通知时提示暂无消息，读完则提示没有未读消息，原记录仍在。"
+      ],
+      "cleanup": "关闭测试会话，丢弃临时账号和样本数据。",
+      "bindings": [
+        {
+          "suite": "notification-inbox",
+          "title": "Notification inbox (local API fixtures) > distinguishes a completely empty inbox from no unread messages"
+        },
+        {
+          "suite": "notification-inbox",
+          "title": "Notification inbox (local API fixtures) > finds unread messages beyond a withdrawn page and marks all read only on request"
+        }
+      ],
+      "reviewNote": "以隔离的模拟通知服务验证 Web 操作，不作为数据库持久化证明。"
+    },
+    {
+      "id": "notifications/student-inbox/CASE-07",
+      "title": "专注练习和账号隔离",
+      "status": "draft",
+      "requirementIds": [
+        "notifications/student-inbox/FR-05",
+        "notifications/student-inbox/AC-05"
+      ],
+      "preconditions": [
+        "两名合成学习者，模拟实时通知。"
+      ],
+      "steps": [
+        "分别进入计时阅读和听力，在答题时投递普通消息、紧急消息，再切换用户。"
+      ],
+      "expectedResults": [
+        "普通消息只入箱，紧急消息仍提醒。退出答题恢复提示，其他账号看不到历史或延迟返回的数据。"
+      ],
+      "cleanup": "关闭测试会话，丢弃临时账号和样本数据。",
+      "bindings": [],
+      "reviewNote": "计时、布局、SSE 与账号隔离由不同单元与组件测试补充，无端到端全路径绑定。"
+    }
+  ]
+}

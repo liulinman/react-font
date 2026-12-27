@@ -5,9 +5,9 @@ const READING_PRACTICES_PATH = "/englishWorld/reading-practices";
 
 export const READING_NAV = {
   readingAssigned: CLASSROOM_ENABLED ? { label: "老师发的题", search: "" } : undefined,
-  readingPersonal: { label: CLASSROOM_ENABLED ? "自己出的题" : "自主练习", search: "?mode=practice&source=personal" },
+  readingPersonal: { label: CLASSROOM_ENABLED ? "自己出的题" : "阅读出题与练习", search: "?mode=practice&source=personal" },
   readingFavorites: { label: "好题收藏", search: "?mode=practice&source=personal&view=favorites" },
-  readingExam: { label: "雅思考试", search: "?mode=exam&source=personal" },
+  readingExam: { label: CLASSROOM_ENABLED ? "雅思考试" : "雅思单篇计时", search: "?mode=exam&source=personal" },
 };
 
 export function getReadingNavKey(params: URLSearchParams): keyof typeof READING_NAV {

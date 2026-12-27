@@ -217,7 +217,9 @@ export const EnglishStats = () => {
 
   return (
     <div className="english-stats-page">
-      <EnglishWorldPageHeader compact title="数据统计" />
+      <EnglishWorldPageHeader compact title="词库统计" actions={
+        <Button onClick={() => navigate("/englishWorld/overwrite-stats")}>重复更新次数</Button>
+      } />
 
       {loading ? (
         <div className="english-world-state-panel" aria-label="正在加载学习数据">

@@ -1,5 +1,7 @@
 # English World 产品需求唯一入口
 
+> 2026-12-26 个人学习 Web 的现行入口、选词与复习交互见[导航修订 AC-15 至 AC-24](settings/features/desktop-learning-nav/prd.md)。旧名称仅用于对应历史版本。
+
 前端、后端与 AI 测试共同使用本目录中的 PRD。模块索引为 [index.json](index.json)，本目录于 2026-10-28 统一整理。
 
 ## 个人学习 Web · 2026-12-23

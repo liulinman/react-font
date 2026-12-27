@@ -21,7 +21,30 @@ const playableMp3Response = () => {
 };
 
 describe("listening learning session", () => {
+  beforeEach(() => {
+    cy.intercept("POST", "/api/user/getCurrentUser", {
+      code: 200,
+      message: "ok",
+      data: { id: 1, username: "listener" },
+    }).as("currentUser");
+    cy.intercept("GET", /\/api\/notifications(?:\?.*)?$/, {
+      code: 200,
+      message: "ok",
+      data: { list: [], nextCursor: null },
+    });
+    cy.intercept("GET", "/api/notifications/unread-count", {
+      code: 200,
+      message: "ok",
+      data: { count: 0 },
+    });
+    cy.intercept("GET", "/api/notifications/events", {
+      statusCode: 200,
+      body: "",
+    });
+  });
+
   it("completes a selected-word listening journey with refresh and idempotent retry", () => {
+    cy.viewport(1440, 900);
     const capabilities = [
       { mode: "root_family", status: "coming_soon", reason: "即将开放" },
       { mode: "micro_scene", status: "coming_soon", reason: "即将开放" },
@@ -125,6 +148,7 @@ describe("listening learning session", () => {
                 {
                   wordId: 701,
                   word: "inspect",
+                  outcome: "hintedCorrect",
                   originalLevel: 1,
                   systemLevel: 2,
                   manualLevel: null,
@@ -137,25 +161,6 @@ describe("listening learning session", () => {
         : {}),
     });
 
-    cy.intercept("POST", "/api/user/getCurrentUser", {
-      code: 200,
-      message: "ok",
-      data: { id: 1, username: "listener" },
-    }).as("currentUser");
-    cy.intercept("GET", /\/api\/notifications(?:\?.*)?$/, {
-      code: 200,
-      message: "ok",
-      data: { list: [], nextCursor: null },
-    });
-    cy.intercept("GET", "/api/notifications/unread-count", {
-      code: 200,
-      message: "ok",
-      data: { count: 0 },
-    });
-    cy.intercept("GET", "/api/notifications/events", {
-      statusCode: 200,
-      body: "",
-    });
     cy.intercept(
       "GET",
       "/api/learning-session/audio/701/11111111-1111-4111-8111-111111111111.mp3",
@@ -166,6 +171,7 @@ describe("listening learning session", () => {
       "/api/learning-session/audio/701/22222222-2222-4222-8222-222222222222.mp3",
       (request) => request.reply(playableMp3Response()),
     ).as("spellingAudio");
+    cy.intercept("GET", "/api/browser-reading/words/*/sources", { body: ok([]) });
     cy.intercept("POST", "/api/english/filterWordList", {
       code: 200,
       message: "ok",
@@ -268,7 +274,7 @@ describe("listening learning session", () => {
           hintCount: 0,
           hintTypes: [],
         });
-        expect(request.body.attemptUid).to.be.a("string").and.not.be.empty;
+        expect(request.body.attemptUid).to.be.a("string").and.match(/\S/);
         expect(request.body.attemptUid).to.match(/^learning-attempt-/);
         meaningAttemptUid = request.body.attemptUid;
         currentItem = "spelling";
@@ -301,9 +307,9 @@ describe("listening learning session", () => {
           hintCount: 1,
           hintTypes: ["show_spelling"],
         });
-        expect(request.body.attemptUid).to.be.a("string").and.not.be.empty;
+        expect(request.body.attemptUid).to.be.a("string").and.match(/\S/);
         expect(request.body.attemptUid).to.match(/^learning-attempt-/);
-        expect(meaningAttemptUid).to.be.a("string").and.not.be.empty;
+        expect(meaningAttemptUid).to.be.a("string").and.match(/\S/);
         expect(request.body.attemptUid).not.to.equal(meaningAttemptUid);
         spellingAttemptUid = request.body.attemptUid;
         request.destroy();
@@ -348,13 +354,13 @@ describe("listening learning session", () => {
     cy.contains("卡片").click();
     cy.contains("button", "批量管理").click();
     cy.get('input[aria-label="选择 inspect"]').check();
-    cy.get('button[aria-label="开始记忆"]').click();
+    cy.get('button[aria-label="听写与练习"]').click();
 
     cy.get('[role="dialog"][aria-label="选择练习方式"]').should("be.visible");
     cy.contains("本次 1 个词").should("be.visible");
     cy.wait("@capabilities");
-    cy.get('input[aria-label="听音记忆"]').should("be.checked");
-    for (const mode of ["词根词族", "微场景", "易混辨析", "主动输出"]) {
+    cy.get('input[aria-label="单词听写"]').should("be.checked");
+    for (const mode of ["词根与词族", "语境用词", "易混词辨析", "看提示写词"]) {
       cy.get(`input[aria-label="${mode}"]`)
         .should("be.visible")
         .and("be.disabled");
@@ -443,14 +449,100 @@ describe("listening learning session", () => {
       cy.contains("等级变化 1 个词").should("be.visible");
       cy.contains("inspect").should("be.visible");
       cy.contains("掌握度 1 → 2").should("be.visible");
-      cy.contains("推荐方式：听音记忆").should("be.visible");
+      cy.contains("推荐方式：单词听写").should("be.visible");
       cy.get('time[datetime="2026-08-06T00:00:00.000Z"]').should(
         "be.visible",
       );
     });
 
+    cy.get(".learning-result-words li").should("contain.text", "提示后答对");
+    cy.contains("button", "再练这 1 个词").click();
+    cy.wait("@preview");
+    cy.get('[role="dialog"][aria-label="选择练习方式"]').should("be.visible");
+    cy.contains("button", /取\s*消/).click();
+    cy.contains("学习结果").should("be.visible");
+
     cy.go("back");
     cy.location("pathname").should("eq", "/englishWorld/words");
-    cy.get('button[aria-label="开始记忆"]').should("be.visible");
+    cy.get('button[aria-label="听写与练习"]').should("be.visible");
+  });
+
+  it("retries only hinted or weak words and restores a named word without audio", () => {
+    const rows = [
+      { wordId: 701, word: "detect", outcome: "independentCorrect" },
+      { wordId: 852, word: "probe", outcome: "hintedCorrect" },
+      { wordId: 963, word: "solidify", outcome: "needsWork" },
+      { wordId: 234, word: "flyby", outcome: "pending" },
+    ];
+    cy.intercept("POST", "/api/learning-session/detail", {
+      body: ok({
+        sessionId: 43,
+        status: "completed",
+        sessionVersion: 8,
+        submittedResults: [],
+        result: {
+          completedWords: 3,
+          elapsedSeconds: 84,
+          independentCorrect: 1,
+          hintedCorrect: 1,
+          needsWork: 1,
+          pending: 1,
+          levelChanges: 0,
+          words: rows.map(row => ({
+            ...row, originalLevel: 1, systemLevel: 1, manualLevel: null,
+            nextReviewAt: "2026-08-06T00:00:00.000Z", recommendedMode: "listening",
+          })),
+        },
+      }),
+    }).as("detail");
+    const modes = ["listening", "output"].map(mode => ({ mode, status: "enabled" }));
+    cy.intercept("POST", "/api/learning-session/capabilities", { body: ok({ modes }) });
+    cy.intercept("POST", "/api/learning-session/preview", request => {
+      const wordIds: number[] = request.body.wordIds;
+      expect(request.body.selectedModes).to.deep.equal(["listening"]);
+      request.reply({ body: ok({
+        wordCount: wordIds.length, estimatedSeconds: 70, modeCapabilities: modes,
+        words: wordIds.map((wordId, sourceOrder) => wordId === 852
+          ? { wordId, sourceOrder, word: "probe", adaptationStatus: "unadapted",
+            audioEligibility: "ineligible", reason: "LEARNING_SELECTED_MODES_UNAVAILABLE", eligibleModes: [] }
+          : { wordId, sourceOrder, adaptationStatus: "adapted", audioEligibility: "eligible", eligibleModes: ["listening"] }),
+        blocks: [],
+      }) });
+    }).as("preview");
+
+    cy.viewport(1440, 900);
+    cy.visit("/englishWorld/learn/session/43");
+    cy.wait("@detail");
+    cy.reload();
+    cy.wait("@detail");
+    for (const [word, result] of [["detect", "独立答对"], ["probe", "提示后答对"], ["solidify", "仍需加强"], ["flyby", "待处理"]]) {
+      cy.contains(".learning-result-words li", word).should("contain.text", result);
+    }
+    cy.contains("button", "再练这 2 个词").should("be.visible");
+    const captureLayout = (width: number, height: number, name: string) => {
+      cy.viewport(width, height);
+      cy.window().its("innerWidth").should("eq", width);
+      cy.window().its("innerHeight").should("eq", height);
+      cy.document().should(doc => {
+        expect(doc.documentElement.scrollWidth).to.be.at.most(doc.documentElement.clientWidth);
+      });
+      cy.screenshot(`${name}-${width}x${height}`, { capture: "viewport" });
+    };
+    captureLayout(1440, 900, "learning-result-retry");
+    captureLayout(820, 1180, "learning-result-retry");
+    cy.contains("button", "再练这 2 个词").click();
+    cy.wait("@preview").its("request.body.wordIds").should("deep.equal", [852, 963]);
+    cy.get(".learning-preview-warning").should("contain.text", "probe").and("contain.text", "暂无可用发音");
+    cy.get("button[aria-label='开始听写']").should("be.disabled");
+    captureLayout(820, 1180, "learning-named-audio");
+    captureLayout(1024, 768, "learning-named-audio");
+    cy.get("button[aria-label='跳过 probe，练剩下 1 个词']").click();
+    cy.wait("@preview").its("request.body.wordIds").should("deep.equal", [963]);
+    cy.get("button[aria-label='开始听写']").should("be.enabled");
+    cy.get("button[aria-label='恢复全部词条']").click();
+    cy.wait("@preview").its("request.body.wordIds").should("deep.equal", [852, 963]);
+    cy.get("button[aria-label='开始听写']").should("be.disabled");
+    cy.contains("button", "换种练法").click();
+    cy.get('input[aria-label="看提示写词"]').should("have.focus");
   });
 });

@@ -23,16 +23,13 @@ import {
 import request from "@font/api";
 import {
   wordBulkImportPreview,
-  wordImportMissing,
-  wordImportMissingPreview,
 } from "@/server/word/word";
 import type {
   BulkImportPreviewItem,
   BulkImportWordItem,
   BulkImportWordsPreviewResult,
   BulkImportWordsResult,
-  ImportMissingWordsPreviewResult,
-  ImportMissingWordsResult,
+  ReviewedImportUpdate,
   WordList,
 } from "@/server/word/word.type";
 import {
@@ -41,6 +38,7 @@ import {
   getTypeLabel,
 } from "../utils/wordLabels";
 import { BulkImportPreviewModal } from "./BulkImportPreviewModal";
+import { checkImport, submitReviewedImport, wordKey, type ImportConflict } from "./bulkImportReview";
 import { BulkImportConflictModal } from "./BulkImportConflictModal";
 import {
   getBulkImportMessage,
@@ -68,7 +66,7 @@ const SAMPLE_TEXT = [
 
 const STATUS_LABELS: Record<BulkImportWordItem["status"], string> = {
   inserted: "已导入",
-  updated: "已覆盖",
+  updated: "已更新",
   existing: "已存在",
   duplicate: "重复",
 };
@@ -102,7 +100,7 @@ export function BulkImportPage() {
   );
   const [previewWords, setPreviewWords] = useState<BulkImportPreviewItem[]>([]);
   const [conflict, setConflict] =
-    useState<ImportMissingWordsPreviewResult | null>(null);
+    useState<ImportConflict | null>(null);
   const [result, setResult] = useState<BulkImportWordsResult | null>(null);
   const levelOptions = useMemo(() => getLevelOptions(), []);
   const trimmedText = rawText.trim();
@@ -127,13 +125,16 @@ export function BulkImportPage() {
         dataIndex: "englishChinese",
         key: "englishChinese",
         width: 220,
-        render: (value) => value || <Text type="secondary">待补充</Text>,
+        render: (value, item) => item.status === "existing"
+          ? <Text type="secondary">已跳过，保留原值</Text>
+          : value || <Text type="secondary">待补充</Text>,
       },
       {
         title: "分类",
         key: "classify",
         width: 180,
         render: (_, item) => {
+          if (item.status === "existing") return null;
           const type = getTypeLabel(item.englishType);
           const level = getLevelLabel(item.englishLevel);
 
@@ -150,6 +151,7 @@ export function BulkImportPage() {
         key: "partSpeech",
         width: 190,
         render: (_, item) => {
+          if (item.status === "existing") return null;
           const partSpeech = item.englishPartSpeech?.length
             ? item.englishPartSpeech
             : [9];
@@ -243,23 +245,31 @@ export function BulkImportPage() {
 
   const importPreviewWords = async (
     words: Array<Omit<WordList, "id">>,
+    selectedUpdates?: ReviewedImportUpdate[],
   ) => {
-    const response = await request<ImportMissingWordsResult>(
-      wordImportMissing({
-        overwriteExisting,
-        words,
-      }),
-    );
+    const response = await submitReviewedImport(words, conflict, selectedUpdates);
     const messageText = getBulkImportMessage(response);
+    const originals = new Map(
+      conflict?.existingEntries?.map(item => [wordKey(item.englishWord), item]),
+    );
+    const seen = new Set<string>();
     setResult({
       ...response,
       receivedTextLength: preview?.receivedTextLength ?? trimmedText.length,
       extracted: preview?.extracted ?? previewWords.length,
       aiEnhanced: preview?.aiEnhanced ?? false,
-      items: previewWords.map((item) => ({
-        ...item,
-        status: getBulkImportStatus(item, response),
-      })),
+      items: words.map(item => {
+        const key = wordKey(item.englishWord);
+        if (seen.has(key)) return { ...item, status: "duplicate" };
+        seen.add(key);
+        const status = getBulkImportStatus({ ...item, englishWord: key }, response);
+        if (status === "existing") return { englishWord: item.englishWord, status };
+        const original = originals.get(key);
+        if (!original) return { ...item, status };
+        const fields = selectedUpdates?.find(update => update.id === original.id)?.fields ?? [];
+        const changes = Object.fromEntries(fields.map(field => [field, item[field]]));
+        return { ...original, ...(status === "updated" ? changes : {}), status };
+      }),
       message: messageText,
     });
     setPreviewOpen(false);
@@ -270,7 +280,8 @@ export function BulkImportPage() {
     ) {
       setSharedSource({ mode: "file", url: "" });
     }
-    message.success(messageText);
+    if (response.inserted || response.updated) message.success(messageText);
+    else message.info(messageText);
   };
 
   const getImportWords = () =>
@@ -307,16 +318,11 @@ export function BulkImportPage() {
     setConfirming(true);
     try {
       const words = getImportWords();
-      if (!overwriteExisting) {
-        const check = await request<ImportMissingWordsPreviewResult>(
-          wordImportMissingPreview({ words }),
-        );
-        if (check.skippedExisting > 0 || check.skippedDuplicate > 0) {
-          setConflict(check);
-          return;
-        }
+      const check = await checkImport(words, overwriteExisting);
+      if (check) {
+        setConflict(check);
+        return;
       }
-
       await importPreviewWords(words);
     } catch (error: unknown) {
       message.error(error instanceof Error ? error.message : "确认导入失败");
@@ -325,10 +331,11 @@ export function BulkImportPage() {
     }
   };
 
-  const handleContinueImport = async () => {
+  const handleContinueImport = async (updates?: ReviewedImportUpdate[]) => {
+    if (!conflict) return;
     setConfirming(true);
     try {
-      await importPreviewWords(getImportWords());
+      await importPreviewWords(conflict.words, updates);
     } catch (error: unknown) {
       message.error(error instanceof Error ? error.message : "确认导入失败");
     } finally {
@@ -438,7 +445,7 @@ export function BulkImportPage() {
                   <strong>{result.inserted}</strong>
                 </div>
                 <div>
-                  <Text type="secondary">覆盖</Text>
+                  <Text type="secondary">更新</Text>
                   <strong>{result.updated ?? 0}</strong>
                 </div>
                 <div>
@@ -453,9 +460,9 @@ export function BulkImportPage() {
 
               <Alert
                 className="bulk-import-alert"
-                type={result.inserted > 0 ? "success" : "info"}
+                type={result.inserted || result.updated ? "success" : "info"}
                 showIcon
-                icon={<CheckCircleOutlined />}
+                icon={result.inserted || result.updated ? <CheckCircleOutlined /> : undefined}
                 message={result.message}
               />
 

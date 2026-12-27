@@ -12,6 +12,7 @@ import {
   IeltsCoreReviewParams,
   IeltsCoreReviewResponse,
   ImportMissingWordsResult,
+  ReviewedImportUpdate,
   ImportMissingWordsEnrichPreviewParams,
   ImportMissingWordsEnrichPreviewResult,
   ImportMissingWordsPreviewResult,
@@ -42,6 +43,7 @@ export const wordAdd = (
 export const wordImportMissing = (data: {
   words: Array<Omit<WordList, "id">>;
   overwriteExisting?: boolean;
+  selectedUpdates?: ReviewedImportUpdate[];
 }): YTRequest<ImportMissingWordsResult> => {
   return {
     url: "/english/importMissingWords",
@@ -52,6 +54,7 @@ export const wordImportMissing = (data: {
 };
 
 export const wordImportMissingPreview = (data: {
+  overwriteExisting?: boolean;
   words: Array<Omit<WordList, "id">>;
 }): YTRequest<ImportMissingWordsPreviewResult> => {
   return {

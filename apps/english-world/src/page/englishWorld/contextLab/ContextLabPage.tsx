@@ -1,6 +1,6 @@
 import "../EnglishWorld.css";
 import "./desktopReading.css";
-import { ReadingExamLibrary } from "./ReadingExamLibrary";
+import { PracticeTimerLink, ReadingExamLibrary } from "./ReadingExamLibrary";
 import {
   useCallback,
   useEffect,
@@ -51,14 +51,12 @@ import {
   type WordAgentItem,
 } from "@/server/wordAgent/wordAgent";
 import {
-  wordImportMissing,
   wordImportMissingEnrichPreview,
-  wordImportMissingPreview,
 } from "@/server/word/word";
 import type {
   BulkImportPreviewItem,
   ImportMissingWordsEnrichPreviewResult,
-  ImportMissingWordsPreviewResult,
+  ReviewedImportUpdate,
   WordList,
 } from "@/server/word/word.type";
 import {
@@ -120,6 +118,7 @@ import {
   recordLearningEvent,
 } from "../analytics/learningEvents";
 import { BulkImportPreviewModal } from "../bulkImport/BulkImportPreviewModal";
+import { checkImport, submitReviewedImport, type ImportConflict } from "../bulkImport/bulkImportReview";
 import { BulkImportConflictModal } from "../bulkImport/BulkImportConflictModal";
 import {
   getBulkImportMessage,
@@ -338,13 +337,13 @@ function getContextLabQuestionLabel(task: ContextLabTask | null, questionId: str
   return task?.questions?.find((question) => question.id === questionId);
 }
 
-function getContextLabSourceLabel(sourceType: ContextLabTask["sourceType"]) {
+function getContextLabSourceLabel(sourceType: ContextLabTask["sourceType"], web: boolean) {
   const labels: Record<ContextLabTask["sourceType"], string> = {
-    custom: "手输词组",
+    custom: web ? "手动输入" : "手输词组",
     "ielts-core": "雅思核心词",
-    "pasted-article": "粘贴材料",
-    proficiency: "薄弱词",
-    random: "随机 IELTS",
+    "pasted-article": web ? "粘贴文章" : "粘贴材料",
+    proficiency: web ? "按掌握程度" : "薄弱词",
+    random: web ? "词库随机" : "随机 IELTS",
   };
   return labels[sourceType] ?? "练习包";
 }
@@ -401,7 +400,9 @@ function ContextLabPageContent({
   readingMode,
   onExamTaskChange,
   desktopPractice,
+  web = false,
 }: {
+  web?: boolean;
   desktopPractice?: boolean;
   readingMode?: "exam" | "practice";
   onExamTaskChange?: (taskId: number | null) => void;
@@ -411,9 +412,11 @@ function ContextLabPageContent({
   onMicroTaskReady?: (taskId: number) => void;
   onBackToToday?: () => void;
 }) {
-  const [sourceMode, setSourceMode] = useState<ContextLabSourceMode>(readingMode === "exam" ? "ielts-random" : "weak");
+  const [sourceMode, setSourceMode] = useState<ContextLabSourceMode>(readingMode === "exam" ? "ielts-random" : web ? "proficiency" : "weak");
+  const fromLibrary = sourceMode !== "custom" && sourceMode !== "pasted-article";
+  const lastLibraryMode = useRef<ContextLabSourceMode>("proficiency");
   const [count, setCount] = useState(20);
-  const [proficiencyLevels, setProficiencyLevels] = useState<number[]>([]);
+  const [proficiencyLevels, setProficiencyLevels] = useState<number[]>(web ? [0, 1] : []);
   const [customWords, setCustomWords] = useState("");
   const [pastedContent, setPastedContent] = useState("");
   const [pastedQuestionMode, setPastedQuestionMode] =
@@ -500,7 +503,7 @@ function ContextLabPageContent({
   >([]);
   const [importOverwriteExisting, setImportOverwriteExisting] = useState(false);
   const [importConflict, setImportConflict] =
-    useState<ImportMissingWordsPreviewResult | null>(null);
+    useState<ImportConflict | null>(null);
   const [importPreviewSource, setImportPreviewSource] =
     useState<ImportPreviewSource | null>(null);
   const [translatingSelectedWord, setTranslatingSelectedWord] = useState(false);
@@ -1569,13 +1572,9 @@ function ContextLabPageContent({
 
   const importMarkedVocabulary = async (
     words: Array<Omit<WordList, "id">>,
+    selectedUpdates?: ReviewedImportUpdate[],
   ) => {
-    const response = await request(
-      wordImportMissing({
-        overwriteExisting: importOverwriteExisting,
-        words,
-      }),
-    );
+    const response = await submitReviewedImport(words, importConflict, selectedUpdates);
     const updated = response.updated ?? 0;
     if (response.inserted > 0 || updated > 0) {
       message.success(getBulkImportMessage(response));
@@ -1597,14 +1596,10 @@ function ContextLabPageContent({
     setConfirmingMarkedImport(true);
     try {
       const words = importPreviewWords.map(toImportWordPayload);
-      if (!importOverwriteExisting) {
-        const check = await request<ImportMissingWordsPreviewResult>(
-          wordImportMissingPreview({ words }),
-        );
-        if (check.skippedExisting > 0 || check.skippedDuplicate > 0) {
-          setImportConflict(check);
-          return;
-        }
+      const check = await checkImport(words, importOverwriteExisting);
+      if (check) {
+        setImportConflict(check);
+        return;
       }
       await importMarkedVocabulary(words);
     } catch (error: unknown) {
@@ -1614,12 +1609,11 @@ function ContextLabPageContent({
     }
   };
 
-  const handleContinueMarkedVocabularyImport = async () => {
+  const handleContinueMarkedVocabularyImport = async (updates?: ReviewedImportUpdate[]) => {
+    if (!importConflict) return;
     setConfirmingMarkedImport(true);
     try {
-      await importMarkedVocabulary(
-        importPreviewWords.map(toImportWordPayload),
-      );
+      await importMarkedVocabulary(importConflict.words, updates);
     } catch (error: unknown) {
       message.error(error instanceof Error ? error.message : "导入标记词失败");
     } finally {
@@ -2417,6 +2411,32 @@ function ContextLabPageContent({
             </div>
           )}
 
+          {web ? (
+            <div className="ew-reading-source">
+              <Radio.Group name="desktop-practice-source" aria-label="材料来源" optionType="button" buttonStyle="solid"
+                value={fromLibrary ? "library" : sourceMode}
+                onChange={event => setSourceMode(event.target.value === "library" ? lastLibraryMode.current : event.target.value)}
+                options={[
+                  { label: "从词库选词", value: "library" },
+                  { label: "手动输入", value: "custom" },
+                  { label: "粘贴文章", value: "pasted-article" },
+                ]}
+              />
+              {fromLibrary && (
+                <label>选词范围
+                  <select value={sourceMode} onChange={event => {
+                    const mode = event.target.value as ContextLabSourceMode;
+                    lastLibraryMode.current = mode;
+                    setSourceMode(mode);
+                  }}>
+                    <option value="proficiency">按掌握程度</option>
+                    <option value="ielts-random">从我的词库随机抽取</option>
+                    <option value="ielts-core">雅思核心词</option>
+                  </select>
+                </label>
+              )}
+            </div>
+          ) : (
           <Radio.Group
             aria-label="词汇来源"
             name={desktopPractice ? "desktop-practice-source" : undefined}
@@ -2436,15 +2456,16 @@ function ContextLabPageContent({
               { label: "粘贴材料", value: "pasted-article" },
             ]}
           />
+          )}
 
           <div className="context-lab-source-panel">
             {(sourceMode === "weak" ||
               sourceMode === "ielts-core" ||
               sourceMode === "ielts-random") && (
               <Space>
-                <Text>生成数量</Text>
+                <Text>{web ? "抽取词数" : "生成数量"}</Text>
                 <InputNumber
-                  aria-label="生成数量"
+                  aria-label={web ? "抽取词数" : "生成数量"}
                   min={3}
                   max={20}
                   value={count}
@@ -2458,9 +2479,9 @@ function ContextLabPageContent({
               direction="vertical"
               size={6}
             >
-              <Text>雅思分数等级</Text>
+              <Text>{web ? "目标难度（雅思参考）" : "雅思分数等级"}</Text>
               <InputNumber
-                aria-label="雅思分数等级"
+                aria-label={web ? "目标难度（雅思参考）" : "雅思分数等级"}
                 min={IELTS_BAND_MIN}
                 max={IELTS_BAND_MAX}
                 step={IELTS_BAND_STEP}
@@ -2483,17 +2504,22 @@ function ContextLabPageContent({
 
             {(sourceMode === "proficiency" || sourceMode === "ielts-core") && (
               <Space direction="vertical" size={8}>
-                <Text>掌握程度</Text>
+                <div className="ew-level-presets">
+                  <Text>掌握程度</Text>
+                  {web && <Button size="small" type="link" onClick={() => setProficiencyLevels([0, 1])}>
+                    选薄弱词（不会、一般）
+                  </Button>}
+                </div>
                 <Checkbox.Group
                   className="context-lab-level-picker"
                   options={PROFICIENCY_OPTIONS}
                   value={proficiencyLevels}
-                  onChange={(value) =>
-                    setProficiencyLevels(value.map((item) => Number(item)))
-                  }
+                  onChange={(value) => setProficiencyLevels(web && !value.length ? [0, 1] : value.map(Number))}
                 />
                 <Text type="secondary">
-                  {sourceMode === "ielts-core"
+                  {web
+                    ? "清空后默认选择「不会」和「一般」。"
+                    : sourceMode === "ielts-core"
                     ? "从这些掌握程度里筛选你的雅思核心词。"
                     : "从这些掌握程度里抽词生成一篇文章。未选择时默认不会和一般。"}
                 </Text>
@@ -2502,9 +2528,9 @@ function ContextLabPageContent({
 
             {sourceMode === "proficiency" && (
               <Space>
-                <Text>生成数量</Text>
+                <Text>{web ? "抽取词数" : "生成数量"}</Text>
                 <InputNumber
-                  aria-label="生成数量"
+                  aria-label={web ? "抽取词数" : "生成数量"}
                   min={3}
                   max={20}
                   value={count}
@@ -2641,7 +2667,7 @@ function ContextLabPageContent({
               onChange={setHistorySourceType}
               options={[
                 { label: "全部", value: "all" },
-                { label: "薄弱词", value: "proficiency" },
+                { label: web ? "掌握度" : "薄弱词", value: "proficiency" },
                 { label: "核心", value: "ielts-core" },
                 { label: "随机", value: "random" },
                 { label: "手输", value: "custom" },
@@ -2725,7 +2751,7 @@ function ContextLabPageContent({
                     <Tag color={getContextLabStatusTone(task.status)}>
                       {getContextLabStatusLabel(task.status)}
                     </Tag>
-                    <span>{getContextLabSourceLabel(task.sourceType)}</span>
+                    <span>{getContextLabSourceLabel(task.sourceType, web)}</span>
                     <span>{task.words.length} 个词</span>
                     {draftTaskIds.includes(task.taskId) && (
                       <Tag color="blue">有暂存进度</Tag>
@@ -2758,6 +2784,7 @@ function ContextLabPageContent({
                           : "开始练习"}
                     </Button>
                   )}
+                  {desktopPractice && <PracticeTimerLink task={task} />}
                   {!readingMode && task.status === "succeeded" && task.mode !== "micro" && (
                     <Button
                       size="small"
@@ -2877,7 +2904,7 @@ function ContextLabPageContent({
         open={practiceModalOpen}
         title={
           <div className="context-lab-practice-modal-title">
-            <span>{isMicroMode ? "错词语境巩固" : readingMode ? "自主练习" : "AI 语境练习"}</span>
+            <span>{isMicroMode ? "错词语境巩固" : desktopPractice ? "阅读出题与练习" : readingMode ? "自主练习" : "AI 语境练习"}</span>
             {!readingMode && !isMicroMode && currentTask?.status === "succeeded" && (
               <Button onClick={() => {
                 closeSelectionMenu();
@@ -3206,7 +3233,7 @@ function ContextLabPageContent({
             <Text type="secondary">
               {importingMarkedWords
                 ? "预览已打开，AI 正在补全音标、释义和词性；你也可以先手动编辑。"
-                : "AI 已补齐标记词内容，你可以先修改再确认导入；开启覆盖后会更新已有词条并计入覆盖统计。"}
+                : "请核对标记词的内容，更新已有词条前可以逐项查看差异。"}
             </Text>
             {importingMarkedWords && <Tag color="processing">AI 补全中</Tag>}
           </>
@@ -3252,6 +3279,7 @@ function ContextLabPageRouter({ readingMode }: { readingMode?: "exam" | "practic
   return (
     <ConfigProvider theme={CONTEXT_LAB_LIGHT_THEME}>
       <ContextLabPageContent
+        web={desktop}
         desktopPractice={desktop && readingMode === "practice"}
         initialSearch={location.search}
         readingMode={readingMode}

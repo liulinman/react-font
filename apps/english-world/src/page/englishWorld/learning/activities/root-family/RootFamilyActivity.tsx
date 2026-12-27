@@ -18,7 +18,7 @@ export function RootFamilyActivity({
 }: RootFamilyActivityProps) {
   const selectedValue = draft.kind === "choice" ? draft.selectedValue : "";
   return (
-    <section aria-label="词根词族练习" className="learning-activity root-family-activity">
+    <section aria-label="词根与词族练习" className="learning-activity root-family-activity">
       <p className="learning-root">词根：{item.root}</p>
       <fieldset disabled={submitting}>
         <legend>{item.prompt}</legend>

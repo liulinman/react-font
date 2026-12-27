@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 1,
+  "featureId": "notifications/student-inbox",
+  "changeId": "2026-12-26-notification-inbox",
+  "title": "个人消息通知与历史分页",
+  "deliveryRef": "docs/delivery/2026-12-26-notification-inbox/delivery.json",
+  "relatedFeatureIds": [
+    "reading/add-recipients"
+  ],
+  "createdAt": "2026-12-26T22:29:10+08:00",
+  "updatedAt": "2026-12-26T22:45:08+08:00",
+  "status": "failed",
+  "scope": [
+    "个人 Web 电脑和 iPad",
+    "原生 iPhone"
+  ],
+  "requestRef": "docs/delivery/2026-12-26-notification-inbox/request.md",
+  "authorization": "确认交互、实现与检查",
+  "stages": [
+    {
+      "stageId": "prd",
+      "status": "passed",
+      "artifactIds": [
+        "2026-12-26-notification-inbox/prd"
+      ],
+      "runIds": [],
+      "reason": ""
+    },
+    {
+      "stageId": "ui-design",
+      "status": "passed",
+      "artifactIds": [
+        "2026-12-26-notification-inbox/ui-design"
+      ],
+      "runIds": [],
+      "reason": ""
+    },
+    {
+      "stageId": "spec",
+      "status": "passed",
+      "artifactIds": [
+        "2026-12-26-notification-inbox/spec"
+      ],
+      "runIds": [],
+      "reason": ""
+    },
+    {
+      "stageId": "implementation",
+      "status": "passed",
+      "artifactIds": [],
+      "runIds": [],
+      "reason": ""
+    },
+    {
+      "stageId": "verification",
+      "status": "failed",
+      "artifactIds": [],
+      "runIds": [
+        "2026-12-26T14-37-01-948Z-fb96ca7e",
+        "2026-12-26T14-37-38-930Z-7cef09cc",
+        "2026-12-26T14-37-45-634Z-1e84f186",
+        "2026-12-26T14-39-52-530Z-9803f33c",
+        "2026-12-26T14-41-09-832Z-e56c37f8"
+      ],
+      "reason": "通知专项通过，整模块仍有 3 项旧阅读测试失败，PRD 真实覆盖不完整。"
+    },
+    {
+      "stageId": "analysis",
+      "status": "passed",
+      "artifactIds": [],
+      "runIds": [
+        "2026-12-26T14-37-01-948Z-fb96ca7e",
+        "2026-12-26T14-37-38-930Z-7cef09cc",
+        "2026-12-26T14-37-45-634Z-1e84f186",
+        "2026-12-26T14-39-52-530Z-9803f33c",
+        "2026-12-26T14-41-09-832Z-e56c37f8"
+      ],
+      "reason": ""
+    },
+    {
+      "stageId": "cloud",
+      "status": "passed",
+      "artifactIds": [],
+      "runIds": [
+        "2026-12-26T14-41-09-832Z-e56c37f8"
+      ],
+      "reason": "通知收件箱专项 Cloud 99，10 项模拟浏览器检查通过。"
+    },
+    {
+      "stageId": "archive",
+      "status": "pending",
+      "artifactIds": [],
+      "runIds": [],
+      "reason": "仅本地证据。"
+    },
+    {
+      "stageId": "release",
+      "status": "skipped",
+      "artifactIds": [],
+      "runIds": [],
+      "reason": "本次未发布、安装或推送。"
+    }
+  ],
+  "artifacts": [
+    {
+      "artifactId": "2026-12-26-notification-inbox/prd",
+      "type": "prd",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "docs/prd/notifications/features/student-inbox/prd.md"
+      },
+      "sha256": "b5fdf508807cad21adddfc55494428a7ec5ffc5d690e4950cac6de3a340b3c00",
+      "derivedFrom": [],
+      "createdAt": "2026-12-26T22:32:02+08:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "2026-12-26-notification-inbox/ui-design",
+      "type": "ui-design",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "docs/design/notifications/student-inbox/README.md"
+      },
+      "sha256": "0e7c2015865a893169ae31541720f8425747e80d3b3c39d0d52a9e3295eb978b",
+      "derivedFrom": [],
+      "createdAt": "2026-12-26T22:44:38+08:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "2026-12-26-notification-inbox/ui-review",
+      "type": "ui-review",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "docs/design/notifications/student-inbox/index.html"
+      },
+      "sha256": "3e66be51f645d5ffa332cc5d2050ccfa048f88d874c4117d3f7a4d94ba728a4c",
+      "derivedFrom": [],
+      "createdAt": "2026-12-26T22:42:47+08:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "2026-12-26-notification-inbox/spec",
+      "type": "spec",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "specs/012-notification-inbox/spec.md"
+      },
+      "sha256": "9de32e98c4797a3828a01b86b0085645254ae4decebb4aa6f98cd7220af53086",
+      "derivedFrom": [],
+      "createdAt": "2026-12-26T22:32:03+08:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "2026-12-26-notification-inbox/plan",
+      "type": "plan",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "specs/012-notification-inbox/plan.md"
+      },
+      "sha256": "7c42894847d324e9b3ac708e52ede175dab955afc4479d48d6ab4d2ba80bb7ee",
+      "derivedFrom": [],
+      "createdAt": "2026-12-26T22:32:03+08:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "2026-12-26-notification-inbox/tasks",
+      "type": "tasks",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "specs/012-notification-inbox/tasks.md"
+      },
+      "sha256": "37bbe00347c1fc1569e0554420b7901238b3d3100e43293fb137ecf6785ac5cd",
+      "derivedFrom": [],
+      "createdAt": "2026-12-26T22:45:08+08:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "2026-12-26-notification-inbox/test-report",
+      "type": "test-report",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "docs/delivery/2026-12-26-notification-inbox/evidence/iPhone.json"
+      },
+      "sha256": "a434e51102dcff787b09c83f985bc8455a1072a17dfd7b0806eaedf1de3455af",
+      "derivedFrom": [],
+      "createdAt": "2026-12-26T22:44:38+08:00",
+      "state": "passed"
+    },
+    {
+      "artifactId": "2026-12-26-notification-inbox/code-review",
+      "type": "code-review",
+      "revision": "working-tree",
+      "locator": {
+        "kind": "repo-file",
+        "repository": "react-font",
+        "path": "docs/delivery/2026-12-26-notification-inbox/delivery.md"
+      },
+      "sha256": "9aa0fc51fb685a117f54821f10411aa8a22311e3368a13ac4878f2ab06cfa7fb",
+      "derivedFrom": [],
+      "createdAt": "2026-12-26T22:44:38+08:00",
+      "state": "passed"
+    }
+  ],
+  "approvals": [],
+  "runRefs": [
+    {
+      "runId": "2026-12-26T14-37-01-948Z-fb96ca7e",
+      "manifestRef": "docs/delivery/2026-12-26-notification-inbox/runs/2026-12-26T14-37-01-948Z-fb96ca7e/manifest.json"
+    },
+    {
+      "runId": "2026-12-26T14-37-38-930Z-7cef09cc",
+      "manifestRef": "docs/delivery/2026-12-26-notification-inbox/runs/2026-12-26T14-37-38-930Z-7cef09cc/manifest.json"
+    },
+    {
+      "runId": "2026-12-26T14-37-45-634Z-1e84f186",
+      "manifestRef": "docs/delivery/2026-12-26-notification-inbox/runs/2026-12-26T14-37-45-634Z-1e84f186/manifest.json"
+    },
+    {
+      "runId": "2026-12-26T14-39-52-530Z-9803f33c",
+      "manifestRef": "docs/delivery/2026-12-26-notification-inbox/runs/2026-12-26T14-39-52-530Z-9803f33c/manifest.json"
+    },
+    {
+      "runId": "2026-12-26T14-41-09-832Z-e56c37f8",
+      "manifestRef": "docs/delivery/2026-12-26-notification-inbox/runs/2026-12-26T14-41-09-832Z-e56c37f8/manifest.json"
+    }
+  ],
+  "traceabilityRef": "docs/delivery/2026-12-26-notification-inbox/traceability.json",
+  "codeVersions": {
+    "frontend": {
+      "branch": "mvp1.0",
+      "commit": "09adf38c8adcf631410b629c6efa2929fe4db223",
+      "dirty": true,
+      "diffHash": "2f7042cde8854c0733538b2bb25d7e488f7724caa7ba4ee2372db490244cf342"
+    },
+    "backend": {
+      "branch": "mvp1.0",
+      "commit": "f48be3835bced26cdb2f3245f55ca080a5fc5728",
+      "dirty": true,
+      "diffHash": "e9a8c77d97affc29da307587340d5b240d28a9a4fb4b28d08666f80bd62156e5"
+    }
+  },
+  "blockers": [
+    "阅读 PDF、审核及删除用户测试仍未通过，整模块联跑中止。"
+  ],
+  "nextActions": [
+    "单独诊断阅读套件。"
+  ]
+}

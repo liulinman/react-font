@@ -10,6 +10,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { IeltsExamWorkspace } from "./IeltsExamWorkspace";
 import type { ContextLabTask, ContextLabSubmitResult } from "../types/learning";
 
+const setFocused = vi.hoisted(() => vi.fn());
+vi.mock("@/notifications/NotificationContext", () => ({
+  useNotifications: () => ({ setFocused }),
+}));
+
 const task: ContextLabTask = {
   id: 31,
   taskId: 31,
@@ -70,6 +75,16 @@ afterEach(() => {
 });
 
 describe("IELTS exam workspace", () => {
+  it("silences ordinary notifications only during a timed attempt", () => {
+    setFocused.mockClear();
+    const view = mount();
+    expect(setFocused).not.toHaveBeenCalled();
+    start();
+    expect(setFocused).toHaveBeenLastCalledWith(true, "exam");
+    view.unmount();
+    expect(setFocused).toHaveBeenLastCalledWith(false, "exam");
+  });
+
   it("blocks browser find shortcuts only while the exam workspace is open", () => {
     const view = mount();
     for (const modifiers of [{ ctrlKey: true }, { metaKey: true }]) {
@@ -96,7 +111,7 @@ describe("IELTS exam workspace", () => {
   });
   it("offers annotations on touch selection in the web exam without a right click", () => {
     render(<IeltsExamWorkspace desktop task={task} userId={1} onSubmit={submit} onExit={() => {}} />);
-    start();
+    fireEvent.click(screen.getByRole("button", { name: "开始计时（20 分钟）" }));
     const passage = screen.getByTestId("exam-text-article");
     const range = document.createRange();
     range.setStart(passage.firstChild!, 0);
@@ -174,6 +189,7 @@ describe("IELTS exam workspace", () => {
     });
     expect(screen.getByRole("radio", { name: "A. Fresh food" })).toBeDisabled();
     expect(screen.getByText("考试已完成")).toBeInTheDocument();
+    expect(setFocused).toHaveBeenLastCalledWith(false, "exam");
     cleanup();
     mount();
     expect(screen.getByText("考试已完成")).toBeInTheDocument();

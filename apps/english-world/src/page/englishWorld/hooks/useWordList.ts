@@ -37,7 +37,9 @@ export function applyWordLevelUpdates(
 
 export function useWordList(initialPageSize = 10, enabled = true) {
   const [wordList, setWordList] = useState<WordList[]>([]);
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  // Selection belongs to this mounted library, not the current page or query.
+  const [selectedWords, setSelectedWords] = useState<Pick<WordList, "id" | "englishWord">[]>([]);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [totalNum, setTotalNum] = useState(0);
   const [queryState, setQueryState] = useState<WordQueryState>({
@@ -61,6 +63,7 @@ export function useWordList(initialPageSize = 10, enabled = true) {
 
     const loadWordData = async () => {
       const cached = pageCacheRef.current.get(cacheKey);
+      setLoadFailed(false);
       setLoading(!cached || cached.expires <= Date.now());
       try {
         const res = cached && cached.expires > Date.now() ? cached.data : await request<ListData>({
@@ -91,16 +94,19 @@ export function useWordList(initialPageSize = 10, enabled = true) {
           const oldest = pageCacheRef.current.keys().next().value;
           if (oldest !== undefined) pageCacheRef.current.delete(oldest);
         }
-        // 新增、删除、编辑和翻页都可能让已选词条离开当前页。
-        const visibleIds = new Set(res.list.map((word) => word.id));
-        setSelectedIds((ids) =>
-          ids.every((id) => visibleIds.has(id)) ? ids : ids.filter((id) => visibleIds.has(id)),
-        );
+        setSelectedWords((current) => {
+          if (!current.length) return current;
+          const names = new Map(res.list.map(({ id, englishWord }) => [id, englishWord]));
+          return current.map((word) => {
+            const name = names.get(word.id);
+            return name && name !== word.englishWord ? { id: word.id, englishWord: name } : word;
+          });
+        });
         setWordList(res.list);
       } catch (error) {
         if (!active || requestSequence !== requestSequenceRef.current) return;
         console.error("加载数据失败:", error);
-        setSelectedIds([]);
+        setLoadFailed(true);
         setWordList([]);
         setTotalNum(0);
       } finally {
@@ -166,8 +172,9 @@ export function useWordList(initialPageSize = 10, enabled = true) {
 
   return {
     wordList,
-    selectedIds,
-    setSelectedIds,
+    selectedWords,
+    setSelectedWords,
+    loadFailed,
     loading,
     page,
     pageSize,

@@ -35,23 +35,23 @@ describe("word library dictionary layout", () => {
       cy.get('.word-dictionary-index input[type=checkbox]').should('have.length',pageSize+1);
       cy.get('.word-dictionary-head button').each($button=>{const parent=$button[0].closest('.word-dictionary-detail')!.getBoundingClientRect();const rect=$button[0].getBoundingClientRect();expect(rect.right).lte(parent.right);});
       cy.contains("A note about attendance.").should("be.visible");
-      cy.get(".word-dictionary-row").first().then(($first) => {
+      cy.get(".word-dictionary-row").first().should(($row) => {
+        expect($row[0].getBoundingClientRect().top).to.be.lessThan(285);
+      }).then(($first) => {
         // Measure within the page, independent of the route's entry animation.
         const offset = (row: HTMLElement) =>
           row.getBoundingClientRect().top - row.closest(".word-dictionary-page")!.getBoundingClientRect().top;
         const top = offset($first[0]);
-        expect($first[0].getBoundingClientRect().top).to.be.lessThan(285);
         cy.get('input[aria-label="选择 attendance0"]').check({ scrollBehavior: false });
         cy.get(".word-dictionary-row").first().should(($row) => {
           expect(offset($row[0])).to.be.closeTo(top, 0.5);
         });
-        cy.get('button[aria-label="开始记忆"]').should("be.enabled");
+        cy.get('button[aria-label="听写与练习"]').should("be.enabled");
         cy.get('button[aria-label="查看 attendance1"]').click();
         cy.get('input[aria-label="选择 attendance0"]').should("be.checked");
         cy.get('input[aria-label="选择 attendance1"]').should("not.be.checked");
-        cy.contains("button", "批量操作").click();
-        cy.contains('[role="menuitem"]', "清空选择").click();
-        cy.get('button[aria-label="开始记忆"]').should("be.disabled");
+        cy.get('.word-selection-summary button[aria-label="清空选择"]').click();
+        cy.get('button[aria-label="听写与练习"]').should("be.disabled");
       });
       cy.screenshot(`word-library-${width}-${pageSize}`, { capture: "viewport" });
     });

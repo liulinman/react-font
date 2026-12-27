@@ -2,6 +2,9 @@ import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, expect, it, vi } from "vitest";
+vi.mock("@/contexts/AuthContext", () => ({
+  useAuth: () => ({ user: { id: 7 } }),
+}));
 vi.mock("./audio", () => ({
   playListeningAudio: vi.fn(),
   stopListeningAudio: vi.fn(),
@@ -17,6 +20,50 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
 });
+it("shows off-page library names immediately and refreshes the labels from server data", async () => {
+  vi.mocked(listeningFetch).mockImplementation(async (path) =>
+    path === "/english/filterWordList"
+      ? { list: [{ id: 1, englishWord: "detect", englishChinese: "察觉" }], total: 30 }
+      : { sessions: [], reviewWordIds: [] },
+  );
+  render(
+    <MemoryRouter initialEntries={[{
+      pathname: "/englishWorld/ai-listening",
+      search: "?wordIds=25,1",
+      state: { listeningSelection: {
+        userId: 7,
+        names: { 25: "probe", 1: "detec", 24: "unselected" },
+      } },
+    }]}>
+      <AiListeningPage />
+    </MemoryRouter>,
+  );
+  expect(screen.getByRole("button", { name: "移除 probe" })).toBeTruthy();
+  expect(await screen.findByRole("button", { name: "移除 detect" })).toBeTruthy();
+  expect(screen.queryByText("unselected")).toBeNull();
+  expect(screen.queryByText("单词 #25")).toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "移除 probe" }));
+  expect(screen.queryByText("probe")).toBeNull();
+  expect(screen.getByText("1 / 10")).toBeTruthy();
+  expect(vi.mocked(listeningFetch).mock.calls.some(([path]) => path === "/ai-learning/sessions")).toBe(false);
+});
+
+it("does not restore another account's selection from browser history", () => {
+  vi.mocked(listeningFetch).mockResolvedValue({ sessions: [], reviewWordIds: [] });
+  render(
+    <MemoryRouter initialEntries={[{
+      pathname: "/englishWorld/ai-listening",
+      search: "?wordIds=25",
+      state: { listeningSelection: { userId: 8, names: { 25: "probe" } } },
+    }]}>
+      <AiListeningPage />
+    </MemoryRouter>,
+  );
+  expect(screen.queryByText("probe")).toBeNull();
+  expect(screen.getByText("0 / 10")).toBeTruthy();
+  expect((screen.getByRole("button", { name: "先复习单词" }) as HTMLButtonElement).disabled).toBe(true);
+});
+
 it("reviews selected words then hides answer text in listening phase", async () => {
   let current = {
     id: "s1",
@@ -66,11 +113,11 @@ it("reviews selected words then hides answer text in listening phase", async () 
     </MemoryRouter>,
   );
   await userEvent.click(
-    await screen.findByRole("button", { name: "开始复习" }),
+    await screen.findByRole("button", { name: "先复习单词" }),
   );
   expect(await screen.findByRole("heading", { name: "看词复习" })).toBeTruthy();
   await userEvent.click(
-    screen.getByRole("button", { name: "看完了，生成场景" }),
+    screen.getByRole("button", { name: "生成听力填空" }),
   );
   await screen.findByText("We must ______ it.");
   expect(screen.queryByText("postpone")).toBeNull();
@@ -311,7 +358,7 @@ it("treats quota failure as unavailable validation, including legacy sessions, w
   expect(
     (
       screen.getByRole("button", {
-        name: "看完了，生成场景",
+        name: "生成听力填空",
       }) as HTMLButtonElement
     ).disabled,
   ).toBe(true);
@@ -341,7 +388,7 @@ it("keeps a removable selection across pages and searches, with a bounded quick 
  expect(screen.getByRole('button',{name:'移除 word21'})).toBeTruthy();
  expect(screen.queryByRole('button',{name:'移除 word1'})).toBeNull();
  await user.click(screen.getByRole('button',{name:'清空选择'}));
- expect((screen.getByRole('button',{name:'开始复习'}) as HTMLButtonElement).disabled).toBe(true);
+ expect((screen.getByRole('button',{name:'先复习单词'}) as HTMLButtonElement).disabled).toBe(true);
  expect(vi.mocked(listeningFetch).mock.calls.every(([path])=>path !== '/ai-learning/sessions')).toBe(true);
 });
 

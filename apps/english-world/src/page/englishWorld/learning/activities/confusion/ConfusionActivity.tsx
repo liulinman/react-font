@@ -12,7 +12,7 @@ export interface ConfusionActivityProps {
 export function ConfusionActivity({ item, draft, submitting, onDraftChange, onSubmit }: ConfusionActivityProps) {
   const selectedValue = draft.kind === "choice" ? draft.selectedValue : "";
   return (
-    <section aria-label="易混辨析练习" className="learning-activity confusion-activity">
+    <section aria-label="易混词辨析练习" className="learning-activity confusion-activity">
       <p className="learning-target-word">{item.targetWord}</p>
       <p>{item.contrast}</p>
       <fieldset disabled={submitting}>

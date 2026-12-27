@@ -1,3 +1,5 @@
+import { useAuth } from "@/contexts/AuthContext";
+import type { ListeningLibrarySelection } from "@/aiListening/AiListeningPage";
 import { listeningWordPrefill } from "@/ieltsListening/wordHandoff";
 import { WordReviewDownload } from "./wordReview/WordReviewDownload";
 import zhCN from "antd/locale/zh_CN";
@@ -140,6 +142,7 @@ function parseContextLabArticleContent(article: string) {
 const NARROW_WORD_LIBRARY = "(max-width: 620px)";
 
 const EnglishWorld: React.FC = () => {
+  const { user } = useAuth();
   const [narrowWordLibrary, setNarrowWordLibrary] = useState(
     () => window.matchMedia?.(NARROW_WORD_LIBRARY).matches ?? false,
   );
@@ -224,8 +227,9 @@ const EnglishWorld: React.FC = () => {
     new URLSearchParams(location.search).get("englishWord")?.trim() ?? "";
   const {
     wordList,
-    selectedIds: selectedCardIds,
-    setSelectedIds: setSelectedCardIds,
+    selectedWords: selectedCardRecords,
+    setSelectedWords,
+    loadFailed,
     loading,
     page,
     pageSize,
@@ -238,6 +242,15 @@ const EnglishWorld: React.FC = () => {
     changePage,
     updateWordLevels,
   } = useWordList(10, activeNav === "words");
+
+  const [reviewSelectionOpen, setReviewSelectionOpen] = useState(false);
+  const [levelChange, setLevelChange] = useState<{
+    level: number;
+    words: WordList[];
+  }>();
+  const selectedCardIds = selectedCardRecords.map(({ id }) => id);
+  const selectedSet = new Set(selectedCardIds);
+  const selectedOnPage = wordList.filter(({ id }) => selectedSet.has(id));
 
   const scopeVersion = useRef(0);
   useLayoutEffect(() => {
@@ -406,7 +419,7 @@ const EnglishWorld: React.FC = () => {
       onOk: async () => {
         const res = await request<boolean>(wordDel({ id }));
         if (res) {
-          setSelectedCardIds((ids) => ids.filter((wordId) => wordId !== id));
+          setSelectedWords((words) => words.filter((word) => word.id !== id));
           message.success("删除成功");
           await refresh();
         } else {
@@ -507,7 +520,6 @@ const EnglishWorld: React.FC = () => {
   const handleSearch = async () => {
     cancelWordSearchTimer();
     setSearchPending(false);
-    setSelectedCardIds([]);
     setUseCurrentFilterScope(false);
     await search(normalizeDesktopWordFilters(form.getFieldsValue(true)));
   };
@@ -526,7 +538,6 @@ const EnglishWorld: React.FC = () => {
   const handleReset = async () => {
     cancelWordSearchTimer();
     setSearchPending(false);
-    setSelectedCardIds([]);
     setUseCurrentFilterScope(false);
     form.resetFields();
     await reset();
@@ -538,6 +549,13 @@ const EnglishWorld: React.FC = () => {
       // 开始真正的更新操作
       const res = await request<boolean>(wordUpdate(values));
       if (res) {
+        setSelectedWords((words) =>
+          words.map((word) =>
+            word.id === values.id
+              ? { id: word.id, englishWord: values.englishWord }
+              : word,
+          ),
+        );
         message.success("更新成功");
         setIsModalVisible(false);
         await refresh();
@@ -589,11 +607,16 @@ const EnglishWorld: React.FC = () => {
 
   const handleWordSelection = (ids: number[]) => {
     setUseCurrentFilterScope(false);
-    setSelectedCardIds(ids);
+    setSelectedWords((current) => {
+      const available = new Map(current.map((word) => [word.id, word]));
+      for (const { id, englishWord } of wordList) {
+        available.set(id, { id, englishWord });
+      }
+      return Array.from(new Set(ids)).flatMap((id) => available.get(id) ?? []);
+    });
   };
 
   const handlePageChange = (page: number, pageSize: number) => {
-    handleWordSelection([]);
     changePage(page, pageSize);
     document
       .querySelector(".word-dictionary-page")
@@ -605,7 +628,6 @@ const EnglishWorld: React.FC = () => {
     setLibraryView(view);
     wordLibraryViewPreference.write(view);
     setCardBatchMode(false);
-    setSelectedCardIds([]);
   };
 
   const handleToggleTableColumn = (
@@ -628,34 +650,38 @@ const EnglishWorld: React.FC = () => {
 
   const handleToggleCardBatchMode = () => {
     setCardBatchMode((current) => !current);
-    setSelectedCardIds([]);
   };
 
   const handleSelectCard = (id: number, checked: boolean) => {
-    setUseCurrentFilterScope(false);
-    setSelectedCardIds((current) =>
+    handleWordSelection(
       checked
-        ? Array.from(new Set([...current, id]))
-        : current.filter((currentId) => currentId !== id),
+        ? [...selectedCardIds, id]
+        : selectedCardIds.filter((currentId) => currentId !== id),
     );
   };
 
   const allCurrentPageCardsSelected =
-    wordList.length > 0 &&
-    wordList.every((word) => selectedCardIds.includes(word.id));
+    wordList.length > 0 && selectedOnPage.length === wordList.length;
 
   const handleSelectCurrentPage = () => {
+    const pageIds = new Set(wordList.map((word) => word.id));
     handleWordSelection(
-      allCurrentPageCardsSelected ? [] : wordList.map((word) => word.id),
+      allCurrentPageCardsSelected
+        ? selectedCardIds.filter((id) => !pageIds.has(id))
+        : [...selectedCardIds, ...pageIds],
     );
   };
 
-  const selectedCardRecords = wordList.filter((word) =>
-    selectedCardIds.includes(word.id),
-  );
-
-  const openListening = () =>
-    navigate(`/englishWorld/ai-listening?wordIds=${selectedCardIds.join(",")}`);
+  const openListening = () => {
+    if (!user || !selectedCardIds.length || selectedCardIds.length > 10) return;
+    const listeningSelection: ListeningLibrarySelection = {
+      userId: user.id,
+      names: Object.fromEntries(selectedCardRecords.map(({ id, englishWord }) => [id, englishWord])),
+    };
+    navigate(`/englishWorld/ai-listening?wordIds=${selectedCardIds.join(",")}`, {
+      state: { listeningSelection },
+    });
+  };
 
   const masteryFilterLabel = () => {
     const level = getCurrentFilters().englishLevel;
@@ -678,7 +704,7 @@ const EnglishWorld: React.FC = () => {
         kind: "selection",
         wordIds: [...selectedCardIds],
         count: selectedCardIds.length,
-        masteryFilterLabel: `已选词条（${masteryFilterLabel()}）`,
+        masteryFilterLabel: selectedCardRecords.map((word) => word.englishWord).join("、"),
       });
       return;
     }
@@ -702,7 +728,7 @@ const EnglishWorld: React.FC = () => {
       if (version !== scopeVersion.current) return;
       const wordIds = Array.from(new Set(result.list.map((word) => word.id)));
       if (wordIds.length !== result.total || result.total !== totalNum) {
-        message.warning("筛选结果已变化，请重新查询后再开始记忆");
+        message.warning("筛选结果已变化，请重新查询后再练习");
         setUseCurrentFilterScope(false);
         return;
       }
@@ -770,7 +796,7 @@ const EnglishWorld: React.FC = () => {
         return;
       }
       setBatchContextModalOpen(false);
-      setSelectedCardIds([]);
+      setSelectedWords([]);
       message.success("语境练习任务已提交");
       navigate(
         `/englishWorld/context-lab?source=word-library&taskId=${task.taskId}`,
@@ -829,11 +855,15 @@ const EnglishWorld: React.FC = () => {
     }
   };
 
-  const handleBatchLevelChange = async (englishLevel: number) => {
-    const selectedRecords = wordList.filter((word) =>
-      selectedCardIds.includes(word.id),
-    );
-    if (selectedRecords.length === 0 || batchLevelUpdating) return;
+  const requestBatchLevelChange = (level: number) => {
+    if (!selectedOnPage.length || loading || searchPending || batchLevelUpdating) return;
+    setLevelChange({ level, words: selectedOnPage });
+  };
+
+  const handleBatchLevelChange = async () => {
+    if (!levelChange || batchLevelUpdating) return;
+    const { words: selectedRecords, level: englishLevel } = levelChange;
+    setLevelChange(undefined);
 
     const previousLevels = new Map(
       selectedRecords.map((word) => [word.id, word.englishLevel ?? 0]),
@@ -862,10 +892,6 @@ const EnglishWorld: React.FC = () => {
       result.status === "rejected" ? [selectedRecords[index].id] : [],
     );
 
-    const succeeded = new Set(
-      targetIds.filter((id) => !failedIds.includes(id)),
-    );
-    setSelectedCardIds((ids) => ids.filter((id) => !succeeded.has(id)));
     if (failedIds.length > 0) {
       updateWordLevels(
         failedIds.map((id) => ({
@@ -1009,7 +1035,7 @@ const EnglishWorld: React.FC = () => {
       .slice(0, 4)
       .map((partSpeech) => getPartSpeechLabel(partSpeech).label);
     const classification = [typeInfo.label, ...partSpeechLabels].join(" · ");
-    const cardSelected = selectedCardIds.includes(record.id);
+    const cardSelected = selectedSet.has(record.id);
     const contextLabReference = parseContextLabReference(
       record.englishReference,
     );
@@ -1172,6 +1198,24 @@ const EnglishWorld: React.FC = () => {
     );
   };
 
+  const filtered = activeFilterTags.length > 0;
+  const emptyState = !loading && (
+    <Empty
+      image={Empty.PRESENTED_IMAGE_SIMPLE}
+      description={
+        loadFailed ? "词库加载失败" : filtered ? "没有符合筛选条件的词条" : "添加第一个单词，之后就能练听写"
+      }
+    >
+      {loadFailed ? (
+        <Button onClick={() => void refresh()}>重试</Button>
+      ) : filtered ? (
+        <Button onClick={() => void handleReset()}>清空筛选</Button>
+      ) : (
+        <Button type="primary" onClick={handleAdd}>添加第一个单词</Button>
+      )}
+    </Empty>
+  );
+
   return (
     <EnglishWorldLayout activeKey={activeNav} onNavClick={handleNavClick}>
       {activeNav === "cockpit" ? (
@@ -1190,7 +1234,7 @@ const EnglishWorld: React.FC = () => {
         >
           <header className="english-world-page-header word-library-heading">
             <div className="word-library-count">
-              <h1>词库</h1>
+              <h1>我的单词</h1>
               <span>{totalNum.toLocaleString("zh-CN")} 个词条</span>
             </div>
             <div className="english-world-page-actions">
@@ -1205,10 +1249,10 @@ const EnglishWorld: React.FC = () => {
               <Button
                 type="text"
                 icon={<NodeIndexOutlined />}
-                aria-label="记忆地图"
+                aria-label="单词复习进度"
                 onClick={() => navigate("/englishWorld/memory-map")}
               >
-                记忆地图
+                单词复习进度
               </Button>
               {!narrowWordLibrary && (
                 <Button
@@ -1236,7 +1280,7 @@ const EnglishWorld: React.FC = () => {
               >
                 <span>
                   <Button
-                    aria-label="开始记忆"
+                    aria-label="听写与练习"
                     disabled={
                       loading ||
                       searchPending ||
@@ -1248,7 +1292,7 @@ const EnglishWorld: React.FC = () => {
                     icon={<PlayCircleOutlined />}
                     onClick={() => void handleStartMemory()}
                   >
-                    开始记忆
+                    听写与练习
                     {requestedLearningCount > 0 && (
                       <span>（{requestedLearningCount}）</span>
                     )}
@@ -1406,7 +1450,7 @@ const EnglishWorld: React.FC = () => {
                           setUseCurrentFilterScope(event.target.checked)
                         }
                       >
-                        使用当前筛选结果（{totalNum} 个）
+                        用全部筛选结果练习（{totalNum} 个词）
                       </Checkbox>
                     </div>
                   )}
@@ -1438,18 +1482,34 @@ const EnglishWorld: React.FC = () => {
               )}
             </section>
 
+            {selectedCardIds.length ? (
+              <div className="word-selection-summary">
+                <strong role="status">已选 {selectedCardIds.length} 个词</strong>
+                <span>本页 {selectedOnPage.length} 个</span>
+                <Button type="link" aria-label="查看已选词" onClick={() => setReviewSelectionOpen(true)}>
+                  查看
+                </Button>
+                <Button type="text" aria-label="清空选择" onClick={() => handleWordSelection([])}>
+                  清空
+                </Button>
+              </div>
+            ) : !useCurrentFilterScope && wordList.length > 0 ? (
+              <div className="word-selection-summary">
+                {showWordCards && !cardBatchMode && "打开「批量管理」，"}
+                勾选 1–20 个词，开始听写或其他练习
+              </div>
+            ) : null}
             <section className="english-world-table-panel">
               {!showDictionary &&
-                (cardBatchMode || selectedCardIds.length > 0) && (
+                (cardBatchMode || (!showWordCards && selectedCardIds.length > 0)) && (
                   <div className="word-card-batch-toolbar">
                     <div className="word-card-batch-summary">
-                      <strong>已选 {selectedCardIds.length} 项</strong>
                       <Button
                         disabled={batchLevelUpdating || wordList.length === 0}
                         onClick={handleSelectCurrentPage}
                       >
                         {allCurrentPageCardsSelected
-                          ? "取消全选"
+                          ? "取消本页全选"
                           : "全选当前页"}
                       </Button>
                     </div>
@@ -1461,7 +1521,7 @@ const EnglishWorld: React.FC = () => {
                         }
                         onClick={openListening}
                       >
-                        场景听力（1～10词）
+                        选词听力填空（1～10词）
                       </Button>
                       <Tooltip
                         title={
@@ -1485,16 +1545,16 @@ const EnglishWorld: React.FC = () => {
                           </Button>
                         </span>
                       </Tooltip>
-                      <span>批量设为</span>
+                      <span>本页已选 {selectedOnPage.length} 个词设为</span>
                       {WORD_LEVEL_VALUES.map((level) => {
                         const info = getLevelLabel(level);
                         return (
                           <Button
                             aria-label={`批量设为${info.label}`}
-                            disabled={selectedCardIds.length === 0}
+                            disabled={!selectedOnPage.length || loading || searchPending}
                             key={level}
                             loading={batchLevelUpdating}
-                            onClick={() => void handleBatchLevelChange(level)}
+                            onClick={() => requestBatchLevelChange(level)}
                           >
                             {info.label}
                           </Button>
@@ -1524,7 +1584,7 @@ const EnglishWorld: React.FC = () => {
                       onReference={(ref, word) =>
                         void handleOpenContextLabReference(ref, word)
                       }
-                      onAdd={handleAdd}
+                      emptyState={emptyState}
                       page={page}
                       pageSize={pageSize}
                       totalNum={totalNum}
@@ -1539,7 +1599,7 @@ const EnglishWorld: React.FC = () => {
                   >
                     <WordDictionary
                       key={page}
-                      filtered={activeFilterTags.length > 0}
+                      filtered={filtered}
                       words={wordList}
                       loading={loading}
                       selectedIds={selectedCardIds}
@@ -1553,7 +1613,7 @@ const EnglishWorld: React.FC = () => {
                       onReference={(ref, word) =>
                         void handleOpenContextLabReference(ref, word)
                       }
-                      onAdd={handleAdd}
+                      emptyState={emptyState}
                       selectionActions={
                         <Dropdown
                           trigger={["click"]}
@@ -1561,7 +1621,7 @@ const EnglishWorld: React.FC = () => {
                             items: [
                               {
                                 key: "listening",
-                                label: "场景听力（1～10 词）",
+                                label: "选词听力填空（1～10 词）",
                                 disabled: selectedCardIds.length > 10,
                                 onClick: openListening,
                               },
@@ -1576,12 +1636,14 @@ const EnglishWorld: React.FC = () => {
                               },
                               {
                                 key: "level",
-                                label: "批量设置掌握程度",
+                                label: `设置本页已选 ${selectedOnPage.length} 个词的掌握程度`,
+                                disabled:
+                                  !selectedOnPage.length || loading || searchPending,
                                 children: WORD_LEVEL_VALUES.map((level) => ({
                                   key: String(level),
                                   label: getLevelLabel(level).label,
                                   onClick: () =>
-                                    void handleBatchLevelChange(level),
+                                    requestBatchLevelChange(level),
                                 })),
                               },
                               { type: "divider" },
@@ -1634,14 +1696,7 @@ const EnglishWorld: React.FC = () => {
                           {wordList.map(renderWordCard)}
                         </div>
                       ) : (
-                        <Empty
-                          image={Empty.PRESENTED_IMAGE_SIMPLE}
-                          description="词库还是空的"
-                        >
-                          <Button type="primary" onClick={handleAdd}>
-                            添加第一个单词
-                          </Button>
-                        </Empty>
+                        emptyState
                       )}
                     </div>
                   </Spin>
@@ -1672,6 +1727,54 @@ const EnglishWorld: React.FC = () => {
               onClose={() => setLearningScope(null)}
             />
           ) : null}
+          <Modal
+            open={reviewSelectionOpen && selectedCardIds.length > 0}
+            onCancel={() => setReviewSelectionOpen(false)}
+            title={`已选 ${selectedCardIds.length} 个词`}
+            footer={
+              <Button type="primary" aria-label="完成" onClick={() => setReviewSelectionOpen(false)}>
+                完成
+              </Button>
+            }
+          >
+            <p>移除只影响本次选择，词库中的单词会保留。</p>
+            <div className="word-selection-list">
+              {selectedCardRecords.map(({ id, englishWord }) => (
+                <Button
+                  aria-label={`移除 ${englishWord}`}
+                  key={id}
+                  onClick={({ currentTarget }) => {
+                    const next =
+                      currentTarget.nextElementSibling ??
+                      currentTarget.previousElementSibling;
+                    if (next instanceof HTMLElement) next.focus();
+                    handleSelectCard(id, false);
+                    if (selectedCardIds.length === 1) {
+                      setReviewSelectionOpen(false);
+                    }
+                  }}
+                >
+                  <span>{englishWord}</span>
+                  <span aria-hidden="true">×</span>
+                </Button>
+              ))}
+            </div>
+          </Modal>
+          <Modal
+            open={!!levelChange}
+            onCancel={() => setLevelChange(undefined)}
+            onOk={() => void handleBatchLevelChange()}
+            okText="确认修改"
+            cancelText="取消"
+            title={levelChange && `将本页已选的 ${levelChange.words.length} 个词设为「${getLevelLabel(levelChange.level).label}」？`}
+          >
+            <p>仅修改以下单词的掌握程度，其他页已选的词保持不变。</p>
+            <div className="word-selection-list">
+              {levelChange?.words.map(({ id, englishWord }) => (
+                <Tag key={id}>{englishWord}</Tag>
+              ))}
+            </div>
+          </Modal>
           <EditAddModal
             isModalVisible={isModalVisible}
             focusNote={focusWordNote}
@@ -1716,9 +1819,9 @@ const EnglishWorld: React.FC = () => {
                 ))}
               </div>
               <Space direction="vertical" size={6}>
-                <Text>雅思分数等级</Text>
+                <Text>目标难度（雅思参考）</Text>
                 <InputNumber
-                  aria-label="雅思分数等级"
+                  aria-label="目标难度（雅思参考）"
                   max={IELTS_BAND_MAX}
                   min={IELTS_BAND_MIN}
                   step={IELTS_BAND_STEP}

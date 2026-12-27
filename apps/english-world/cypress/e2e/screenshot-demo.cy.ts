@@ -115,7 +115,7 @@ describe("Daily learning dashboard", () => {
       cy.document().then((doc) => expect(doc.documentElement.scrollWidth).to.be.at.most(width));
       cy.get("@words.all").should("have.length", 0);
       cy.screenshot(`today-${width}`, { capture: "viewport" });
-      cy.contains("button", "开始记忆").click();
+      cy.contains("button", "听写与练习").click();
       cy.wait("@preview").its("request.body").should("deep.equal", {
         selectedModes: ["listening"], wordIds: [1, 2, 3],
       });
@@ -133,16 +133,16 @@ describe("Daily learning dashboard", () => {
     cy.location("pathname").should("eq", "/englishWorld");
     cy.wait("@dailyCoach");
     cy.wait("@memoryMap");
-    cy.contains("h1", "今日学习").should("be.visible");
-    cy.contains("button", "开始记忆").should("be.enabled");
+    cy.contains("h1", "今日复习").should("be.visible");
+    cy.contains("button", "听写与练习").should("be.enabled");
     cy.screenshot("focus-studio-today", { capture: "viewport" });
-    cy.contains(".english-world-nav a", "场景听力").click();
+    cy.contains(".english-world-nav a", "选词听力填空").click();
     cy.location("pathname").should("eq", "/englishWorld/ai-listening");
-    cy.contains("h1", "场景听力").should("be.visible");
+    cy.contains("h1", "选词听力填空").should("be.visible");
     cy.wait("@words");
     cy.contains("label", "resilient").find('input[type="checkbox"]').check();
     cy.get('[aria-label="本轮已选单词"]').should("contain.text", "resilient");
-    cy.contains("button", "开始复习").should("be.enabled");
+    cy.contains("button", "先复习单词").should("be.enabled");
     cy.screenshot("focus-studio-listening-selection", { capture: "viewport" });
   });
 });

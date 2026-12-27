@@ -52,13 +52,13 @@ function TodayReview({ summary }: { summary: DailyCoachSummary }) {
         {hasReview ? (
           <>
             <div className="ew-today-time">
-              <span>听写与记忆</span>
+              <span>单词听写</span>
               {action && action.estimatedMinutes > 0 && (
                 <span><ClockCircleOutlined aria-hidden />约 {action.estimatedMinutes} 分钟</span>
               )}
             </div>
             <h2>复习 <strong>{wordIds.length}</strong> 个词</h2>
-            <p>{action?.description || "可以选择听写，也可以组合多种记忆方式。"}</p>
+            <p>{action?.description || "可以选择听写，也可以组合多种练习方式。"}</p>
             <div className="ew-today-actions">
               <Button
                 type="primary"
@@ -70,7 +70,7 @@ function TodayReview({ summary }: { summary: DailyCoachSummary }) {
                   masteryFilterLabel: action?.title || "薄弱词",
                 })}
               >
-                开始记忆
+                听写与练习
               </Button>
               <Link to={libraryPath}>自己选词<ArrowRightOutlined aria-hidden /></Link>
             </div>
@@ -140,8 +140,8 @@ export function LearningCockpitPage() {
   return (
     <div className="ew-today">
       <header className="ew-today-heading">
-        <h1>今日学习</h1>
-        <Link to="/englishWorld/stats"><BarChartOutlined aria-hidden />数据统计</Link>
+        <h1>今日复习</h1>
+        <Link to="/englishWorld/stats"><BarChartOutlined aria-hidden />词库统计</Link>
       </header>
       {summary === undefined ? (
         <div className="ew-today-panel ew-today-notice" role="status">正在读取学习记录…</div>

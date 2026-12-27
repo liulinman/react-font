@@ -11,6 +11,8 @@ const MODE_DESCRIPTIONS: Record<LearningMode, string> = {
 };
 
 export interface LearningModePickerProps {
+  pickerRef: React.Ref<HTMLFieldSetElement>;
+  disabled: boolean;
   capabilities: LearningModeCapabilityV1[];
   selectedModes: LearningMode[];
   onChange(modes: LearningMode[]): void;
@@ -30,6 +32,8 @@ function visibleCapabilityReason(reason?: string) {
 
 export function LearningModePicker({
   capabilities,
+  pickerRef,
+  disabled,
   selectedModes,
   onChange,
 }: LearningModePickerProps) {
@@ -47,8 +51,8 @@ export function LearningModePicker({
   };
 
   return (
-    <fieldset className="learning-mode-picker">
-      <legend>选择记忆模式（可多选）</legend>
+    <fieldset ref={pickerRef} disabled={disabled} className="learning-mode-picker">
+      <legend>选择练习方式（可多选）</legend>
       <div className="learning-mode-grid">
         {MODE_ORDER.map((mode) => {
           const capability = capabilityByMode.get(mode) ?? {

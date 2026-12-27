@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "runId": "2026-12-26T14-39-52-530Z-9803f33c",
+  "featureId": "notifications/student-inbox",
+  "changeId": "2026-12-26-notification-inbox",
+  "scope": "notifications",
+  "mode": "execute",
+  "status": "failed",
+  "createdAt": "2026-12-26T14:39:52.542Z",
+  "report": "test-results/prd/2026-12-26T14-39-52-530Z-9803f33c/report.html",
+  "tests": {
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0
+  },
+  "counts": {
+    "passed": 0,
+    "failed": 0,
+    "pending": 28
+  },
+  "evidence": [
+    {
+      "path": "test-results/prd/2026-12-26T14-39-52-530Z-9803f33c/plan.json",
+      "sha256": "fbd77d2dc1e000c7fc1c489251edbb7cbc750637e03d39a3fc5cb5d65223d83f"
+    },
+    {
+      "path": "test-results/prd/2026-12-26T14-39-52-530Z-9803f33c/execution.json",
+      "sha256": "a86d37ca6bbf9824fd1f3522b56bafb145a94f459a8c49dda8ae8a21173111e9"
+    },
+    {
+      "path": "test-results/prd/2026-12-26T14-39-52-530Z-9803f33c/backend-integration.json",
+      "sha256": "87edc536f1e5d1dd5c5e72b135d4200837edc8ea2e0a3ea90b1f01b35b07bff1"
+    },
+    {
+      "path": "test-results/prd/2026-12-26T14-39-52-530Z-9803f33c/result.json",
+      "sha256": "3f168449696378e24c7a86b55008482f28a8242b2db8356a4b055bbd8b130c79"
+    },
+    {
+      "path": "test-results/prd/2026-12-26T14-39-52-530Z-9803f33c/analysis.json",
+      "sha256": "ebe769cffc5e847e85621b340df945b628d5d439c3df8a702f42dba8316bcd69"
+    },
+    {
+      "path": "test-results/prd/2026-12-26T14-39-52-530Z-9803f33c/report.html",
+      "sha256": "fb64fb484d3736912f2dff930a64c9dee3c7647aa51dd02760ec304400f5b5f5"
+    }
+  ],
+  "retryOf": "2026-12-26T14-37-45-634Z-1e84f186"
+}

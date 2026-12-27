@@ -83,7 +83,7 @@ it("links personal practice to the exact desktop query and filters by status and
   expect(article).toHaveAttribute("referrerpolicy", "no-referrer");
   expect(article).toHaveAttribute("rel", "noopener noreferrer");
   expect(urls()).toEqual([root]);
-  await user.click(screen.getByRole("link", { name: "自主练习" }));
+  await user.click(screen.getByRole("link", { name: "阅读出题与练习" }));
   expect(await screen.findByText("普通练习区")).toBeVisible();
 });
 
@@ -164,7 +164,7 @@ it("keeps a choice across article visits, but clears private work when a differe
   api.mockResolvedValueOnce({ items: [first] }).mockResolvedValueOnce(original)
     .mockResolvedValueOnce(auth.user).mockResolvedValueOnce(library).mockResolvedValueOnce({ id: 25 });
   render(page());
-  await user.click(await screen.findByRole("button", { name: "开始复习" }));
+  await user.click(await screen.findByRole("button", { name: "复习待练 1 题" }));
   const answer = await screen.findByRole("radio", { name: /FALSE/ });
   await user.click(answer);
   await act(async () => { fireEvent.focus(window); });
@@ -237,7 +237,7 @@ it("reviews pending questions in order without leaking choices between them", as
     .mockResolvedValueOnce(original).mockResolvedValueOnce(submitted)
     .mockResolvedValueOnce(single).mockResolvedValueOnce(result);
   render(page());
-  await user.click(await screen.findByRole("button", { name: "开始复习" }));
+  await user.click(await screen.findByRole("button", { name: "复习待练 2 题" }));
   await user.click(await screen.findByRole("radio", { name: /NOT GIVEN/ }));
   await user.click(button("提交答案"));
   await user.click(await screen.findByRole("button", { name: "下一题" }));

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Freewing · 消息通知</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fb;color:#152238;font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+main{max-width:1030px;margin:auto;padding:28px}
+header,nav,footer{display:flex;align-items:center;gap:10px}
+header{justify-content:space-between}
+header strong{font-size:14px;color:#1d55bc}
+small,footer,p{color:#526279}
+h1,h2,p{margin:0}h1{font-size:27px;margin-top:2px}h2{font-size:17px}
+nav{margin:18px 0 22px;flex-wrap:wrap;border-bottom:1px solid #d7e0ec;padding-bottom:15px}
+button{font:inherit;background:transparent;border:0;cursor:pointer;color:inherit}
+nav button,dialog button{border-radius:24px;padding:9px 17px}
+nav button:hover{background:#e3eaf4}
+nav button[aria-pressed=true]{background:#185ac8;color:white}
+button:focus-visible{outline:3px solid #4796ff;outline-offset:4px}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;align-items:start}
+figure{text-align:center;margin:0}
+figure button{padding:0;margin:16px auto 0;overflow:hidden;border-radius:19px;box-shadow:0 6px 30px #14274c0f,0 0 0 1px #24385c17;cursor:zoom-in}
+figure img{max-width:100%;max-height:clamp(460px,63vh,760px);display:block}
+p{margin:5px auto 0;font-size:14px;max-width:390px}
+footer{font-size:12px;justify-content:center;margin-top:15px}
+dialog{padding:0;max-width:95vw;max-height:95vh;background:none;border:0}
+dialog img{display:block;width:min(700px,93vw)}
+dialog button{background:white;position:fixed;top:18px;right:18px;box-shadow:0 3px 12px #0002}
+dialog::backdrop{background:#071328e8}
+@media(max-width:640px){main{padding:18px 14px}header{flex-wrap:wrap}nav{gap:4px}nav button{font-size:14px;padding:8px 10px}section{grid-template-columns:1fr}figure img{max-height:72vh}footer{text-align:center}}
+</style>
+<main>
+<header><div><strong>Freewing &nbsp; / &nbsp; 个人学习</strong><h1>消息通知</h1></div><small>iPhone 模拟器与浏览器截图 · 本地示例数据</small></header>
+<nav aria-label="选择场景"></nav>
+<section></section>
+<footer>点击截图可放大查看　·　2026 年 12 月 26 日</footer>
+</main>
+<dialog aria-label="大图"><button type="button">关闭</button><img alt=""></dialog>
+<script>
+const groups=[
+ ["首页与收件箱",["pro1-home-unread","iPhone 学习首页","右上角的铃铛显示未读数，点一下就能看消息。"],["web-1440","Web 消息列表","按日期分组，点标题或摘要即可查看全文。"]],
+ ["未读与正文",["fr-1440","只看未读","读完今天的第一条，还剩两条未读。"],["article-1440","详情阅读","点「返回列表」回到原来的位置。"]],
+ ["手机任务与翻页",["pro1-home-progress","听力任务进行中","首页显示当前进度，点进度可以查看任务。"],["pro1-inbox-last","第 47 条消息","分批加载，读完再返回仍停在列表末尾。"]],
+ ["iPad 与小屏",["view-820","iPad 竖屏 · 深色模式","打开侧栏时，原来的页面保留在背景中。"],["se1-home-large","iPhone SE · 辅助功能大字号","保留笔记和铃铛的触控空间。"]],
+ ["窄屏与深色",["web-390","窄屏 · 390 像素","通知面板随窗口收窄，无需横向滚动。"],["web-820","iPad · 深色模式","通过图标和蓝点辨别消息类型和未读状态。"]]
+];
+const nav=document.querySelector("nav"), panel=document.querySelector("section"), dialog=document.querySelector("dialog");
+function select(index) {
+ [...nav.children].forEach((btn,i)=>btn.setAttribute("aria-pressed",i===index));
+ panel.replaceChildren();
+ for(const [id,label,note] of groups[index].slice(1)){
+  const figure=document.createElement("figure"),title=document.createElement("h2"),desc=document.createElement("p"),button=document.createElement("button"),shot=new Image();
+  title.textContent=label;desc.textContent=note;shot.src="screens/"+id+".png";shot.alt=label;button.append(shot);
+  button.onclick=()=>{const image=dialog.querySelector("img");image.src=shot.src;image.alt=label;dialog.showModal();dialog.scrollTop=0};
+  figure.append(title,desc,button);panel.append(figure);
+ }
+}
+groups.forEach(([text],i)=>{const button=document.createElement("button");button.textContent=text;button.onclick=()=>select(i);nav.append(button)});
+select(0);dialog.addEventListener("click",()=>dialog.close());
+</script>
+</html>

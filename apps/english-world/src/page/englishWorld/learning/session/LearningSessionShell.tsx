@@ -31,7 +31,7 @@ export function LearningSessionShell({
     <main className="mixed-learning-session-page">
       <header className="learning-session-header">
         <div>
-          <strong>{snapshot.currentItem ? MODE_LABELS[snapshot.currentItem.mode] : "单词记忆"}</strong>
+          <strong>{snapshot.currentItem ? MODE_LABELS[snapshot.currentItem.mode] : "单词练习"}</strong>
           <span>已答 {snapshot.submittedResults.length} 题</span>
         </div>
         {snapshot.status === "active" || paused ? (

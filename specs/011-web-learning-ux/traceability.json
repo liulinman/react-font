@@ -1,0 +1,349 @@
+{
+  "featureId": "settings/desktop-learning-nav",
+  "changeId": "2026-12-26-web-learning-ux",
+  "sources": {
+    "docs/prd/settings/features/desktop-learning-nav/prd.md": "a27543f90a681816ba7312d9d175ac87ecb82c38bed529dbf008aab57b86f992",
+    "docs/design/settings/desktop-learning-nav/web-learning-ux.md": "4a64c5790de353314b6c35dcf0f9d863d42ee1dd27774721a4470b0b0a230614",
+    "docs/prd/settings/features/desktop-learning-nav/.decision-log.md": "7bc14d8f2a873eb64be397263f5d530d4295a8ff588d4fbca442675543fc7b5d",
+    "specs/011-web-learning-ux/spec.md": "10cffebb81337642e4ce2dc5666a9f0638cbd33a3cb78744e9d78d6ca15cb9ee",
+    "specs/011-web-learning-ux/plan.md": "69106f42de476e2818a9fd05c17a207377ea30a7903dd24e2e733b5d0af661f1",
+    "specs/011-web-learning-ux/tasks.md": "9a19e40a8fb2f402a2684476a70df8ea00f415351a50797d527fbb72ab0b9d98",
+    "docs/testing/cases/settings/desktop-learning-nav.json": "c764504b812890c1f88a3c2b5a8f15ba2f52acb3dc37fa8fc22f64af01f99548"
+  },
+  "scenarios": [
+    {
+      "ac": "AC-15",
+      "finding": "EW-UX-001",
+      "scenario": "S01",
+      "caseId": "settings/desktop-learning-nav/CASE-06",
+      "bindings": [
+        {
+          "suite": "desktop-learning-nav",
+          "title": "Web learning navigation > keeps separate search selections and clears them only on demand"
+        },
+        {
+          "suite": "personal-web-words",
+          "title": "Personal Web word library > retains three named words from separate searches until cleared"
+        }
+      ],
+      "requirementId": "settings/desktop-learning-nav/AC-15",
+      "design": "docs/design/settings/desktop-learning-nav/web-learning-ux.md S01",
+      "implementation": [
+        "EnglishWorld.tsx",
+        "useWordList.ts",
+        "AiListeningPage.tsx"
+      ],
+      "method": "浏览器交互检查，另参照本地组件实测与边界测试",
+      "verification": {
+        "runId": "2026-12-26T07-54-01-916Z-2b74b997",
+        "results": [
+          {
+            "suite": "desktop-learning-nav",
+            "method": "mock",
+            "state": "passed",
+            "spec": "cypress/e2e/desktop-learning-nav.cy.ts"
+          },
+          {
+            "suite": "personal-web-words",
+            "method": "real",
+            "state": "passed",
+            "spec": "cypress/integration/personal-web-words.cy.ts"
+          }
+        ],
+        "coverage": "pending"
+      }
+    },
+    {
+      "ac": "AC-16",
+      "finding": "EW-UX-002",
+      "scenario": "S02",
+      "caseId": "settings/desktop-learning-nav/CASE-07",
+      "bindings": [
+        {
+          "suite": "bulk-import-conflict-confirm",
+          "title": "bulk import conflict confirmation > reviews existing values before selectively updating a word on iPad"
+        },
+        {
+          "suite": "personal-web-words",
+          "title": "Personal Web word library > cancels without changes then updates only the selected meaning"
+        }
+      ],
+      "requirementId": "settings/desktop-learning-nav/AC-16",
+      "design": "docs/design/settings/desktop-learning-nav/web-learning-ux.md S02",
+      "implementation": [
+        "bulkImportReview.ts",
+        "BulkImportConflictModal.tsx",
+        "ContextLabPage.tsx",
+        "english.service.ts"
+      ],
+      "method": "浏览器交互检查，另参照本地组件实测与边界测试",
+      "verification": {
+        "runId": "2026-12-26T07-54-01-916Z-2b74b997",
+        "results": [
+          {
+            "suite": "bulk-import-conflict-confirm",
+            "method": "mock",
+            "state": "passed",
+            "spec": "cypress/e2e/bulk-import-conflict-confirm.cy.ts"
+          },
+          {
+            "suite": "personal-web-words",
+            "method": "real",
+            "state": "passed",
+            "spec": "cypress/integration/personal-web-words.cy.ts"
+          }
+        ],
+        "coverage": "pending"
+      }
+    },
+    {
+      "ac": "AC-17",
+      "finding": "EW-UX-003",
+      "scenario": "S03",
+      "caseId": "settings/desktop-learning-nav/CASE-08",
+      "bindings": [
+        {
+          "suite": "learning-listening-session",
+          "title": "listening learning session > completes a selected-word listening journey with refresh and idempotent retry"
+        }
+      ],
+      "requirementId": "settings/desktop-learning-nav/AC-17",
+      "design": "docs/design/settings/desktop-learning-nav/web-learning-ux.md S03",
+      "implementation": [
+        "EnglishWorld.tsx",
+        "LearningSetupDrawer.tsx"
+      ],
+      "method": "浏览器交互检查，另参照本地组件实测与边界测试",
+      "verification": {
+        "runId": "2026-12-26T07-54-01-916Z-2b74b997",
+        "results": [
+          {
+            "suite": "learning-listening-session",
+            "method": "mock",
+            "state": "passed",
+            "spec": "cypress/e2e/learning-listening-session.cy.ts"
+          }
+        ],
+        "coverage": "pending"
+      }
+    },
+    {
+      "ac": "AC-18",
+      "finding": "EW-UX-004",
+      "scenario": "S04",
+      "caseId": "settings/desktop-learning-nav/CASE-09",
+      "bindings": [
+        {
+          "suite": "learning-listening-session",
+          "title": "listening learning session > retries only hinted or weak words and restores a named word without audio"
+        }
+      ],
+      "requirementId": "settings/desktop-learning-nav/AC-18",
+      "design": "docs/design/settings/desktop-learning-nav/web-learning-ux.md S04",
+      "implementation": [
+        "LearningResultView.tsx",
+        "learning-session-result.ts"
+      ],
+      "method": "浏览器交互检查，另参照本地组件实测与边界测试",
+      "verification": {
+        "runId": "2026-12-26T07-54-01-916Z-2b74b997",
+        "results": [
+          {
+            "suite": "learning-listening-session",
+            "method": "mock",
+            "state": "passed",
+            "spec": "cypress/e2e/learning-listening-session.cy.ts"
+          }
+        ],
+        "coverage": "pending"
+      }
+    },
+    {
+      "ac": "AC-19",
+      "finding": "EW-UX-005",
+      "scenario": "S05",
+      "caseId": "settings/desktop-learning-nav/CASE-10",
+      "bindings": [
+        {
+          "suite": "desktop-learning-nav",
+          "title": "Web learning navigation > resumes the same listening attempt from the row and confirms a restart"
+        }
+      ],
+      "requirementId": "settings/desktop-learning-nav/AC-19",
+      "design": "docs/design/settings/desktop-learning-nav/web-learning-ux.md S05",
+      "implementation": [
+        "IeltsListeningPage.tsx"
+      ],
+      "method": "浏览器交互检查，另参照本地组件实测与边界测试",
+      "verification": {
+        "runId": "2026-12-26T07-54-01-916Z-2b74b997",
+        "results": [
+          {
+            "suite": "desktop-learning-nav",
+            "method": "mock",
+            "state": "passed",
+            "spec": "cypress/e2e/desktop-learning-nav.cy.ts"
+          }
+        ],
+        "coverage": "pending"
+      }
+    },
+    {
+      "ac": "AC-20",
+      "finding": "EW-UX-006",
+      "scenario": "S06",
+      "caseId": "settings/desktop-learning-nav/CASE-11",
+      "bindings": [
+        {
+          "suite": "desktop-learning-nav",
+          "title": "Web learning navigation > distinguishes personal random words from core words and pasted articles"
+        }
+      ],
+      "requirementId": "settings/desktop-learning-nav/AC-20",
+      "design": "docs/design/settings/desktop-learning-nav/web-learning-ux.md S06",
+      "implementation": [
+        "ContextLabPage.tsx"
+      ],
+      "method": "浏览器交互检查，另参照本地组件实测与边界测试",
+      "verification": {
+        "runId": "2026-12-26T07-54-01-916Z-2b74b997",
+        "results": [
+          {
+            "suite": "desktop-learning-nav",
+            "method": "mock",
+            "state": "passed",
+            "spec": "cypress/e2e/desktop-learning-nav.cy.ts"
+          }
+        ],
+        "coverage": "pending"
+      }
+    },
+    {
+      "ac": "AC-21",
+      "finding": "EW-UX-007",
+      "scenario": "S07",
+      "caseId": "settings/desktop-learning-nav/CASE-12",
+      "bindings": [
+        {
+          "suite": "context-lab-ielts-exam",
+          "title": "Context Lab IELTS exam > keeps generation in practice and switches to an independent exam library"
+        }
+      ],
+      "requirementId": "settings/desktop-learning-nav/AC-21",
+      "design": "docs/design/settings/desktop-learning-nav/web-learning-ux.md S07",
+      "implementation": [
+        "ContextLabPage.tsx",
+        "IeltsExamWorkspace.tsx"
+      ],
+      "method": "浏览器交互检查，另参照本地组件实测与边界测试",
+      "verification": {
+        "runId": "2026-12-26T07-54-01-916Z-2b74b997",
+        "results": [
+          {
+            "suite": "context-lab-ielts-exam",
+            "method": "mock",
+            "state": "passed",
+            "spec": "cypress/e2e/context-lab-ielts-exam.cy.ts"
+          }
+        ],
+        "coverage": "pending"
+      }
+    },
+    {
+      "ac": "AC-22",
+      "finding": "EW-UX-008",
+      "scenario": "S08",
+      "caseId": "settings/desktop-learning-nav/CASE-13",
+      "bindings": [
+        {
+          "suite": "learning-listening-session",
+          "title": "listening learning session > retries only hinted or weak words and restores a named word without audio"
+        }
+      ],
+      "requirementId": "settings/desktop-learning-nav/AC-22",
+      "design": "docs/design/settings/desktop-learning-nav/web-learning-ux.md S08",
+      "implementation": [
+        "LearningPreviewPanel.tsx",
+        "orchestration-policy.ts"
+      ],
+      "method": "浏览器交互检查，另参照本地组件实测与边界测试",
+      "verification": {
+        "runId": "2026-12-26T07-54-01-916Z-2b74b997",
+        "results": [
+          {
+            "suite": "learning-listening-session",
+            "method": "mock",
+            "state": "passed",
+            "spec": "cypress/e2e/learning-listening-session.cy.ts"
+          }
+        ],
+        "coverage": "pending"
+      }
+    },
+    {
+      "ac": "AC-23",
+      "finding": "EW-UX-009",
+      "scenario": "S09",
+      "caseId": "settings/desktop-learning-nav/CASE-14",
+      "bindings": [
+        {
+          "suite": "desktop-learning-nav",
+          "title": "Web learning navigation > shows how to collect a question and counts only the pending round"
+        }
+      ],
+      "requirementId": "settings/desktop-learning-nav/AC-23",
+      "design": "docs/design/settings/desktop-learning-nav/web-learning-ux.md S09",
+      "implementation": [
+        "ReadingFavorites.tsx"
+      ],
+      "method": "浏览器交互检查，另参照本地组件实测与边界测试",
+      "verification": {
+        "runId": "2026-12-26T07-54-01-916Z-2b74b997",
+        "results": [
+          {
+            "suite": "desktop-learning-nav",
+            "method": "mock",
+            "state": "passed",
+            "spec": "cypress/e2e/desktop-learning-nav.cy.ts"
+          }
+        ],
+        "coverage": "pending"
+      }
+    },
+    {
+      "ac": "AC-24",
+      "finding": "EW-UX-010",
+      "scenario": "S10",
+      "caseId": "settings/desktop-learning-nav/CASE-15",
+      "bindings": [
+        {
+          "suite": "desktop-learning-nav",
+          "title": "Web learning navigation > preserves the current page and explicit sidebar preference through tablet rotation"
+        }
+      ],
+      "requirementId": "settings/desktop-learning-nav/AC-24",
+      "design": "docs/design/settings/desktop-learning-nav/web-learning-ux.md S10",
+      "implementation": [
+        "navigation.ts",
+        "EnglishHeader.tsx",
+        "NoteFolders.tsx",
+        "EnglishStats.tsx"
+      ],
+      "method": "浏览器交互检查，另参照本地组件实测与边界测试",
+      "verification": {
+        "runId": "2026-12-26T07-54-01-916Z-2b74b997",
+        "results": [
+          {
+            "suite": "desktop-learning-nav",
+            "method": "mock",
+            "state": "passed",
+            "spec": "cypress/e2e/desktop-learning-nav.cy.ts"
+          }
+        ],
+        "coverage": "pending"
+      }
+    }
+  ],
+  "versionRef": "test-results/web-learning-ux-20261226/sources.json",
+  "note": "Spec 采用独立追踪表。执行器按 PRD 和 Case 统计，模拟测试未计为真实通过。"
+}

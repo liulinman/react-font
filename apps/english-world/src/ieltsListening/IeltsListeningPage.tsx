@@ -284,7 +284,8 @@ export default function IeltsListeningPage() {
   }, [attemptId, refresh]);
   // Task links locate the row without creating an attempt or starting audio.
   const [openedFrom, setOpenedFrom] = useState<string>();
-  const { key } = useLocation();
+  const { key, pathname } = useLocation();
+  const desktop = !pathname.startsWith("/mobile");
   if (targetId && openedFrom !== key) {
     setOpenedFrom(key);
     setFilter(emptyFilter);
@@ -373,9 +374,13 @@ export default function IeltsListeningPage() {
       />
     );
 
-  const unfinishedIds = new Set(
-    history.filter((h) => h.status !== "submitted").map((h) => h.materialId),
-  );
+  // History is newest first, as in the recent-attempt banner.
+  const unfinishedByMaterial = new Map<string, History>();
+  for (const record of history) {
+    if (record.materialId && record.status !== "submitted" && !unfinishedByMaterial.has(record.materialId)) {
+      unfinishedByMaterial.set(record.materialId, record);
+    }
+  }
   const filteredMaterials = materials.filter(
     (m) =>
       (!filter.keyword ||
@@ -507,7 +512,7 @@ export default function IeltsListeningPage() {
                 生成题目和配音会消耗用量。
                 {parts === "full"
                   ? "四个部分全部审核通过后才会开始配音。"
-                  : "进度可在右上角任务中心查看。"}
+                  : desktop ? "可在右上角查看雅思听力生成进度。" : "进度可在右上角任务中心查看。"}
               </p>
               <div className="ielts-create-controls">
                 {generating && <span>已有任务进行中，可先做其他练习</span>}
@@ -629,7 +634,7 @@ export default function IeltsListeningPage() {
               {filteredMaterials.map((m) => {
                 const part = m.requestedParts.length === 1 ? String(m.requestedParts[0]) : "full";
                 const range = ranges.find((r) => r.value === part) ?? ranges[4];
-                const unfinished = unfinishedIds.has(m.id);
+                const unfinished = unfinishedByMaterial.get(m.id);
                 const task = tasks.find((t) => t.material.id === m.id);
                 const working = task?.phase === "running" || task?.phase === "waiting";
                 return (
@@ -650,6 +655,11 @@ export default function IeltsListeningPage() {
                         </span>
                         <span>{m.source}</span>
                         <span>{materialSummary(m)}</span>
+                        {desktop && unfinished && !!unfinished.createdAt && (
+                          <span>上次开始于 {new Date(unfinished.createdAt).toLocaleString("zh-CN", {
+                            month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit",
+                          })}</span>
+                        )}
                       </p>
                       {m.generationExhausted ? (
                         <p className="ielts-error-text" id={`ielts-limit-${m.id}`}>
@@ -661,7 +671,7 @@ export default function IeltsListeningPage() {
                     </div>
                     {m.status === "ready" && (
                       <span className="ielts-state" data-done={m.completed}>
-                        {unfinished && !m.completed
+                        {unfinished && (desktop || !m.completed)
                           ? "未交卷"
                           : m.completed === true
                             ? "已完成"
@@ -671,7 +681,18 @@ export default function IeltsListeningPage() {
                       </span>
                     )}
                     <div className="ielts-record-actions">
-                      {m.status === "ready" ? (
+                      {m.status === "ready" && desktop && unfinished ? (
+                        <>
+                          <button disabled={!!busy} onClick={() => setParams({ attempt: unfinished.id })}>
+                            <PlayCircleFilled aria-hidden />继续作答
+                          </button>
+                          <button disabled={!!busy} onClick={() => {
+                            if (window.confirm("重新开始这份听力？上次的作答会保留，可在作答记录中继续。")) {
+                              void openMaterial(m);
+                            }
+                          }}>重新练习</button>
+                        </>
+                      ) : m.status === "ready" ? (
                         <button
                           disabled={!!busy}
                           title={unfinished ? "保留原记录，另开一次练习" : undefined}

@@ -51,6 +51,16 @@ function examProgress(userId: number, task: ExamMaterial) {
   }
 }
 
+export function PracticeTimerLink({ task }: { task: ContextLabTask }) {
+  const { user } = useAuth();
+  if (!isExamMaterial(task)) return null;
+  const progress = user?.id ? examProgress(user.id, task) : null;
+  const label = progress?.action === "继续作答" ? "继续计时作答"
+    : progress?.action === "查看结果" ? "计时结果" : progress?.action ?? "用这篇计时";
+  return <Link className="ew-practice-timer" onClick={event => event.stopPropagation()}
+    to={getPathForNav("readingExam") + "&taskId=" + task.taskId}>{label}</Link>;
+}
+
 function ExamSession({ taskId, onExit }: { taskId: number; onExit: () => void }) {
   const [task, setTask] = useState<ContextLabTask>();
   const [retry, setRetry] = useState(0);
@@ -147,7 +157,7 @@ export function ReadingExamLibrary() {
       : !materials.length && <div className="reading-exam-message">
         <FileTextOutlined aria-hidden />
         <h3>{showPaging ? "本页没有可用的考试文章" : keyword ? "没有匹配的文章" : "还没有可用的考试文章"}</h3>
-        {empty && <p>先在自主练习中选词或粘贴文章，练习包生成后就可以来这里计时作答。</p>}
+        {empty && <p>先选词或粘贴文章出题，生成练习后就能在这里计时作答。</p>}
         {keyword && <Button onClick={() => { setKeyword(""); setSearch(""); setPage(1); }}>清空搜索</Button>}
       </div>}
     {materials.map(({ task, progress }) => (
@@ -162,12 +172,12 @@ export function ReadingExamLibrary() {
           </p>
         </div>
         <Button type={progress?.active ? "primary" : "default"} onClick={() => selectTask(task.taskId)}>
-          {progress?.action ?? "进入考试"}
+          {progress?.action ?? "设置时长"}
         </Button>
       </article>
     ))}
     <footer>
-      <Link to={getPathForNav("readingPersonal")}>{empty ? "去自主练习" : "去自主练习创建文章"}</Link>
+      <Link to={getPathForNav("readingPersonal")}>去生成文章</Link>
       {history && showPaging && <nav aria-label="考试文章分页">
         <Button disabled={page <= 1} onClick={() => setPage(page - 1)}>上一页</Button>
         <span>第 {page} 页</span>

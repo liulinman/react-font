@@ -149,17 +149,20 @@ export function BulkImportPreviewModal<T extends BulkImportPreviewItem>({
     onWordsChange(words.filter((_, itemIndex) => itemIndex !== index));
   };
 
+  const submitLabel = overwriteExisting ? "核对变更" : confirmText;
   const footerButtons = [
-    <Button key="cancel" onClick={onCancel}>
+    <Button key="cancel" disabled={confirming} onClick={onCancel}>
       {cancelText}
     </Button>,
     <Button
       key="confirm"
+      aria-label={submitLabel}
+      disabled={confirming}
       loading={confirming}
       type="primary"
       onClick={onConfirm}
     >
-      {confirmText}
+      {submitLabel}
     </Button>,
   ];
 
@@ -171,14 +174,17 @@ export function BulkImportPreviewModal<T extends BulkImportPreviewItem>({
       <div className="bulk-import-overwrite-panel">
         <label className="bulk-import-overwrite-switch">
           <Switch
-            aria-label="覆盖已存在词条"
+            aria-label="更新已有词条"
+            disabled={confirming}
             checked={overwriteExisting}
             onChange={onOverwriteExistingChange}
           />
-          <span>覆盖已存在词条</span>
+          <span>更新已有词条</span>
         </label>
         <Text type="secondary">
-          开启后会用本次预览里的非空字段更新已有词条；图片、引用等已有内容不会被空值清空。
+          {overwriteExisting
+            ? "下一步逐项对比，只有勾选的字段会更新。"
+            : "默认跳过已有词条，保留掌握程度和笔记。"}
         </Text>
       </div>
       {aiFallbackMessage && (
@@ -202,6 +208,7 @@ export function BulkImportPreviewModal<T extends BulkImportPreviewItem>({
               </strong>
               <Button
                 danger
+                disabled={confirming}
                 size="small"
                 type="text"
                 onClick={() => removePreviewWord(index)}
@@ -213,6 +220,7 @@ export function BulkImportPreviewModal<T extends BulkImportPreviewItem>({
               <label className="bulk-import-preview-field">
                 <span>词条</span>
                 <Input
+                  disabled={confirming}
                   aria-label={resolveFieldAriaLabel(item, index, "word")}
                   value={item.englishWord}
                   onChange={(event) =>
@@ -225,6 +233,7 @@ export function BulkImportPreviewModal<T extends BulkImportPreviewItem>({
               <label className="bulk-import-preview-field">
                 <span>音标</span>
                 <Input
+                  disabled={confirming}
                   aria-label={resolveFieldAriaLabel(item, index, "phonetic")}
                   value={item.englishPhonetic}
                   onChange={(event) =>
@@ -237,6 +246,7 @@ export function BulkImportPreviewModal<T extends BulkImportPreviewItem>({
               <label className="bulk-import-preview-field">
                 <span>中文释义</span>
                 <Input
+                  disabled={confirming}
                   aria-label={resolveFieldAriaLabel(item, index, "chinese")}
                   value={item.englishChinese}
                   onChange={(event) =>
@@ -249,6 +259,7 @@ export function BulkImportPreviewModal<T extends BulkImportPreviewItem>({
               <label className="bulk-import-preview-field">
                 <span>类型</span>
                 <Select
+                  disabled={confirming}
                   options={TYPE_OPTIONS}
                   value={item.englishType ?? 0}
                   onChange={(value) =>
@@ -259,6 +270,7 @@ export function BulkImportPreviewModal<T extends BulkImportPreviewItem>({
               <label className="bulk-import-preview-field">
                 <span>掌握程度</span>
                 <Select
+                  disabled={confirming}
                   options={levelOptions}
                   value={item.englishLevel ?? defaultLevel}
                   onChange={(value) =>
@@ -269,6 +281,7 @@ export function BulkImportPreviewModal<T extends BulkImportPreviewItem>({
               <label className="bulk-import-preview-field bulk-import-preview-field-wide">
                 <span>词性</span>
                 <Select
+                  disabled={confirming}
                   mode="multiple"
                   options={PART_SPEECH_OPTIONS}
                   value={
@@ -284,6 +297,7 @@ export function BulkImportPreviewModal<T extends BulkImportPreviewItem>({
               <label className="bulk-import-preview-field bulk-import-preview-field-full">
                 <span>备注</span>
                 <Input
+                  disabled={confirming}
                   aria-label={resolveFieldAriaLabel(item, index, "note")}
                   value={item.englishNote}
                   onChange={(event) =>
@@ -307,6 +321,9 @@ export function BulkImportPreviewModal<T extends BulkImportPreviewItem>({
 
   return (
     <Modal
+      closable={!confirming}
+      keyboard={!confirming}
+      maskClosable={!confirming}
       aria-label={ariaLabel}
       centered={centered}
       className={className}

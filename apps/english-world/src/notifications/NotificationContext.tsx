@@ -5,19 +5,18 @@ import {
   useEffect,
   useMemo,
   useRef,
-  useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
-import request, { getApiBaseUrl } from "@font/api";
+import { getApiBaseUrl } from "@font/api";
 import { Button, notification } from "antd";
 import { useAuth } from "@/contexts/AuthContext";
 import { isNativeApp } from "@/native/runtime";
 import {
-  notificationList,
-  notificationMarkAllRead,
-  notificationMarkRead,
-  notificationUnreadCount,
-} from "@/server/notification/notification";
+  createNotificationInbox,
+  emptyInbox,
+  type InboxSnapshot,
+} from "./notificationInbox";
 import type { NotificationItem } from "@/server/notification/notification.type";
 
 type SseEvent =
@@ -29,11 +28,11 @@ type SseEvent =
   | { type: "connected"; data: { userId: number } }
   | { type: "heartbeat"; data: { time: number } };
 
-type NotificationContextValue = {
-  items: NotificationItem[];
-  unreadCount: number;
-  loading: boolean;
-  centerOpen: boolean;
+type FocusSource = "layout" | "exam";
+
+type NotificationContextValue = InboxSnapshot & {
+  loadMore: () => Promise<void>;
+  setFocused: (focused: boolean, source?: FocusSource) => void;
   openCenter: () => void;
   closeCenter: () => void;
   refresh: () => Promise<void>;
@@ -46,10 +45,9 @@ const NotificationContext = createContext<NotificationContextValue | undefined>(
 );
 
 const fallbackNotificationContext: NotificationContextValue = {
-  items: [],
-  unreadCount: 0,
-  loading: false,
-  centerOpen: false,
+  ...emptyInbox,
+  loadMore: async () => undefined,
+  setFocused: () => undefined,
   openCenter: () => undefined,
   closeCenter: () => undefined,
   refresh: async () => undefined,
@@ -62,52 +60,44 @@ export function useNotifications() {
   return context ?? fallbackNotificationContext;
 }
 
+const liveKey = "english-world-live-notification";
+const urgentKey = "english-world-live-urgent";
+const signedOutInbox = createNotificationInbox();
+
 export function NotificationProvider({ children }: { children: ReactNode }) {
-  const auth = useAuth();
-  const { isAuthenticated, logout, checkAuth } = auth;
-  const [items, setItems] = useState<NotificationItem[]>([]);
-  const [unreadCount, setUnreadCount] = useState(0);
-  const [loading, setLoading] = useState(false);
-  const [centerOpen, setCenterOpen] = useState(false);
+  const { user, isAuthenticated, logout, checkAuth } = useAuth();
+  const accountId = isAuthenticated ? (user?.id ?? 0) : null;
+  const inbox = useMemo(
+    () => (accountId === null ? signedOutInbox : createNotificationInbox()),
+    [accountId],
+  );
+  const snapshot = useSyncExternalStore(inbox.subscribe, inbox.getSnapshot);
+  const focusSources = useRef(new Set<FocusSource>());
+  const logoutRef = useRef(logout);
+  useEffect(() => {
+    logoutRef.current = logout;
+  }, [logout]);
   const retryTimerRef = useRef<number | null>(null);
   const eventSourceRef = useRef<EventSource | null>(null);
   const retryCountRef = useRef(0);
   const accountRevocationHandledRef = useRef(false);
   const liveNotificationBurstRef = useRef({ count: 0, lastAt: 0 });
 
-  const refresh = useCallback(async () => {
-    if (!isAuthenticated) return;
-    setLoading(true);
-    try {
-      const [listResult, unreadResult] = await Promise.all([
-        request(notificationList({ limit: 20 })),
-        request(notificationUnreadCount()),
-      ]);
-      setItems(listResult.list);
-      setUnreadCount(unreadResult.count);
-    } finally {
-      setLoading(false);
-    }
-  }, [isAuthenticated]);
-
-  const markRead = useCallback(async (id: number) => {
-    const result = await request(notificationMarkRead({ id }));
-    setItems((current) =>
-      current.map((item) =>
-        item.id === id
-          ? { ...item, readAt: item.readAt ?? new Date().toISOString() }
-          : item,
-      ),
-    );
-    setUnreadCount(result.unreadCount);
-  }, []);
-
-  const markAllRead = useCallback(async () => {
-    const result = await request(notificationMarkAllRead());
-    const readAt = new Date().toISOString();
-    setItems((current) => current.map((item) => ({ ...item, readAt })));
-    setUnreadCount(result.unreadCount);
-  }, []);
+  const setFocused = useCallback(
+    (focused: boolean, source: FocusSource = "layout") => {
+      const sources = focusSources.current;
+      if (!focused) {
+        sources.delete(source);
+        return;
+      }
+      sources.add(source);
+      if (sources.size === 1) {
+        liveNotificationBurstRef.current = { count: 0, lastAt: 0 };
+        notification.destroy?.(liveKey);
+      }
+    },
+    [],
+  );
 
   const closeEventSource = useCallback(() => {
     eventSourceRef.current?.close();
@@ -131,30 +121,34 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       }
       notification.error({ message, description, placement: "topRight" });
       try {
-        await logout();
+        await logoutRef.current();
       } catch {
         // Redirect remains mandatory when logout cannot complete.
       } finally {
         window.location.assign("/login");
       }
     },
-    [closeEventSource, logout],
+    [closeEventSource],
   );
 
   const handleEvent = useCallback(
     async (event: SseEvent) => {
       if (event.type === "notification") {
+        if (!inbox.receive(event.data)) return;
+        const urgent = event.data.priority === "urgent";
+        const focused = focusSources.current.size > 0;
+        if (focused && !urgent) return;
         const now = Date.now();
         const burst = liveNotificationBurstRef.current;
-        burst.count = now - burst.lastAt <= 10000 ? burst.count + 1 : 1;
-        burst.lastAt = now;
-        setItems((current) => [event.data, ...current]);
-        setUnreadCount((count) => count + 1);
+        if (!urgent) {
+          burst.count = now - burst.lastAt <= 10000 ? burst.count + 1 : 1;
+          burst.lastAt = now;
+        }
         notification.open({
-          key: "english-world-live-notification",
+          key: urgent ? urgentKey : liveKey,
           message: event.data.title,
           description:
-            burst.count > 1 ? (
+            !urgent && burst.count > 1 ? (
               <div className="english-world-live-notification-content">
                 <span>{event.data.body}</span>
                 <span className="english-world-live-notification-summary">
@@ -173,19 +167,16 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
                 ? 8
                 : 4.5,
           role: event.data.priority === "urgent" ? "alert" : "status",
-          actions: (
-            <Button type="link" size="small" onClick={() => setCenterOpen(true)}>
+          actions: !focused && (
+            <Button type="link" size="small" onClick={inbox.openCenter}>
               查看通知
             </Button>
           ),
         });
       } else if (event.type === "unread-count") {
-        setUnreadCount(event.data.count);
+        inbox.setCount(event.data.count);
       } else if (event.type === "notification-withdrawn") {
-        setItems((current) =>
-          current.filter((item) => item.id !== event.data.id),
-        );
-        void refresh();
+        inbox.withdraw(event.data.id);
       } else if (event.type === "account-banned") {
         await handleAccountRevocation({
           message: "账号已被封禁",
@@ -198,40 +189,46 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         });
       }
     },
-    [handleAccountRevocation, refresh],
+    [handleAccountRevocation, inbox],
   );
 
-  const connect = useCallback(() => {
-    if (!isAuthenticated || typeof EventSource === "undefined") return;
-    closeEventSource();
-    const source = new EventSource(`${getApiBaseUrl()}/notifications/events`, {
-      withCredentials: true,
-    });
-    eventSourceRef.current = source;
-    source.onmessage = (messageEvent) => {
-      retryCountRef.current = 0;
-      try {
-        void handleEvent(JSON.parse(messageEvent.data) as SseEvent);
-      } catch (error) {
-        console.warn("Notification event parse failed", error);
-      }
-    };
-    source.onerror = () => {
+  const connect = useCallback(
+    function reconnect() {
+      if (!isAuthenticated || typeof EventSource === "undefined") return;
       closeEventSource();
-      retryCountRef.current += 1;
-      const delay = Math.min(30000, 1000 * 2 ** retryCountRef.current);
-      if (retryTimerRef.current) window.clearTimeout(retryTimerRef.current);
-      retryTimerRef.current = window.setTimeout(connect, delay);
-    };
-  }, [closeEventSource, handleEvent, isAuthenticated]);
+      const source = new EventSource(
+        `${getApiBaseUrl()}/notifications/events`,
+        {
+          withCredentials: true,
+        },
+      );
+      eventSourceRef.current = source;
+      source.onmessage = (messageEvent) => {
+        if (eventSourceRef.current !== source) return;
+        retryCountRef.current = 0;
+        try {
+          void handleEvent(JSON.parse(messageEvent.data) as SseEvent);
+        } catch (error) {
+          console.warn("Notification event parse failed", error);
+        }
+      };
+      source.onerror = () => {
+        if (eventSourceRef.current !== source) return;
+        closeEventSource();
+        retryCountRef.current += 1;
+        const delay = Math.min(30000, 1000 * 2 ** retryCountRef.current);
+        if (retryTimerRef.current) window.clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = window.setTimeout(reconnect, delay);
+      };
+    },
+    [closeEventSource, handleEvent, isAuthenticated],
+  );
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      closeEventSource();
-      setItems([]);
-      setUnreadCount(0);
-      return;
-    }
+    if (!isAuthenticated) return;
+    accountRevocationHandledRef.current = false;
+    retryCountRef.current = 0;
+    liveNotificationBurstRef.current = { count: 0, lastAt: 0 };
     if (isNativeApp()) {
       // Browser EventSource cannot use URLSession's cookie jar. Native polling
       // uses the same authenticated HTTP transport as the rest of the app.
@@ -240,7 +237,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         if (refreshing || document.visibilityState === "hidden") return;
         refreshing = true;
         try {
-          await refresh();
+          await inbox.poll();
         } catch (error) {
           if ((error as { code?: number } | null)?.code === 4001) {
             await checkAuth();
@@ -254,31 +251,37 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       const timer = window.setInterval(() => void refreshNative(), 30000);
       document.addEventListener("visibilitychange", refreshNative);
       return () => {
+        inbox.cancel();
         window.clearInterval(timer);
         document.removeEventListener("visibilitychange", refreshNative);
       };
     }
-    void refresh();
+    void inbox.refresh();
     connect();
     return () => {
+      inbox.cancel();
+      notification.destroy?.(liveKey);
+      notification.destroy?.(urgentKey);
       closeEventSource();
       if (retryTimerRef.current) window.clearTimeout(retryTimerRef.current);
     };
-  }, [checkAuth, closeEventSource, connect, isAuthenticated, refresh]);
+  }, [checkAuth, closeEventSource, connect, inbox, isAuthenticated]);
 
   const value = useMemo(
-    () => ({
-      items,
-      unreadCount,
-      loading,
-      centerOpen,
-      openCenter: () => setCenterOpen(true),
-      closeCenter: () => setCenterOpen(false),
-      refresh,
-      markRead,
-      markAllRead,
-    }),
-    [centerOpen, items, loading, markAllRead, markRead, refresh, unreadCount],
+    () =>
+      isAuthenticated
+        ? {
+            ...snapshot,
+            openCenter: inbox.openCenter,
+            closeCenter: inbox.closeCenter,
+            refresh: inbox.refresh,
+            loadMore: inbox.loadMore,
+            markRead: inbox.markRead,
+            markAllRead: inbox.markAllRead,
+            setFocused,
+          }
+        : fallbackNotificationContext,
+    [inbox, isAuthenticated, setFocused, snapshot],
   );
 
   return (

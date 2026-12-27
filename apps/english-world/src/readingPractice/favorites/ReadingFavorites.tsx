@@ -44,10 +44,8 @@ export default function ReadingFavorites({ personalPath }: { personalPath: strin
     dismissUndo();
   }
 
-  function start() {
-    const pending = visible.filter(item => !item.mastered);
-    open(pending.length ? pending : visible);
-  }
+  const pending = visible.filter(item => !item.mastered);
+  const round = pending.length ? pending : visible;
 
   const next = session ? session.ids.findIndex((id, index) =>
     index > session.index && all.some(item => item.id === id)
@@ -80,9 +78,12 @@ export default function ReadingFavorites({ personalPath }: { personalPath: strin
       ) : (
         <>
           <div className="rf-heading">
-            <h1 id="rf-title" tabIndex={-1}><StarFilled aria-hidden="true" /> 好题收藏</h1>
-            {visible.length > 0 && <button type="button" className="rf-button primary" disabled={saving} onClick={start}>
-              <RedoOutlined aria-hidden="true" /> 开始复习
+            <div>
+              <h1 id="rf-title" tabIndex={-1}><StarFilled aria-hidden="true" /> 好题收藏</h1>
+              <p className="rf-source">复习从网页插件收藏的段落题</p>
+            </div>
+            {visible.length > 0 && <button type="button" className="rf-button primary" disabled={saving} onClick={() => open(round)}>
+              <RedoOutlined aria-hidden="true" /> {pending.length ? `复习待练 ${round.length} 题` : `重做当前 ${round.length} 题`}
             </button>}
           </div>
           {removed && (
@@ -148,8 +149,16 @@ export default function ReadingFavorites({ personalPath }: { personalPath: strin
                   ) : (
                     <>
                       <h2>还没有收藏的题目</h2>
-                      <p>在阅读查词插件中完成段落练习，点题目旁的星标就能收藏。</p>
-                      <Link to={personalPath}><ArrowLeftOutlined /> 返回自主练习</Link>
+                      <p>在电脑上收藏段落题，回到这里就能用电脑或 iPad 复习。</p>
+                      <details className="rf-howto">
+                        <summary>查看电脑 Chrome 插件用法</summary>
+                        <ol>
+                          <li>在电脑 Chrome 打开英文文章，使用网页端同一账号连接「English World 阅读查词」。</li>
+                          <li>开启「本站段落练习」，把鼠标移到英文段落末尾，点击「练这段」。</li>
+                          <li>答完后，点题目旁的星标。回到本页刷新，即可重做或查看原文。</li>
+                        </ol>
+                      </details>
+                      <Link to={personalPath}><ArrowLeftOutlined /> 返回阅读出题与练习</Link>
                     </>
                   )}
                 </div>

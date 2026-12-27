@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "runId": "2026-12-26T14-37-01-948Z-fb96ca7e",
+  "featureId": "notifications/student-inbox",
+  "changeId": "2026-12-26-notification-inbox",
+  "scope": "notifications",
+  "mode": "plan",
+  "status": "incomplete",
+  "createdAt": "2026-12-26T14:37:01.973Z",
+  "report": "test-results/prd/2026-12-26T14-37-01-948Z-fb96ca7e/report.html",
+  "tests": {
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0
+  },
+  "counts": {
+    "passed": 0,
+    "failed": 0,
+    "pending": 28
+  },
+  "evidence": [
+    {
+      "path": "test-results/prd/2026-12-26T14-37-01-948Z-fb96ca7e/plan.json",
+      "sha256": "05a63772e7c909d6646327a02f94c8898882cf7c636cb1bd3f1bc2cfdf9c864f"
+    },
+    {
+      "path": "test-results/prd/2026-12-26T14-37-01-948Z-fb96ca7e/execution.json",
+      "sha256": "f1206536aa48bdfa6af51134feb7d50f8e404f490fdefec0e2e82873d3368ac2"
+    },
+    {
+      "path": "test-results/prd/2026-12-26T14-37-01-948Z-fb96ca7e/result.json",
+      "sha256": "cfeae9dfa263157fe96a13b0865c0858af70816c5b927fbbe0ddc9c72d0d8e9e"
+    },
+    {
+      "path": "test-results/prd/2026-12-26T14-37-01-948Z-fb96ca7e/analysis.json",
+      "sha256": "5816fd895169ecd707b045e8c77dbbc9f4c53250042f463e0a79347774085b9f"
+    },
+    {
+      "path": "test-results/prd/2026-12-26T14-37-01-948Z-fb96ca7e/report.html",
+      "sha256": "c1e4479ac07fa9a2dd7ef7d1012ee4ab5d406dedf62f6bea0b0abdf77751b718"
+    }
+  ]
+}

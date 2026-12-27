@@ -22,7 +22,7 @@ import { LearningPreviewPanel } from "./LearningPreviewPanel";
 import "../learning.css";
 
 export interface LearningWordScope {
-  kind: "selection" | "current_filter" | "daily";
+  kind: "selection" | "current_filter" | "daily" | "retry";
   wordIds: number[];
   count: number;
   masteryFilterLabel: string;
@@ -73,16 +73,17 @@ function LearningSetup({
   onClose,
 }: LearningSetupDrawerProps) {
   const navigate = useNavigate();
+  const pickerRef = useRef<HTMLFieldSetElement>(null);
   const [chosenModes, setChosenModes] = useState<LearningMode[]>();
-  const [excludedWordIds, setExcludedWordIds] = useState<number[]>([]);
+  const [skipped, setSkipped] = useState<Array<{ wordId: number; name: string }>>([]);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState("");
   const createIdentityRef = useRef<
     { payloadKey: string; requestUid: string } | undefined
   >(undefined);
   const requestedWordIds = useMemo(
-    () => scope.wordIds.filter((wordId) => !excludedWordIds.includes(wordId)),
-    [excludedWordIds, scope.wordIds],
+    () => scope.wordIds.filter((wordId) => !skipped.some((word) => word.wordId === wordId)),
+    [skipped, scope.wordIds],
   );
   const scopeTooLarge =
     scope.count > MAX_LEARNING_WORDS ||
@@ -128,6 +129,7 @@ function LearningSetup({
   const canCreate =
     requestedWordIds.length > 0 &&
     !scopeTooLarge &&
+    previewQuery.isSuccess &&
     preview?.wordCount === requestedWordIds.length &&
     !hasUnadaptedWords &&
     capabilitiesQuery.isSuccess &&
@@ -135,7 +137,7 @@ function LearningSetup({
     !previewQuery.isFetching &&
     !creating;
   const startLabel = selectedModes.length > 1
-    ? "开始混合记忆"
+    ? "开始组合练习"
     : selectedModes[0] === "listening" ? "开始听写" : "开始练习";
   const generatingMicroScene = creating && selectedModes.includes("micro_scene");
 
@@ -196,19 +198,19 @@ function LearningSetup({
           <strong>本次 {scope.count} 个词</strong>
           <span>{scope.masteryFilterLabel}</span>
           <span>
-            范围：{{ selection: "手动选择", current_filter: "当前筛选结果", daily: "今日推荐" }[scope.kind]}
+            范围：{{ selection: "手动选择", current_filter: "当前筛选结果", daily: "今日推荐", retry: "上轮需要再练的词" }[scope.kind]}
           </span>
-          {excludedWordIds.length > 0 ? (
+          {skipped.length > 0 ? (
             <>
-              <span>
-                已排除 {excludedWordIds.length} 个，本轮学习 {requestedWordIds.length} 个
+              <span role="status">
+                已跳过 {skipped.length} 个（{skipped.map(({ name }) => name).join("、")}），本轮练习 {requestedWordIds.length} 个
               </span>
               <Button
                 aria-label="恢复全部词条"
-                size="small"
+                disabled={creating}
                 type="link"
                 onClick={() => {
-                  setExcludedWordIds([]);
+                  setSkipped([]);
                   setCreateError("");
                 }}
               >
@@ -224,10 +226,12 @@ function LearningSetup({
 
         {capabilitiesQuery.isError && (
           <p role="alert">
-            记忆模式加载失败。<Button type="link" onClick={() => void capabilitiesQuery.refetch()}>重新加载</Button>
+            练习方式加载失败。<Button type="link" onClick={() => void capabilitiesQuery.refetch()}>重新加载</Button>
           </p>
         )}
         <LearningModePicker
+          pickerRef={pickerRef}
+          disabled={creating}
           capabilities={capabilitiesQuery.data?.modes ?? []}
           selectedModes={selectedModes}
           onChange={(modes) => {
@@ -238,12 +242,19 @@ function LearningSetup({
 
         <LearningPreviewPanel
           preview={preview}
+          mixedListening={selectedModes.length > 1 && selectedModes.includes("listening")}
           loading={previewQuery.isFetching}
           error={previewQuery.error ? previewErrorMessage(previewQuery.error) : undefined}
-          excludedWordIds={excludedWordIds}
-          onExcludeWord={(wordId) => {
-            setExcludedWordIds((current) =>
-              current.includes(wordId) ? current : [...current, wordId],
+          onChangeMode={available.some((mode) => !selectedModes.includes(mode)) ? () => {
+            const alternative = pickerRef.current?.querySelector<HTMLInputElement>("input:enabled:not(:checked)");
+            setChosenModes([]);
+            setCreateError("");
+            alternative?.focus();
+          } : undefined}
+          onRetry={() => void previewQuery.refetch()}
+          onExcludeWord={(wordId, name) => {
+            setSkipped((current) =>
+              current.some((word) => word.wordId === wordId) ? current : [...current, { wordId, name }],
             );
             setCreateError("");
           }}

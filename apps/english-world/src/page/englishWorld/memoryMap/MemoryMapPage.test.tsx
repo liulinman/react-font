@@ -173,7 +173,7 @@ describe("MemoryMapPage", () => {
     );
 
     expect(
-      screen.getByRole("heading", { name: "记忆地图" }),
+      screen.getByRole("heading", { name: "单词复习进度" }),
     ).toBeInTheDocument();
     expect(screen.queryByText("词汇关联")).not.toBeInTheDocument();
     expect(screen.queryByText("Queue")).not.toBeInTheDocument();
@@ -256,7 +256,7 @@ describe("MemoryMapPage", () => {
       screen.getByRole("button", { name: /安排间隔复查/ }),
     );
     const setup = await screen.findByRole("dialog", { name: "选择练习方式" });
-    expect(within(setup).getByText("记忆地图 · flush")).toBeInTheDocument();
+    expect(within(setup).getByText("单词复习进度 · flush")).toBeInTheDocument();
     expect(screen.getByTestId("location")).toHaveTextContent("/englishWorld/memory-map");
     await waitFor(() => expect(requestMock).toHaveBeenCalledWith(expect.objectContaining({
       url: "/learning-session/preview",
@@ -445,7 +445,7 @@ describe("MemoryMapPage", () => {
     expect(await screen.findByText(/词库还是空的/)).toBeInTheDocument();
     expect(screen.queryByLabelText("行动中心")).not.toBeInTheDocument();
     await userEvent.click(
-      screen.getByRole("button", { name: /返回单词列表/ }),
+      screen.getByRole("button", { name: /返回我的单词/ }),
     );
 
     expect(screen.getByTestId("location")).toHaveTextContent(

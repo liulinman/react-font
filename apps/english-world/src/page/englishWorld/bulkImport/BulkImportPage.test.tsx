@@ -165,6 +165,18 @@ describe("BulkImportPage", () => {
         });
       }
 
+      if (config.url === "/english/importMissingWords/preview") {
+        return Promise.resolve({
+          received: 1, normalized: 1, importable: 0,
+          skippedExisting: 1, skippedDuplicate: 0,
+          existingWords: ["preserve"], duplicateWords: [],
+          existingEntries: [{
+            id: 7, englishWord: "preserve", englishChinese: "保存",
+            englishLevel: 2, englishType: 0, englishPartSpeech: [2],
+            englishNote: "我的笔记",
+          }],
+        });
+      }
       if (config.url === "/english/importMissingWords") {
         return Promise.resolve({
           received: 1,
@@ -191,8 +203,26 @@ describe("BulkImportPage", () => {
     await user.click(screen.getByRole("button", { name: /解析预览/ }));
     await screen.findByRole("dialog");
 
-    await user.click(screen.getByRole("switch", { name: /覆盖已存在词条/ }));
-    await user.click(screen.getByRole("button", { name: /确认导入/ }));
+    const toggle = screen.getByRole("switch", { name: "更新已有词条" });
+    expect(toggle).not.toBeChecked();
+    await user.click(toggle);
+    await user.click(await screen.findByRole("button", { name: "核对变更" }));
+    const meaning = await screen.findByRole("checkbox", { name: "preserve 中文释义" });
+    expect(meaning).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "preserve 掌握程度" })).not.toBeChecked();
+    expect(screen.getByText("熟练")).toBeInTheDocument();
+    expect(screen.getByText("我的笔记")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "确认导入" })).toBeDisabled();
+    await user.click(meaning);
+    await user.click(screen.getByRole("button", { name: "返回检查" }));
+    expect(requestMock.mock.calls.some(
+      ([cfg]) => cfg.url === "/english/importMissingWords",
+    )).toBe(false);
+    await user.click(await screen.findByRole("button", { name: "核对变更" }));
+    const reopened = await screen.findByRole("checkbox", { name: "preserve 中文释义" });
+    expect(reopened).not.toBeChecked();
+    await user.click(reopened);
+    await user.click(screen.getByRole("button", { name: "确认导入" }));
 
     await waitFor(() => {
       const importCall = requestMock.mock.calls.find(
@@ -202,7 +232,10 @@ describe("BulkImportPage", () => {
         url: "/english/importMissingWords",
         method: "POST",
         data: {
-          overwriteExisting: true,
+          overwriteExisting: false,
+          selectedUpdates: [{
+            id: 7, englishWord: "preserve", fields: ["englishChinese"], englishChinese: "保存",
+          }],
           words: [
             expect.objectContaining({
               englishWord: "preserve",
@@ -213,7 +246,9 @@ describe("BulkImportPage", () => {
       });
       expect(importCall?.[0].data.words[0]).not.toHaveProperty("englishImg");
     });
-    expect(await screen.findByText("已覆盖")).toBeInTheDocument();
+    expect(await screen.findByText("已更新")).toBeInTheDocument();
+    expect(screen.getByText("我的笔记")).toBeInTheDocument();
+    expect(screen.getByText("熟练")).toBeInTheDocument();
   });
 
   it("asks before skipping existing or repeated words when overwrite is off", async () => {

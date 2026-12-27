@@ -82,7 +82,7 @@
   scrollbar-gutter: auto;
 }
 .english-world-shell .word-dictionary-page {
-  gap: 16px;
+  gap: 12px;
   min-width: 0;
   color: var(--ew-text);
 }
@@ -636,5 +636,73 @@
   }
   .word-dictionary-row > .ant-checkbox-wrapper {
     flex: 0 0 44px;
+  }
+}
+
+.word-selection-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  padding: 0 18px;
+  min-height: 36px;
+  border-bottom: 1px solid var(--ew-border);
+  color: var(--ew-text-secondary);
+  font-size: 14px;
+}
+.word-selection-summary strong {
+  color: var(--ew-accent);
+}
+.word-selection-summary .ant-btn {
+  padding-inline: 8px;
+}
+.word-selection-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 45dvh;
+  overflow: auto;
+  padding: 4px;
+}
+.word-selection-list .ant-btn,
+.word-selection-list .ant-tag {
+  max-width: 100%;
+  height: auto;
+  margin: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.word-selection-list .ant-btn {
+  min-height: 40px;
+}
+.word-selection-list .ant-btn > span:first-child {
+  min-width: 0;
+}
+.word-selection-list .ant-tag {
+  padding: 4px 10px;
+  font-size: 14px;
+}
+.word-dictionary.is-empty {
+  grid-template-columns: 1fr;
+}
+.word-dictionary.is-empty .word-dictionary-detail {
+  display: none;
+}
+.word-dictionary.is-empty .word-dictionary-index {
+  border-right: 0;
+}
+.word-dictionary-index > .ant-empty {
+  padding: clamp(32px, 10vh, 120px) 14px 32px;
+  color: var(--ew-text-secondary);
+}
+@media (any-pointer: coarse), (min-width: 700px) and (max-width: 1180px) {
+  .word-selection-summary {
+    min-height: 45px;
+  }
+  .word-selection-summary .ant-btn,
+  .word-selection-list .ant-btn,
+  .word-dictionary-selected .ant-btn {
+    min-height: 44px;
+    min-width: 44px;
   }
 }

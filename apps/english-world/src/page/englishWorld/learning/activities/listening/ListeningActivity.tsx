@@ -172,7 +172,7 @@ function ListeningQuestion({
     hints.includes("show_spelling");
 
   return (
-    <section aria-label="听力练习" className="learning-activity listening-activity">
+    <section aria-label="单词听写练习" className="learning-activity listening-activity">
       {selectedUrl ? (
         <audio
           ref={audioRef}

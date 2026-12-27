@@ -205,7 +205,7 @@ describe("english-world ToC routes", () => {
   };
 
   const expectWordLibrary = () => {
-    cy.contains("h1", "词库").should("be.visible");
+    cy.contains("h1", "我的单词").should("be.visible");
     cy.get('[aria-label="词库筛选"]').should("be.visible");
     cy.contains("resilient").should("be.visible");
     cy.contains("有复原力的").should("be.visible");
@@ -250,7 +250,7 @@ describe("english-world ToC routes", () => {
     cy.contains("h2", "账号安全").should("be.visible");
     cy.contains("button", "修改密码").should("be.visible");
 
-    cy.contains('.english-world-nav a', "词库列表").click();
+    cy.contains('.english-world-nav a', "我的单词").click();
     cy.location("pathname").should("eq", "/englishWorld/words");
     cy.wait("@wordFilter");
     expectWordLibrary();
@@ -318,15 +318,15 @@ describe("english-world ToC routes", () => {
     cy.wait("@currentUser");
     cy.wait("@wordFilter");
     expectWordLibrary();
-    cy.contains('.english-world-nav a', "数据统计").click();
+    cy.contains('.english-world-nav a', "词库统计").click();
     cy.location("pathname").should("eq", "/englishWorld/stats");
     cy.wait("@englishStats");
     expectStatsDashboard();
-    cy.contains('.english-world-nav a', "词库列表").click();
+    cy.contains('.english-world-nav a', "我的单词").click();
     cy.wait("@wordFilter");
-    cy.contains("button", "记忆地图").click();
+    cy.contains("button", "单词复习进度").click();
     cy.location("pathname").should("eq", "/englishWorld/memory-map");
-    cy.contains("h1", "记忆地图").should("be.visible");
+    cy.contains("h1", "单词复习进度").should("be.visible");
     cy.contains("弱词队列").should("be.visible");
     cy.get('[aria-label="用户菜单：tester"]').click();
     cy.contains('[role="menuitem"]', "系统设置").click();
@@ -422,11 +422,10 @@ describe("english-world ToC routes", () => {
     cy.wait("@createContextTask");
     cy.get("article.context-lab-history-item-pending").should("be.visible");
 
-    cy.then(() => {
-      completed = true;
-    });
     cy.get('[aria-label="任务 501 更多操作"]').click();
-    cy.contains('[role="menuitem"]', "刷新状态").click();
+    cy.contains('[role="menuitem"]', "刷新状态").should("be.visible").then(() => {
+      completed = true;
+    }).click();
     cy.wait("@contextHistory");
     cy.get("article.context-lab-history-item-succeeded").should("be.visible");
     cy.contains("button", "开始练习").click();
@@ -452,7 +451,7 @@ describe("english-world ToC routes", () => {
     cy.visit("/englishWorld/recite");
     cy.wait("@currentUser");
     cy.location("pathname").should("eq", "/englishWorld/ai-listening");
-    cy.contains("h1", "场景听力").should("be.visible");
+    cy.contains("h1", "选词听力填空").should("be.visible");
     cy.get("@unexpectedGeneration.all").should("have.length", 0);
   });
 });

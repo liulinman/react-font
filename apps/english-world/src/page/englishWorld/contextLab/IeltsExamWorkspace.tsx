@@ -12,6 +12,7 @@ import {
   type ExamAnnotation,
   type ExamDraft,
 } from "./ieltsExamState";
+import { useNotifications } from "@/notifications/NotificationContext";
 import "./ieltsExam.css";
 
 type Props = {
@@ -86,6 +87,13 @@ export function IeltsExamWorkspace({ task, desktop, userId, onSubmit, onExit, st
   const questions = task.questions ?? [];
   const remaining = examRemainingSeconds(draft, now);
   const started = draft.startedAt !== null;
+  const { setFocused } = useNotifications();
+  const answering = started && draft.endedAt === null && !draft.result;
+  useEffect(() => {
+    if (!answering) return;
+    setFocused(true, "exam");
+    return () => setFocused(false, "exam");
+  }, [answering, setFocused]);
   const locked =
     draft.endedAt !== null || (started && remaining === 0) || submitting;
   const answeredCount = questions.filter(
@@ -172,7 +180,9 @@ export function IeltsExamWorkspace({ task, desktop, userId, onSubmit, onExit, st
     }
   };
   const activeRef = useRef(active);
-  activeRef.current = active;
+  useEffect(() => {
+    activeRef.current = active;
+  }, [active]);
   useEffect(() => {
     if (mobilePane === "questions") {
       questionRefs.current[activeRef.current]?.scrollIntoView?.({ block: "start" });
@@ -555,7 +565,7 @@ export function IeltsExamWorkspace({ task, desktop, userId, onSubmit, onExit, st
             onClick={start}
             disabled={!questions.length || submitting}
           >
-            开始考试
+            {desktop ? `开始计时（${duration} 分钟）` : "开始考试"}
           </button>
         </section>
       ) : (

@@ -1,7 +1,8 @@
 import "../EnglishWorld.css";
 import "@/theme/desktopStudy.css";
 import { LeftOutlined } from "@ant-design/icons";
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useNotifications } from "@/notifications/NotificationContext";
 import { useLocation, useNavigate } from "react-router-dom";
 import { getReadingNavKey } from "../navigation";
 import { EnglishHeader } from "../component/EnglishHeader";
@@ -58,6 +59,13 @@ export function EnglishWorldLayout({
   const readingFocus = readingDetail && navigationPath !== location.pathname;
   const listeningFocus =
     activeKey === "ieltsListening" && !!new URLSearchParams(location.search).get("attempt");
+  const { setFocused } = useNotifications();
+  const focused = readingFocus || listeningFocus;
+  useEffect(() => {
+    setFocused(focused);
+    return () => setFocused(false);
+  }, [focused, setFocused]);
+
   const openedFromMobile =
     new URLSearchParams(location.search).get("source") === "mobile";
 

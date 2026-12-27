@@ -118,10 +118,10 @@ describe("activityRegistry", () => {
   afterEach(cleanup);
 
   it.each([
-    ["root_family", "词根词族练习", "选择与词根含义最匹配的解释"],
-    ["micro_scene", "微场景练习", "The officer looked closely at the document."],
-    ["confusion", "易混辨析练习", "affect 是动词，effect 常作名词。"],
-    ["output", "主动输出练习", "用目标词完成句子。"],
+    ["root_family", "词根与词族练习", "选择与词根含义最匹配的解释"],
+    ["micro_scene", "语境用词练习", "The officer looked closely at the document."],
+    ["confusion", "易混词辨析练习", "affect 是动词，effect 常作名词。"],
+    ["output", "看提示写词练习", "用目标词完成句子。"],
   ] as const)("renders the %s public activity instead of a placeholder", (mode, label, visibleText) => {
     render(<Renderer mode={mode} />);
 

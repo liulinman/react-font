@@ -15,7 +15,7 @@ describe('Knowledge folders',()=>{
   cy.contains('button','新建子文件夹').click();cy.get('[aria-label="文件夹名称"]').type('动词区别');cy.contains('button','保存文件夹').click();
   cy.contains('.note-folder-link','动词区别').should('be.visible');
   cy.contains('.note-folder-view','全部笔记').click();
-  cy.get('[aria-label="选择笔记 accept 与 receive 的区别"]').check();cy.contains('button','移动已选').click();
+  cy.get('[aria-label="选择笔记 accept 与 receive 的区别"]').check();cy.contains('button','移动到文件夹').click();
   cy.get('.ant-modal [aria-label="目标文件夹"]').select('词语辨析 / 动词区别');cy.contains('button','确认移动').click();
   cy.get('.ant-modal').should('not.be.visible');
   cy.contains('.note-folder-link','词语辨析').click();cy.contains('h2','accept 与 receive').should('be.visible');

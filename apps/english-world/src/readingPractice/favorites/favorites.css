@@ -179,3 +179,8 @@
   .rf-search { width: 100%; }
   .rf-filters { gap: 12px; }
 }
+.reading-favorites .rf-source { margin-top: 4px; color: var(--rf-muted); }
+.rf-howto { max-width: 440px; margin: 18px auto; }
+.rf-howto summary { color: var(--rf-primary); cursor: pointer; padding: 10px; font-weight: 600; }
+.reading-favorites .rf-howto ol { text-align: left; padding: 14px 20px 14px 36px; border-radius: 10px; background: var(--ew-surface-muted); }
+.rf-howto li + li { margin-top: 8px; }

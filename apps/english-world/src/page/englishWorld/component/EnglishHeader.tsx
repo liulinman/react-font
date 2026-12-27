@@ -1,3 +1,4 @@
+import "./EnglishHeader.css";
 import { brand } from "@/brand";
 import {
   BarChartOutlined, BookOutlined, CalendarOutlined, ClockCircleOutlined,
@@ -5,33 +6,35 @@ import {
   LineChartOutlined, MenuFoldOutlined, MenuOutlined, MenuUnfoldOutlined,
   QuestionCircleOutlined, ReadOutlined, SoundOutlined, StarOutlined,
 } from "@ant-design/icons";
-import { Drawer, Tooltip } from "antd";
+import { Drawer, Dropdown, Tooltip } from "antd";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { getPathForNav, getReadingNavKey, normalizeActiveKey, READING_NAV } from "../navigation";
+import { getPathForNav, getReadingNavKey, normalizeActiveKey } from "../navigation";
 
-type Destination = { key: string; label: string; icon: ReactNode };
+import { getEnglishWorldSectionLabel } from "../layout/englishWorldContext";
+
+type Destination = { key: string; icon: ReactNode };
 const groups: { title: string; items: Destination[] }[] = [
   { title: "", items: [
-    { key: "cockpit", label: "今天", icon: <CalendarOutlined /> },
+    { key: "cockpit", icon: <CalendarOutlined /> },
   ] },
   { title: "词库", items: [
-    { key: "words", label: "词库列表", icon: <BookOutlined /> },
-    { key: "bulkImport", label: "批量导入", icon: <CloudUploadOutlined /> },
-    { key: "overwriteStats", label: "覆盖统计", icon: <LineChartOutlined /> },
+    { key: "words", icon: <BookOutlined /> },
+    { key: "bulkImport", icon: <CloudUploadOutlined /> },
+    { key: "memoryMap", icon: <LineChartOutlined /> },
   ] },
-  { title: "阅读练习", items: [
-    { key: "readingPersonal", label: READING_NAV.readingPersonal.label, icon: <ReadOutlined /> },
-    { key: "readingExam", label: READING_NAV.readingExam.label, icon: <ClockCircleOutlined /> },
-    { key: "readingFavorites", label: READING_NAV.readingFavorites.label, icon: <StarOutlined /> },
+  { title: "阅读", items: [
+    { key: "readingPersonal", icon: <ReadOutlined /> },
+    { key: "readingExam", icon: <ClockCircleOutlined /> },
+    { key: "readingFavorites", icon: <StarOutlined /> },
   ] },
-  { title: "听力练习", items: [
-    { key: "ieltsListening", label: "雅思听力", icon: <CustomerServiceOutlined /> },
-    { key: "aiListening", label: "场景听力", icon: <SoundOutlined /> },
+  { title: "听力", items: [
+    { key: "ieltsListening", icon: <CustomerServiceOutlined /> },
+    { key: "aiListening", icon: <SoundOutlined /> },
   ] },
   { title: "学习记录", items: [
-    { key: "knowledgeNotes", label: "知识笔记", icon: <FileTextOutlined /> },
-    { key: "stats", label: "数据统计", icon: <BarChartOutlined /> },
+    { key: "knowledgeNotes", icon: <FileTextOutlined /> },
+    { key: "stats", icon: <BarChartOutlined /> },
   ] },
 ];
 
@@ -39,7 +42,8 @@ function getSelectedNavKey(activeKey: string, search: string) {
   const key = normalizeActiveKey(activeKey);
   if (key === "contextLab") return "readingPersonal";
   if (key === "readingPractices") return getReadingNavKey(new URLSearchParams(search));
-  return key === "aiWord" || key === "memoryMap" ? "words" : key;
+  if (key === "overwriteStats") return "stats";
+  return key === "aiWord" ? "words" : key;
 }
 
 type EnglishHeaderProps = {
@@ -75,7 +79,8 @@ export const EnglishHeader = ({
       {groups.map(({ title, items }) => (
         <div key={title} className="ew-nav-group" role="group" aria-label={title || "首页"}>
           {title && <div className="ew-nav-label" aria-hidden="true">{title}</div>}
-          {items.map(({ key, icon, label }) => {
+          {items.map(({ key, icon }) => {
+            const label = getEnglishWorldSectionLabel(key);
             const link = (
               <Link key={key} to={getPathForNav(key)} className="ew-nav-link"
                 aria-current={selected === key ? "page" : undefined} aria-label={label}
@@ -92,9 +97,17 @@ export const EnglishHeader = ({
         </div>
       ))}
       <div className="ew-nav-support">
-        <a href="/docs/" className="ew-nav-link" aria-label="文档中心" title="文档中心">
-          <QuestionCircleOutlined /><span className="ew-nav-copy">文档中心</span>
-        </a>
+        <Dropdown
+          trigger={["click"]}
+          placement="topLeft"
+          menu={{ items: [
+            { key: "docs", label: <a href="/docs/" target="_blank" rel="noopener noreferrer">开发文档 ↗</a> },
+          ] }}
+        >
+          <button type="button" className="ew-nav-link" aria-label="帮助" title="帮助">
+            <QuestionCircleOutlined /><span className="ew-nav-copy">帮助</span>
+          </button>
+        </Dropdown>
       </div>
     </nav>
   );
@@ -105,7 +118,7 @@ export const EnglishHeader = ({
         <button type="button" className="english-world-mobile-nav-toggle"
           aria-label="打开导航" aria-haspopup="dialog" aria-expanded={open}
           onClick={() => setDrawerLocation(location.key)}>
-          <MenuOutlined aria-hidden="true" />
+          <MenuOutlined aria-hidden="true" /><span>菜单</span>
         </button>
         <div className="english-world-brand">
           <span className="english-world-brand-mark" aria-hidden="true"><img src={brand.symbol} alt="" /></span>
@@ -116,7 +129,7 @@ export const EnglishHeader = ({
             aria-label={collapsed ? "展开侧栏" : "收起侧栏"} aria-expanded={!collapsed}
             title={collapsed ? "展开侧栏" : "收起侧栏"}
             onClick={() => onCollapsedChange?.(!collapsed)}>
-            {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+            {collapsed ? <><MenuUnfoldOutlined /><span>菜单</span></> : <MenuFoldOutlined />}
           </button>
         </div>
         {navigation(collapsed)}

@@ -31,7 +31,10 @@ test('report survives zero tests and archives analysis input without claiming pa
 test('real project selects all source specs once and closes cross-module Case dependencies', async () => {
   const root = fileURLToPath(new URL('../..', import.meta.url));
   const all = await buildPlan(root, null, true);
-  assert.equal(all.modules.length, 9);
+  const registry = JSON.parse(await readFile(resolve(root, 'docs/prd/index.json'), 'utf8'));
+  const catalog = JSON.parse(await readFile(resolve(root, 'docs/testing/suites.json'), 'utf8'));
+  assert.deepEqual(all.modules.map(m => m.id), registry.modules.map(m => m.id));
+  assert.deepEqual(all.suites.map(s => s.spec).sort(), catalog.suites.map(s => s.spec).sort());
   assert.equal(new Set(all.suites.map(s => s.spec)).size, all.suites.length);
   assert.ok(all.requirements.length > 100);
   assert.ok(all.suites.every(s => /^cypress\/(e2e|integration)\//.test(s.spec)));

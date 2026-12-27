@@ -12,7 +12,7 @@ export interface OutputActivityProps {
 export function OutputActivity({ item, draft, submitting, onDraftChange, onSubmit }: OutputActivityProps) {
   const text = draft.kind === "output" ? draft.text : "";
   return (
-    <section aria-label="主动输出练习" className="learning-activity output-activity">
+    <section aria-label="看提示写词练习" className="learning-activity output-activity">
       <p>{item.prompt}</p>
       <p className="learning-output-cue">首字母 {item.cue.firstLetter}，共 {item.cue.length} 个字母</p>
       <label>

@@ -146,7 +146,7 @@ describe("ContextLabPage", () => {
     expect(await screen.findByRole("heading", { name: "选择考试文章" })).toBeVisible();
     expect(screen.queryByRole("complementary", { name: "新建语境练习" })).not.toBeInTheDocument();
     expect(screen.queryByText("生成练习包")).not.toBeInTheDocument();
-    await user.click(await screen.findByRole("button", { name: "进入考试" }, { timeout: 5000 }));
+    await user.click(await screen.findByRole("button", { name: "设置时长" }, { timeout: 5000 }));
     expect(requestMock).toHaveBeenCalledWith(expect.objectContaining({
       url: "/context-lab/history", data: { status: "succeeded", page: 1, pageSize: 10 },
     }));
@@ -184,7 +184,7 @@ describe("ContextLabPage", () => {
     expect(screen.getAllByRole("article")).toHaveLength(2);
     expect(screen.getByRole("button", { name: "继续作答" })).toBeEnabled();
     expect(screen.getByText("已答 1 / 1 题")).toBeVisible();
-    expect(screen.getByRole("button", { name: "进入考试" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "设置时长" })).toBeEnabled();
   });
 
   it("can reach later exam materials when the first page has only micro tasks", async () => {
@@ -227,7 +227,7 @@ describe("ContextLabPage", () => {
     expect(screen.queryByRole("region", { name: "限时考试" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "返回选文" }));
     expect(await screen.findByText("还没有可用的考试文章")).toBeVisible();
-    expect(screen.getByRole("link", { name: "去自主练习" })).toHaveAttribute("href", "/englishWorld/reading-practices?mode=practice&source=personal");
+    expect(screen.getByRole("link", { name: "去生成文章" })).toHaveAttribute("href", "/englishWorld/reading-practices?mode=practice&source=personal");
     expect(screen.getByTestId("location")).not.toHaveTextContent("taskId");
   });
 
@@ -653,7 +653,7 @@ describe("ContextLabPage", () => {
       </MemoryRouter>,
     );
     const row = await screen.findByRole("article");
-    await user.click(screen.getByText("粘贴材料"));
+    await user.click(screen.getByRole("radio", { name: "粘贴文章" }).closest("label")!);
     const material = screen.getByRole("textbox", { name: "粘贴英文材料" });
     const draft = "A different passage that is not ready to send.";
     fireEvent.change(material, { target: { value: draft } });
@@ -661,7 +661,7 @@ describe("ContextLabPage", () => {
     expect(requestMock).not.toHaveBeenCalledWith(
       expect.objectContaining({ url: "/context-lab/generate-task" }),
     );
-    const source = screen.getByRole("radio", { name: "粘贴材料" });
+    const source = screen.getByRole("radio", { name: "粘贴文章" });
     expect(source).toBeChecked();
     expect(source).toHaveFocus();
     expect(screen.getByRole("textbox", { name: "粘贴英文材料" })).toHaveValue(draft);
@@ -2162,7 +2162,7 @@ describe("ContextLabPage", () => {
     render(<ContextLabPage />);
 
     await user.click(
-      await screen.findByRole("button", { name: "任务 12 更多操作" }),
+      await screen.findByLabelText("任务 12 更多操作", { selector: "button" }, { timeout: 5000 }),
     );
     await user.click(await screen.findByText("查看记录"));
     expect(
@@ -2302,7 +2302,7 @@ describe("ContextLabPage", () => {
     render(<ContextLabPage />);
 
     await user.click(
-      await screen.findByRole("button", { name: "任务 12 更多操作" }),
+      await screen.findByLabelText("任务 12 更多操作", { selector: "button" }, { timeout: 5000 }),
     );
     await user.click(await screen.findByText("查看记录"));
     await user.click(await screen.findByRole("button", { name: "查看详情" }));
@@ -3772,7 +3772,7 @@ describe("ContextLabPage", () => {
     const user = userEvent.setup();
     render(<ContextLabPage />);
 
-    await user.click(await screen.findByRole("button", { name: "开始练习" }));
+    await user.click(await screen.findByRole("button", { name: "开始练习" }, { timeout: 5000 }));
     const paragraph = await screen.findByText(
       "Urban farming improves local food supply.",
     );
@@ -3805,14 +3805,12 @@ describe("ContextLabPage", () => {
 
     await user.click(screen.getByRole("button", { name: "继续导入" }));
 
-    await waitFor(() => {
-      expect(requestMock).toHaveBeenCalledWith(
-        expect.objectContaining({
-          url: "/english/importMissingWords",
-          data: expect.objectContaining({ overwriteExisting: false }),
-        }),
-      );
-    });
+    await waitFor(() =>
+      expect(screen.queryByText("发现已有或重复词条，是否继续？")).not.toBeInTheDocument(),
+    );
+    expect(requestMock).not.toHaveBeenCalledWith(
+      expect.objectContaining({ url: "/english/importMissingWords" }),
+    );
   });
 
   it("lets marked vocabulary reuse the bulk import overwrite confirmation", async () => {
@@ -3861,6 +3859,16 @@ describe("ContextLabPage", () => {
           ],
         });
       }
+      if (config.url === "/english/importMissingWords/preview") {
+        return Promise.resolve({
+          received: 1, normalized: 1, importable: 0,
+          skippedExisting: 1, skippedDuplicate: 0,
+          existingWords: ["urban farming"], duplicateWords: [],
+          existingEntries: [{
+            id: 15, englishWord: "urban farming", englishChinese: "都市农业", englishLevel: 3,
+          }],
+        });
+      }
       if (config.url === "/english/importMissingWords") {
         return Promise.resolve({
           received: 1,
@@ -3880,7 +3888,7 @@ describe("ContextLabPage", () => {
     const user = userEvent.setup();
     render(<ContextLabPage />);
 
-    await user.click(await screen.findByRole("button", { name: "开始练习" }));
+    await user.click(await screen.findByRole("button", { name: "开始练习" }, { timeout: 5000 }));
     const paragraph = await screen.findByText(
       "Urban farming improves local food supply.",
     );
@@ -3902,19 +3910,25 @@ describe("ContextLabPage", () => {
     });
     await user.click(
       within(previewDialog).getByRole("switch", {
-        name: /覆盖已存在词条/,
+        name: "更新已有词条",
       }),
     );
     await user.click(
-      within(previewDialog).getByRole("button", { name: "确认导入" }),
+      within(previewDialog).getByRole("button", { name: "核对变更" }),
     );
+    const field = await screen.findByRole("checkbox", { name: "urban farming 中文释义" });
+    await user.click(field);
+    await user.click(screen.getByRole("button", { name: "确认导入" }));
 
     await waitFor(() => {
       expect(requestMock).toHaveBeenCalledWith({
         url: "/english/importMissingWords",
         method: "POST",
         data: {
-          overwriteExisting: true,
+          overwriteExisting: false,
+          selectedUpdates: [{
+            id: 15, englishWord: "urban farming", fields: ["englishChinese"], englishChinese: "都市农业",
+          }],
           words: [
             expect.objectContaining({
               englishWord: "urban farming",

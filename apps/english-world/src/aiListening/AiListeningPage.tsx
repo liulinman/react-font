@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 import { listeningFetch, requestUid } from "./api";
 import { playListeningAudio, stopListeningAudio } from "./audio";
 import type { Session } from "./types";
@@ -16,7 +17,17 @@ function readableExplanation(value: unknown): string {
       .join("：");
   return "暂无额外辨析";
 }
+export type ListeningLibrarySelection = {
+  userId: number;
+  names: Record<number, string>;
+};
+
 export default function AiListeningPage() {
+  const { user } = useAuth();
+  return <ListeningWorkspace key={user?.id} userId={user?.id} />;
+}
+
+function ListeningWorkspace({ userId }: { userId?: number }) {
   const [params, setParams] = useSearchParams();
   const location = useLocation();
   const [session, setSession] = useState<Session>();
@@ -36,14 +47,22 @@ export default function AiListeningPage() {
     if (session)
       stageRef.current?.scrollIntoView?.({ block: "start", behavior: "auto" });
   }, [session?.id, session?.status]);
-  const [selected, setSelected] = useState<number[]>(() => [
-    ...new Set(
-      (params.get("wordIds") || "")
-        .split(",")
-        .map(Number)
-        .filter((n) => Number.isSafeInteger(n) && n > 0),
-    ),
-  ]);
+  // A shared URL carries only IDs. Router labels are display hints for the
+  // originating account. Never use them to create or validate a session.
+  const [fromLibrary] = useState<ListeningLibrarySelection | undefined>(() =>
+    location.pathname === "/englishWorld/ai-listening"
+      ? location.state?.listeningSelection
+      : undefined,
+  );
+  const sameAccount = userId != null && fromLibrary?.userId === userId;
+  const [selected, setSelected] = useState<number[]>(() => {
+    if (fromLibrary && !sameAccount) return [];
+    const ids = (params.get("wordIds") || "")
+      .split(",")
+      .map(Number)
+      .filter((n) => Number.isSafeInteger(n) && n > 0);
+    return [...new Set(ids)];
+  });
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
@@ -273,8 +292,8 @@ export default function AiListeningPage() {
     <div className={`ai-listening${!session ? " ai-selection-view" : ""}`}>
       <header>
         <span className="ai-listening-eyebrow">LISTEN & LEARN</span>
-        <h1>场景听力</h1>
-        <p>把熟悉的单词，放进真实的对话里。</p>
+        <h1>{mobile ? "场景听力" : "选词听力填空"}</h1>
+        <p>{mobile ? "把熟悉的单词，放进真实的对话里。" : "从词库选 1–10 个单词，先复习词义和发音，再听 AI 生成的句子或对话填空。"}</p>
         <Link to={`${base}/words`}>返回词库</Link>
       </header>
       <ol className="ai-listening-steps" aria-label="学习步骤">
@@ -333,8 +352,41 @@ export default function AiListeningPage() {
             <aside className="ai-selection-basket" aria-label="本轮已选单词">
               <div className="ai-basket-heading"><h3>本轮练习</h3><span>{selected.length} / 10</span></div>
               <p className="ai-basket-help">建议每轮 4～6 词，循序渐进。</p>
-              <div className="ai-basket-start"><button className="ai-primary-button" disabled={busy || selected.length < 1 || selected.length > 10} onClick={() => void run(() => create(selected))}>{busy ? "正在校验单词…" : "开始复习"}</button><p>{selected.length >= 10 ? "已选满 10 词，可移除后更换" : selected.length ? "下一步：确认词义与发音" : "选好单词后即可开始"}</p></div>
-              {selected.length ? <><ul className="ai-basket-list">{selected.map(id => <li key={id}><div><strong>{knownWords[id]?.englishWord || `单词 #${id}`}</strong><span>{knownWords[id]?.englishChinese || "已从词库选中"}</span></div><button aria-label={`移除 ${knownWords[id]?.englishWord || `单词 #${id}`}`} disabled={busy} onClick={() => setSelected(v => v.filter(wordId => wordId !== id))}>×</button></li>)}</ul><button className="ai-text-button ai-basket-clear" disabled={busy} onClick={() => setSelected([])}>清空选择</button></> : <div className="ai-basket-empty"><span aria-hidden="true">＋</span><strong>还没有选词</strong><p>点击单词所在行，或用<br />“快速选 5 词”开始。</p></div>}
+              <div className="ai-basket-start"><button className="ai-primary-button" disabled={busy || selected.length < 1 || selected.length > 10} onClick={() => void run(() => create(selected))}>{busy ? "正在校验单词…" : mobile ? "开始复习" : "先复习单词"}</button><p>{selected.length >= 10 ? "已选满 10 词，可移除后更换" : selected.length ? "下一步：确认词义与发音" : "选好单词后即可开始"}</p></div>
+              {selected.length ? (
+                <>
+                  <ul className="ai-basket-list">
+                    {selected.map((id) => {
+                      const hint = sameAccount ? fromLibrary?.names?.[id] : undefined;
+                      const label = knownWords[id]?.englishWord ||
+                        (typeof hint === "string" && hint.trim()) || `单词 #${id}`;
+                      return (
+                        <li key={id}>
+                          <div>
+                            <strong>{label}</strong>
+                            <span>{knownWords[id]?.englishChinese || "已从词库选中"}</span>
+                          </div>
+                          <button
+                            aria-label={`移除 ${label}`}
+                            disabled={busy}
+                            onClick={() => setSelected((v) => v.filter((wordId) => wordId !== id))}
+                          >
+                            ×
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <button className="ai-text-button ai-basket-clear" disabled={busy} onClick={() => setSelected([])}>
+                    清空选择
+                  </button>
+                </>
+              ) : (
+                <div className="ai-basket-empty">
+                  <span aria-hidden="true">＋</span><strong>还没有选词</strong>
+                  <p>点击单词所在行，或用<br />“快速选 5 词”开始。</p>
+                </div>
+              )}
 
             </aside>
           </div>
@@ -492,7 +544,7 @@ export default function AiListeningPage() {
                   }
                   onClick={() => void run(() => action("ready"))}
                 >
-                  看完了，生成场景
+                  {mobile ? "看完了，生成场景" : "生成听力填空"}
                 </button>
               </div>
             </>

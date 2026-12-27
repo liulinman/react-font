@@ -1,5 +1,5 @@
-import { useMemo } from "react";
-import { Button, Empty, Image, Space, Table, Tag, Tooltip, Typography } from "antd";
+import { type ReactNode, useMemo } from "react";
+import { Button, Image, Space, Table, Tag, Tooltip, Typography } from "antd";
 import type { TableProps } from "antd";
 import {
   BookOutlined,
@@ -422,7 +422,7 @@ type WordTableProps = {
     reference: ParsedContextLabReference,
     word: WordList,
   ) => void;
-  onAdd?: () => void;
+  emptyState: ReactNode;
   page: number;
   pageSize: number;
   totalNum: number;
@@ -440,7 +440,7 @@ export function WordTable({
   onLevel,
   updatingIds,
   onReference,
-  onAdd,
+  emptyState,
   page,
   pageSize,
   totalNum,
@@ -482,6 +482,7 @@ export function WordTable({
       rowSelection={{
         columnWidth: 48,
         selectedRowKeys: selectedIds,
+        preserveSelectedRowKeys: true,
         onChange: (keys) => onSelect(keys.map((key) => Number(key))),
       }}
       expandable={{
@@ -526,15 +527,7 @@ export function WordTable({
         showTotal: (total: number) => `共 ${total} 条数据`,
         onChange: onPageChange,
       }}
-      locale={{
-        emptyText: (
-          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="词库还是空的">
-            <Button type="primary" onClick={onAdd}>
-              添加第一个单词
-            </Button>
-          </Empty>
-        ),
-      }}
+      locale={{ emptyText: emptyState }}
     />
   );
 }

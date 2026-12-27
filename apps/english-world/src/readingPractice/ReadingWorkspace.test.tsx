@@ -18,8 +18,8 @@ it("opens personal practice by default and switches to and from the IELTS exam",
   const user = userEvent.setup();
   render(<MemoryRouter initialEntries={["/englishWorld/reading-practices"]}><DesktopReading /></MemoryRouter>);
   expect(screen.queryByRole("link", { name: "老师发的题" })).not.toBeInTheDocument();
-  const personal = screen.getByRole("link", { name: "自主练习" });
-  const exam = screen.getByRole("link", { name: "雅思考试" });
+  const personal = screen.getByRole("link", { name: "阅读出题与练习" });
+  const exam = screen.getByRole("link", { name: "雅思单篇计时" });
   expect(exam.parentElement).toBe(personal.parentElement);
   expect(personal).toHaveAttribute("aria-current", "page");
   expect(await screen.findByText("工作区模式：practice")).toBeInTheDocument();
@@ -35,13 +35,13 @@ it("opens personal practice by default and switches to and from the IELTS exam",
 it("opens personal practice even when a bookmark specifies the retired source", async () => {
   render(<MemoryRouter initialEntries={["/englishWorld/reading-practices?source=assigned"]}><DesktopReading /></MemoryRouter>);
   expect(await screen.findByText("工作区模式：practice")).toBeInTheDocument();
-  expect(screen.getByRole("heading", { name: "自主练习" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "阅读出题与练习" })).toBeInTheDocument();
   expect(screen.queryByText("收到的练习")).not.toBeInTheDocument();
 });
 
 it("restores personal practice and its selected sidebar item from an existing source link", async () => {
   render(<MemoryRouter initialEntries={["/englishWorld/reading-practices?mode=practice&source=word-library&taskId=12"]}><DesktopReading /></MemoryRouter>);
-  expect(screen.getByRole("link", { name: "自主练习" })).toHaveAttribute("aria-current", "page");
+  expect(screen.getByRole("link", { name: "阅读出题与练习" })).toHaveAttribute("aria-current", "page");
   expect(await screen.findByText("工作区模式：practice")).toBeInTheDocument();
 });
 

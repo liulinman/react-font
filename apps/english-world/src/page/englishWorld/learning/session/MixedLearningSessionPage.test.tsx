@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -114,6 +114,7 @@ function renderPage() {
 describe("MixedLearningSessionPage", () => {
   beforeEach(() => {
     requestMock.mockReset();
+    vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: false, addListener: vi.fn(), removeListener: vi.fn() })));
     vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
     vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => {});
   });
@@ -122,6 +123,7 @@ describe("MixedLearningSessionPage", () => {
     cleanup();
     localStorage.clear();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it("submits a public draft with deduplicated hints and renders the authoritative completed result", async () => {
@@ -171,7 +173,8 @@ describe("MixedLearningSessionPage", () => {
     expect(screen.getByText("等级变化 1 个词")).toBeInTheDocument();
     expect(screen.getByText("result-visible-word")).toBeInTheDocument();
     expect(screen.getByText("掌握度 0 → 1")).toBeInTheDocument();
-    expect(screen.getByText("推荐方式：听音记忆")).toBeInTheDocument();
+    expect(screen.getByText("推荐方式：单词听写")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /再练这/ })).not.toBeInTheDocument();
     expect(screen.getByText("下次复习")).toBeInTheDocument();
     expect(screen.getByRole("time")).toHaveAttribute(
       "datetime",
@@ -191,6 +194,75 @@ describe("MixedLearningSessionPage", () => {
       hintTypes: ["replay_slow", "show_spelling"],
     });
     expect(localStorage.getItem("english-world.learning-draft.v1.42.opaque-item-71")).toBeNull();
+  });
+
+  it("previews only hinted and weak words, then starts a separate session without stale answers", async () => {
+    const user = userEvent.setup();
+    const result = completedSnapshot.result!;
+    const base = result.words[0];
+    const previous = {
+      ...completedSnapshot,
+      result: {
+        ...result,
+        pending: 1,
+        words: [
+          { ...base, wordId: 12, word: "detect", outcome: "independentCorrect" },
+          { ...base, wordId: 27, word: "probe", outcome: "hintedCorrect" },
+          { ...base, wordId: 5, word: "solidify", outcome: "needsWork" },
+          { ...base, wordId: 13, word: "flyby", outcome: "pending" },
+        ],
+      },
+    };
+    requestMock.mockImplementation(async ({ url, data }: { url: string; data: { sessionId?: number } }) => {
+      if (url === "/learning-session/detail") {
+        return data.sessionId === 42 ? previous : { ...activeSnapshot, sessionId: 43 };
+      }
+      if (url === "/learning-session/capabilities") {
+        return { modes: [{ mode: "listening", status: "enabled" }] };
+      }
+      if (url === "/learning-session/preview") {
+        return {
+          wordCount: 2,
+          estimatedSeconds: 70,
+          words: [27, 5].map((wordId) => ({ wordId, adaptationStatus: "adapted" })),
+        };
+      }
+      if (url === "/learning-session/create") return { sessionId: 43 };
+      throw new Error(`unexpected request: ${url}`);
+    });
+    renderPage();
+    expect(await screen.findByText("detect")).toBeVisible();
+    for (const [name, label] of [["detect", "独立答对"], ["probe", "提示后答对"], ["solidify", "仍需加强"], ["flyby", "待处理"]]) {
+      expect(screen.getByText(name).closest("li")).toHaveTextContent(label);
+    }
+
+    await user.click(screen.getByRole("button", { name: "再练这 2 个词" }));
+    expect(await screen.findByText("预计 1 分 10 秒")).toBeVisible();
+    const callsFor = (url: string) => requestMock.mock.calls.filter(([call]) => call.url === url);
+    expect(callsFor("/learning-session/preview")[0][0].data).toEqual({ wordIds: [27, 5], selectedModes: ["listening"] });
+    expect(callsFor("/learning-session/create")).toHaveLength(0);
+    await user.click(screen.getByRole("button", { name: "开始听写" }));
+    await waitFor(() => expect(callsFor("/learning-session/create")).toHaveLength(1));
+    expect(callsFor("/learning-session/create")[0][0].data.wordIds).toEqual([27, 5]);
+    expect(await screen.findByRole("textbox", { name: "输入听到的单词" })).toBeVisible();
+    expect(screen.queryByText("probe")).not.toBeInTheDocument();
+  });
+
+  it("offers no retry when all words were independently correct", async () => {
+    const result = completedSnapshot.result!;
+    requestMock.mockResolvedValue({
+      ...completedSnapshot,
+      result: {
+        ...result,
+        completedWords: 1,
+        hintedCorrect: 0,
+        needsWork: 0,
+        words: [{ ...result.words[0], outcome: "independentCorrect" }],
+      },
+    });
+    renderPage();
+    expect(await screen.findByText("result-visible-word")).toBeVisible();
+    expect(screen.queryByRole("button", { name: /再练这/ })).not.toBeInTheDocument();
   });
 
   it("submits the output draft unchanged with its output answer kind", async () => {

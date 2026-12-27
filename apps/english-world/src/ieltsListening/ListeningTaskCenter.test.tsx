@@ -47,7 +47,7 @@ function open(tasks: ListeningTask[], compact = false) {
       </MemoryRouter>
     </ConfigProvider>,
   );
-  const trigger = screen.getByRole("button", { name: /^任务中心/ });
+  const trigger = screen.getByRole("button", { name: compact ? /^任务中心/ : /^雅思听力生成进度/ });
   fireEvent.click(trigger);
   return trigger;
 }

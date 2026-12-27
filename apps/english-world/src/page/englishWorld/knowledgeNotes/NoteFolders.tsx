@@ -27,7 +27,7 @@ export function FolderSelect({ folders, value, onChange, exclude, rootLabel = '�
   </select>;
 }
 type Action = { kind: 'create' | 'edit' | 'delete'; folder?: NoteFolder } | { kind: 'move' };
-export function NoteFolders({ current, onChoose, selected, onMoved }: { current?: number | 'unfiled'; onChoose: (id?: number | 'unfiled') => void; selected: KnowledgeNote[]; onMoved: () => void }) {
+export function NoteFolders({ current, onChoose, selected, onMoved, moveOnly = false }: { moveOnly?: boolean; current?: number | 'unfiled'; onChoose: (id?: number | 'unfiled') => void; selected: KnowledgeNote[]; onMoved: () => void }) {
   const query = useFolders(); const folders = query.data?.list ?? [];
   const { user } = useAuth(); const client = useQueryClient();
   const [action, setAction] = useState<Action | null>(null);
@@ -64,13 +64,17 @@ export function NoteFolders({ current, onChoose, selected, onMoved }: { current?
       </div>;
     });
   }
-  return <aside className="note-folders" aria-label="笔记文件夹">
+  return <>
+    {!moveOnly && <aside className="note-folders" aria-label="笔记文件夹">
     <div className="note-folders-heading"><strong>我的文件夹</strong><button aria-label="新建文件夹" disabled={!query.data} onClick={() => open({ kind: 'create' })}><PlusOutlined /></button></div>
     <button className={`note-folder-view${current === undefined ? ' is-current' : ''}`} onClick={() => onChoose()}>全部笔记 <small>{query.data?.total ?? '—'}</small></button>
     <button className={`note-folder-view${current === 'unfiled' ? ' is-current' : ''}`} onClick={() => onChoose('unfiled')}>未归档 <small>{query.data?.unfiled ?? '—'}</small></button>
     {query.isPending ? <p role="status">正在加载文件夹…</p> : query.isError ? <div role="alert"><p>文件夹加载失败</p><button onClick={() => void query.refetch()}>重试</button></div> : <><div className="note-folder-tree">{branch(null)}</div>{!folders.length && <p className="knowledge-muted">创建文件夹，按自己的习惯整理笔记。</p>}</>}
     <button className="note-folder-create" disabled={!query.data} onClick={() => open({ kind: 'create' })}><PlusOutlined /> 新建{typeof current === 'number' ? '子' : ''}文件夹</button>
-    {!!selected.length && <button className="knowledge-primary note-move-selected" disabled={!query.data} onClick={() => open({ kind: 'move' })}>移动已选 {selected.length} 条笔记</button>}
+    </aside>}
+    {moveOnly && !!selected.length && (query.isError
+      ? <button onClick={() => void query.refetch()}>重新加载文件夹</button>
+      : <button type="button" className="note-move-direct" disabled={!query.data} onClick={() => open({ kind: 'move' })}>移动到文件夹（{selected.length}）</button>)}
     <Modal open={!!action} title={action?.kind === 'move' ? '移动笔记' : action?.kind === 'delete' ? '删除文件夹' : action?.kind === 'edit' ? '管理文件夹' : '新建文件夹'} onCancel={() => { if (!busy) setAction(null); }} onOk={() => void save()} confirmLoading={busy} okText={action?.kind === 'delete' ? '删除文件夹，保留笔记' : action?.kind === 'move' ? '确认移动' : '保存文件夹'} cancelText="取消" closable={!busy} maskClosable={!busy} keyboard={!busy} cancelButtonProps={{ disabled: busy }} okButtonProps={{ danger: action?.kind === 'delete', disabled: !query.data || ((action?.kind === 'create' || action?.kind === 'edit') && !name.trim()) }}>
       <div className="note-folder-form">
         {error && <p role="alert" className="knowledge-error">{error}</p>}
@@ -81,5 +85,5 @@ export function NoteFolders({ current, onChoose, selected, onMoved }: { current?
         </>}
       </div>
     </Modal>
-  </aside>;
+  </>;
 }

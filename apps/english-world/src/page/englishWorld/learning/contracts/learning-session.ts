@@ -57,6 +57,8 @@ export interface LearningPlanPreviewV1 {
   modeCapabilities: LearningModeCapabilityV1[];
   words: Array<{
     wordId: number;
+    /** Only present for words excluded from all selected modes. */
+    word?: string;
     sourceOrder: number;
     primaryMode?: LearningMode;
     eligibleModes: LearningMode[];
@@ -102,6 +104,8 @@ export interface LearningSessionDetailV1 {
   result?: LearningSessionResultV1;
 }
 
+export type LearningWordOutcome = "independentCorrect" | "hintedCorrect" | "needsWork" | "pending";
+
 export interface LearningSessionResultV1 {
   completedWords: number;
   elapsedSeconds: number;
@@ -113,6 +117,8 @@ export interface LearningSessionResultV1 {
   words: Array<{
     wordId: number;
     word: string;
+    /** Older servers only provide the rollup. */
+    outcome?: LearningWordOutcome;
     originalLevel: 0 | 1 | 2 | 3;
     systemLevel: 0 | 1 | 2 | 3;
     manualLevel: 0 | 1 | 2 | 3 | null;

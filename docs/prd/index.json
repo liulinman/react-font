@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-23",
+  "updated": "2026-12-26",
   "purpose": "需求来源索引；不是已实现功能或自动化覆盖承诺",
   "modules": [
     {
@@ -156,7 +156,9 @@
       "name": "通知与公告",
       "entry": "notifications/prd.md",
       "baselineStatus": "partial",
-      "primaryFeatures": [],
+      "primaryFeatures": [
+        "student-inbox"
+      ],
       "relatedFeatures": [
         "add-recipients"
       ],
@@ -367,7 +369,7 @@
     },
     {
       "id": "desktop-learning-nav",
-      "title": "个人学习 Web 功能与导航（电脑和 iPad）",
+      "title": "个人学习 Web 导航、选词与复习（电脑和 iPad）",
       "primaryModule": "settings",
       "relatedModules": [
         "review",
@@ -531,6 +533,13 @@
       ],
       "prd": "vocabulary/features/word-statistics/prd.md",
       "status": "draft"
+    },
+    {
+      "id": "student-inbox",
+      "title": "个人学习消息通知",
+      "primaryModule": "notifications",
+      "relatedModules": [],
+      "prd": "notifications/features/student-inbox/prd.md"
     }
   ]
 }

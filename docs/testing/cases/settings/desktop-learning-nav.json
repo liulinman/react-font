@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "featureId": "settings/desktop-learning-nav",
-  "sourceHash": "fd3f7ec7c4852afd3752f74bffe47c908f831753dccf551935bedbeb0ed41e3d",
+  "sourceHash": "e9d4696eb2cfa4e1b40cd1c9cc6cc16d0be37eab5057854c3c2307b78c97628d",
   "cases": [
     {
       "id": "settings/desktop-learning-nav/CASE-01",
@@ -17,7 +17,7 @@
         "隔离浏览器和合成账号，API 返回受控的测试数据。"
       ],
       "steps": [
-        "从精读详情链接进入自主练习，转到考试，再打开好题收藏并刷新，最后进入旧手册地址。"
+        "从精读详情链接进入阅读出题与练习，转到考试，再打开好题收藏并刷新，最后进入旧手册地址。"
       ],
       "expectedResults": [
         "无精读与手册请求。收藏页独立选中，考试不展示生成表单。手册转词库。"
@@ -120,10 +120,10 @@
         "隔离浏览器和合成账号，API 返回受控的测试数据。"
       ],
       "steps": [
-        "从自主练习切换到考试并选择文章。"
+        "从阅读出题与练习切换到考试并选择文章。"
       ],
       "expectedResults": [
-        "生成按钮只出现在自主练习，考试入口可直接选文。"
+        "生成按钮只出现在阅读出题与练习，考试入口可直接选文。"
       ],
       "cleanup": "销毁测试页面及会话。",
       "bindings": [
@@ -133,6 +133,268 @@
         }
       ],
       "reviewNote": "仅验证所列客户端行为，服务端拒绝旧模型及跨账号隔离另行验证。"
+    },
+    {
+      "id": "settings/desktop-learning-nav/CASE-06",
+      "title": "跨搜索选词",
+      "status": "ready",
+      "requirementIds": [
+        "settings/desktop-learning-nav/AC-15"
+      ],
+      "preconditions": [
+        "模拟数据验证展示。真实接口用例通过隔离环境重置合成账号，写入 hillslope、upslope、downslope。"
+      ],
+      "steps": [
+        "搜索并依次勾选三个词，旋转后查看并清空。",
+        "在真实词库依次搜索三个词，切到 820 像素宽度，查看清单并清空。"
+      ],
+      "expectedResults": [
+        "选词预览有三个词，清空后练习不可用。",
+        "三个实际词名均可见，清空后练习入口禁用。"
+      ],
+      "cleanup": "由隔离测试环境回收本次数据库。",
+      "bindings": [
+        {
+          "suite": "desktop-learning-nav",
+          "title": "Web learning navigation > keeps separate search selections and clears them only on demand"
+        },
+        {
+          "suite": "personal-web-words",
+          "title": "Personal Web word library > retains three named words from separate searches until cleared"
+        }
+      ],
+      "reviewNote": "隔离库验证实际搜索和清空，分页、视图切换及批量范围另有前端组件测试。"
+    },
+    {
+      "id": "settings/desktop-learning-nav/CASE-07",
+      "title": "导入旧词保护",
+      "status": "ready",
+      "requirementIds": [
+        "settings/desktop-learning-nav/AC-16"
+      ],
+      "preconditions": [
+        "模拟数据验证展示。真实接口用例通过隔离环境重置合成账号，写入 hillslope、upslope、downslope。"
+      ],
+      "steps": [
+        "在 iPad 上预览已有词，取消后重新打开，只确认释义差异。",
+        "关闭 AI 补全。预览 hillslope，返回后查库，再次核对并仅修改中文释义，重新查询词条。"
+      ],
+      "expectedResults": [
+        "重开不保留勾选，提交只更新所选字段，保留原掌握度。",
+        "返回时无变更，确认后仅释义变化，原笔记、掌握程度和词性保留。"
+      ],
+      "cleanup": "由隔离测试环境回收本次数据库。",
+      "bindings": [
+        {
+          "suite": "bulk-import-conflict-confirm",
+          "title": "bulk import conflict confirmation > reviews existing values before selectively updating a word on iPad"
+        },
+        {
+          "suite": "personal-web-words",
+          "title": "Personal Web word library > cancels without changes then updates only the selected meaning"
+        }
+      ],
+      "reviewNote": "两个脚本分别验证浏览器模拟和隔离库实测。阅读标记词另有前端组件测试，未按真实数据库全路径验收。"
+    },
+    {
+      "id": "settings/desktop-learning-nav/CASE-08",
+      "title": "从词库听写",
+      "status": "ready",
+      "requirementIds": [
+        "settings/desktop-learning-nav/AC-17"
+      ],
+      "preconditions": [
+        "隔离浏览器，合成账号与受控接口响应。"
+      ],
+      "steps": [
+        "在词库选词，进入默认单词听写后确认。"
+      ],
+      "expectedResults": [
+        "听写预览不自动开始，确认后才能答题。"
+      ],
+      "cleanup": "释放页面和测试会话。",
+      "bindings": [
+        {
+          "suite": "learning-listening-session",
+          "title": "listening learning session > completes a selected-word listening journey with refresh and idempotent retry"
+        }
+      ],
+      "reviewNote": "仅核对 Web 行为。模拟接口不能证明服务端写入、判题结果或语音质量。"
+    },
+    {
+      "id": "settings/desktop-learning-nav/CASE-09",
+      "title": "按结果重练",
+      "status": "ready",
+      "requirementIds": [
+        "settings/desktop-learning-nav/AC-18"
+      ],
+      "preconditions": [
+        "隔离浏览器，合成账号与受控接口响应。"
+      ],
+      "steps": [
+        "进入包含四类结果的会话，点击重练。"
+      ],
+      "expectedResults": [
+        "仅提示后答对和仍需加强的词进入预览。"
+      ],
+      "cleanup": "释放页面和测试会话。",
+      "bindings": [
+        {
+          "suite": "learning-listening-session",
+          "title": "listening learning session > retries only hinted or weak words and restores a named word without audio"
+        }
+      ],
+      "reviewNote": "仅核对 Web 行为。模拟接口不能证明服务端写入、判题结果或语音质量。"
+    },
+    {
+      "id": "settings/desktop-learning-nav/CASE-10",
+      "title": "续答与重新练习",
+      "status": "ready",
+      "requirementIds": [
+        "settings/desktop-learning-nav/AC-19"
+      ],
+      "preconditions": [
+        "隔离浏览器，合成账号与受控接口响应。"
+      ],
+      "steps": [
+        "有未交卷听力时取消新建，再从列表续答。"
+      ],
+      "expectedResults": [
+        "进入原记录，不向创建接口发请求。"
+      ],
+      "cleanup": "释放页面和测试会话。",
+      "bindings": [
+        {
+          "suite": "desktop-learning-nav",
+          "title": "Web learning navigation > resumes the same listening attempt from the row and confirms a restart"
+        }
+      ],
+      "reviewNote": "仅核对 Web 行为。模拟接口不能证明服务端写入、判题结果或语音质量。"
+    },
+    {
+      "id": "settings/desktop-learning-nav/CASE-11",
+      "title": "阅读选词与难度",
+      "status": "ready",
+      "requirementIds": [
+        "settings/desktop-learning-nav/AC-20"
+      ],
+      "preconditions": [
+        "隔离浏览器，合成账号与受控接口响应。"
+      ],
+      "steps": [
+        "切换雅思核心和个人随机，提交生成并检查请求，再切到粘贴。"
+      ],
+      "expectedResults": [
+        "随机请求范围为 random，目标难度独立，粘贴时隐藏抽词数。"
+      ],
+      "cleanup": "释放页面和测试会话。",
+      "bindings": [
+        {
+          "suite": "desktop-learning-nav",
+          "title": "Web learning navigation > distinguishes personal random words from core words and pasted articles"
+        }
+      ],
+      "reviewNote": "仅核对 Web 行为。模拟接口不能证明服务端写入、判题结果或语音质量。"
+    },
+    {
+      "id": "settings/desktop-learning-nav/CASE-12",
+      "title": "单篇阅读计时",
+      "status": "ready",
+      "requirementIds": [
+        "settings/desktop-learning-nav/AC-21"
+      ],
+      "preconditions": [
+        "隔离浏览器，合成账号与受控接口响应。"
+      ],
+      "steps": [
+        "从已有合格文章进入计时，确认时长与续答。"
+      ],
+      "expectedResults": [
+        "普通阅读显示出题，单篇计时入口可选文，设置时长后才计时。"
+      ],
+      "cleanup": "释放页面和测试会话。",
+      "bindings": [
+        {
+          "suite": "context-lab-ielts-exam",
+          "title": "Context Lab IELTS exam > keeps generation in practice and switches to an independent exam library"
+        }
+      ],
+      "reviewNote": "仅核对 Web 行为。模拟接口不能证明服务端写入、判题结果或语音质量。"
+    },
+    {
+      "id": "settings/desktop-learning-nav/CASE-13",
+      "title": "缺音频可恢复",
+      "status": "ready",
+      "requirementIds": [
+        "settings/desktop-learning-nav/AC-22"
+      ],
+      "preconditions": [
+        "隔离浏览器，合成账号与受控接口响应。"
+      ],
+      "steps": [
+        "在听写预览查看无音频词并跳过，再恢复。"
+      ],
+      "expectedResults": [
+        "显示不可用词名，跳过不修改词库。"
+      ],
+      "cleanup": "释放页面和测试会话。",
+      "bindings": [
+        {
+          "suite": "learning-listening-session",
+          "title": "listening learning session > retries only hinted or weak words and restores a named word without audio"
+        }
+      ],
+      "reviewNote": "仅核对 Web 行为。模拟接口不能证明服务端写入、判题结果或语音质量。"
+    },
+    {
+      "id": "settings/desktop-learning-nav/CASE-14",
+      "title": "收藏引导与数量",
+      "status": "ready",
+      "requirementIds": [
+        "settings/desktop-learning-nav/AC-23"
+      ],
+      "preconditions": [
+        "隔离浏览器，合成账号与受控接口响应。"
+      ],
+      "steps": [
+        "打开空页指引，查看三题中两题待练的列表，再切到已掌握。"
+      ],
+      "expectedResults": [
+        "列表显示复习两题，筛选后重做一题。"
+      ],
+      "cleanup": "释放页面和测试会话。",
+      "bindings": [
+        {
+          "suite": "desktop-learning-nav",
+          "title": "Web learning navigation > shows how to collect a question and counts only the pending round"
+        }
+      ],
+      "reviewNote": "仅核对 Web 行为。模拟接口不能证明服务端写入、判题结果或语音质量。"
+    },
+    {
+      "id": "settings/desktop-learning-nav/CASE-15",
+      "title": "导航及平板偏好",
+      "status": "ready",
+      "requirementIds": [
+        "settings/desktop-learning-nav/AC-24"
+      ],
+      "preconditions": [
+        "隔离浏览器，合成账号与受控接口响应。"
+      ],
+      "steps": [
+        "在横竖屏之间切换，打开导航并切换页面。"
+      ],
+      "expectedResults": [
+        "文字导航可用，偏好和当前页保留。笔记移动和统计入口另作浏览器检查。"
+      ],
+      "cleanup": "释放页面和测试会话。",
+      "bindings": [
+        {
+          "suite": "desktop-learning-nav",
+          "title": "Web learning navigation > preserves the current page and explicit sidebar preference through tablet rotation"
+        }
+      ],
+      "reviewNote": "仅核对 Web 行为。模拟接口不能证明服务端写入、判题结果或语音质量。"
     }
   ]
 }

@@ -31,7 +31,7 @@ describe("OverwriteStatsPage", () => {
     requestMock.mockReset();
   });
 
-  it("loads overwritten words ordered by encounter frequency", async () => {
+  it("loads overwritten words ordered by update count", async () => {
     requestMock.mockResolvedValue({
       page: 1,
       pageSize: 10,
@@ -72,8 +72,8 @@ describe("OverwriteStatsPage", () => {
     });
 
     expect(await screen.findByText("preserve")).toBeInTheDocument();
-    expect(screen.getByText("覆盖 3 次")).toBeInTheDocument();
-    expect(screen.getByText("高频覆盖词")).toBeInTheDocument();
+    expect(screen.getByText("更新 3 次")).toBeInTheDocument();
+    expect(screen.getByText("按更新次数排序")).toBeInTheDocument();
     expect(screen.getByText("mitigate")).toBeInTheDocument();
   });
 });

@@ -139,12 +139,12 @@ describe("LearningSetupDrawer", () => {
     expect(screen.getByRole("dialog", { name: "选择练习方式" })).toBeVisible();
     expect(screen.getByText("本次 2 个词")).toBeInTheDocument();
     expect(screen.getByText("已选词条（不限掌握程度）")).toBeInTheDocument();
-    const listeningMode = screen.getByRole("checkbox", { name: "听音记忆" });
+    const listeningMode = screen.getByRole("checkbox", { name: "单词听写" });
     await waitFor(() => expect(listeningMode).toBeChecked());
-    expect(screen.getByRole("checkbox", { name: "词根词族" })).toBeDisabled();
-    expect(screen.getByRole("checkbox", { name: "微场景" })).toBeDisabled();
-    expect(screen.getByRole("checkbox", { name: "易混辨析" })).toBeDisabled();
-    expect(screen.getByRole("checkbox", { name: "主动输出" })).toBeDisabled();
+    expect(screen.getByRole("checkbox", { name: "词根与词族" })).toBeDisabled();
+    expect(screen.getByRole("checkbox", { name: "语境用词" })).toBeDisabled();
+    expect(screen.getByRole("checkbox", { name: "易混词辨析" })).toBeDisabled();
+    expect(screen.getByRole("checkbox", { name: "看提示写词" })).toBeDisabled();
     await waitFor(() => expect(listeningMode).toBeEnabled());
     expect(screen.queryByText(/LEARNING_MODE_COMING_SOON/)).not.toBeInTheDocument();
     expect(await screen.findByText("预计 1 分 10 秒")).toBeInTheDocument();
@@ -188,11 +188,11 @@ describe("LearningSetupDrawer", () => {
     });
     renderDrawer();
 
-    const root = await screen.findByRole("checkbox", { name: "词根词族" });
-    const micro = screen.getByRole("checkbox", { name: "微场景" });
-    const confusion = screen.getByRole("checkbox", { name: "易混辨析" });
-    const listening = screen.getByRole("checkbox", { name: "听音记忆" });
-    const output = screen.getByRole("checkbox", { name: "主动输出" });
+    const root = await screen.findByRole("checkbox", { name: "词根与词族" });
+    const micro = screen.getByRole("checkbox", { name: "语境用词" });
+    const confusion = screen.getByRole("checkbox", { name: "易混词辨析" });
+    const listening = screen.getByRole("checkbox", { name: "单词听写" });
+    const output = screen.getByRole("checkbox", { name: "看提示写词" });
     await waitFor(() => {
       expect(micro).not.toBeChecked();
       expect(listening).toBeChecked();
@@ -202,8 +202,8 @@ describe("LearningSetupDrawer", () => {
     await user.click(root);
     await user.click(confusion);
     await user.click(output);
-    await waitFor(() => expect(screen.getByRole("button", { name: "开始混合记忆" })).toBeEnabled());
-    await user.click(screen.getByRole("button", { name: "开始混合记忆" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "开始组合练习" })).toBeEnabled());
+    await user.click(screen.getByRole("button", { name: "开始组合练习" }));
 
     let createCall: { data?: { selectedModes: string[] } } | undefined;
     await waitFor(() => {
@@ -213,31 +213,72 @@ describe("LearningSetupDrawer", () => {
       expect(createCall).toBeDefined();
     });
     expect(createCall!.data?.selectedModes).toEqual([
+      "listening",
       "root_family",
       "micro_scene",
       "confusion",
-      "listening",
       "output",
     ]);
   });
 
-  it("keeps the selected total visible and lets the learner restore excluded words", async () => {
+  it.each([
+    [1, "1 个词暂无可用发音，仅跳过对应的听写，其他练习照常进行。"],
+    [2, "2 个词都暂无可用发音，本轮不含听写，其他练习照常进行。"],
+  ] as const)("warns without revealing or dropping words in a mixed round with %i missing recordings", async (count, message) => {
+    const user = userEvent.setup();
+    requestMock.mockImplementation(async ({ url, data }) => {
+      if (url === "/learning-session/capabilities") {
+        return { modes: [{ mode: "listening", status: "enabled" }, { mode: "output", status: "enabled" }] };
+      }
+      if (url === "/learning-session/preview") {
+        const preview = adaptedPreview(data.wordIds);
+        const canWrite = data.selectedModes.includes("output");
+        return {
+          ...preview,
+          words: preview.words.map((word, index) => index < count ? {
+            ...word,
+            word: "never-display-an-adapted-answer",
+            audioEligibility: "ineligible",
+            eligibleModes: canWrite ? ["output"] : [],
+            adaptationStatus: canWrite ? "adapted" : "unadapted",
+          } : word),
+        };
+      }
+      throw new Error(`unexpected request: ${url}`);
+    });
+    renderDrawer();
+    const output = screen.getByRole("checkbox", { name: "看提示写词" });
+    await waitFor(() => expect(output).toBeEnabled());
+    await user.click(output);
+    expect(await screen.findByText(message)).toBeVisible();
+    expect(screen.queryByText(/全部词条已通过预览/)).not.toBeInTheDocument();
+    expect(screen.queryByText("never-display-an-adapted-answer")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "开始组合练习" })).toBeEnabled();
+    await user.click(screen.getByRole("checkbox", { name: "单词听写" }));
+    expect(await screen.findByText(/全部词条已通过预览/)).toBeVisible();
+    expect(screen.queryByText(message)).not.toBeInTheDocument();
+    expect(requestMock.mock.calls.at(-1)?.[0].data).toEqual({ wordIds: [7, 9], selectedModes: ["output"] });
+  });
+
+  it("offers another mode instead of skipping every unavailable word", async () => {
     const user = userEvent.setup();
     requestMock.mockImplementation(async (descriptor: { url: string; data?: unknown }) => {
       if (descriptor.url === "/learning-session/capabilities") {
-        return { modes: [{ mode: "listening", status: "enabled" }] };
+        return { modes: [{ mode: "listening", status: "enabled" }, { mode: "output", status: "enabled" }] };
       }
       if (descriptor.url === "/learning-session/preview") {
-        const wordIds = (descriptor.data as { wordIds: number[] }).wordIds;
+        const { wordIds, selectedModes } = descriptor.data as { wordIds: number[]; selectedModes: string[] };
+        if (selectedModes.includes("output")) return adaptedPreview(wordIds);
         return {
           ...adaptedPreview(wordIds),
           words: adaptedPreview(wordIds).words.map((word) => ({
             ...word,
+            word: word.wordId === 7 ? "detect" : "probe",
             primaryMode: undefined,
             eligibleModes: [],
             adaptationStatus: "unadapted" as const,
             audioEligibility: "ineligible" as const,
-            reason: "缺少可用音频",
+            reason: "LEARNING_SELECTED_MODES_UNAVAILABLE",
           })),
         };
       }
@@ -245,15 +286,18 @@ describe("LearningSetupDrawer", () => {
     });
     renderDrawer();
 
-    await user.click(await screen.findByRole("checkbox", { name: "排除词条 7" }, { timeout: 5000 }));
-    await user.click(await screen.findByRole("checkbox", { name: "排除词条 9" }));
+    expect(await screen.findByText("detect")).toBeVisible();
+    expect(screen.getByText("probe")).toBeVisible();
+    expect(screen.queryByRole("button", { name: /跳过/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "开始听写" })).toBeDisabled();
 
-    expect(screen.getByText("本次 2 个词")).toBeInTheDocument();
-    expect(screen.getByText("已排除 2 个，本轮学习 0 个")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "恢复全部词条" }));
-
-    expect(await screen.findByRole("checkbox", { name: "排除词条 7" })).toBeVisible();
-    expect(screen.getByText("本次 2 个词")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "换种练法" }));
+    const output = screen.getByRole("checkbox", { name: "看提示写词" });
+    expect(output).toHaveFocus();
+    await user.click(output);
+    expect(await screen.findByText("预计 1 分 10 秒")).toBeVisible();
+    expect(screen.getByRole("button", { name: "开始练习" })).toBeEnabled();
+    expect(requestMock.mock.calls.at(-1)?.[0].data).toEqual({ wordIds: [7, 9], selectedModes: ["output"] });
   });
 
   it("keeps create disabled until each unadapted word is explicitly excluded and re-previewed", async () => {
@@ -271,11 +315,12 @@ describe("LearningSetupDrawer", () => {
               word.wordId === 9
                 ? {
                     ...word,
+                    word: "probe",
                     primaryMode: undefined,
                     eligibleModes: [],
                     adaptationStatus: "unadapted" as const,
                     audioEligibility: "ineligible" as const,
-                    reason: "缺少可用音频",
+                    reason: "LEARNING_SELECTED_MODES_UNAVAILABLE",
                   }
                 : word,
             ),
@@ -288,10 +333,13 @@ describe("LearningSetupDrawer", () => {
     renderDrawer();
 
     const createButton = await screen.findByRole("button", { name: "开始听写" });
-    expect(await screen.findByText("词条 #9：缺少可用音频")).toBeInTheDocument();
+    expect(await screen.findByText("probe")).toBeVisible();
+    expect(screen.getByRole("alert")).toHaveTextContent("暂无可用发音");
+    expect(screen.getByRole("alert")).toHaveTextContent("不会删除");
+    expect(screen.queryByText(/词条 #9/)).not.toBeInTheDocument();
     expect(createButton).toBeDisabled();
 
-    await user.click(screen.getByRole("checkbox", { name: "排除词条 9" }));
+    await user.click(screen.getByRole("button", { name: "跳过 probe，练剩下 1 个词" }));
     await waitFor(() => expect(createButton).toBeEnabled());
     const previewCalls = requestMock.mock.calls.filter(
       ([descriptor]) => descriptor.url === "/learning-session/preview",
@@ -300,6 +348,12 @@ describe("LearningSetupDrawer", () => {
       wordIds: [7],
       selectedModes: ["listening"],
     });
+    expect(screen.getByText("本次 2 个词")).toBeVisible();
+    expect(screen.getByText("已跳过 1 个（probe），本轮练习 1 个")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "恢复全部词条" }));
+    expect(await screen.findByText("probe")).toBeVisible();
+    expect(createButton).toBeDisabled();
+    expect(requestMock.mock.calls.at(-1)?.[0].data.wordIds).toEqual([7, 9]);
   });
 
   it("reuses the create request UID for a retry of the unchanged payload", async () => {

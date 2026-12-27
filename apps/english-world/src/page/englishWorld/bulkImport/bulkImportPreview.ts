@@ -56,7 +56,7 @@ export function getBulkImportStatus(
 export function getBulkImportMessage(result: ImportMissingWordsResult) {
   const updated = result.updated ?? 0;
   if (result.inserted > 0 || updated > 0) {
-    return `已导入 ${result.inserted} 个词条，覆盖 ${updated} 个已存在词条，跳过 ${
+    return `已导入 ${result.inserted} 个词条，更新 ${updated} 个已有词条，跳过 ${
       result.skippedExisting + result.skippedDuplicate
     } 个已有/重复词`;
   }

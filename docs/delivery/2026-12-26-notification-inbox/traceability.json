@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "featureId": "notifications/student-inbox",
+  "links": [
+    {
+      "requirementIds": [
+        "notifications/student-inbox/FR-01",
+        "notifications/student-inbox/AC-01"
+      ],
+      "scenario": "S1",
+      "caseIds": [
+        "notifications/student-inbox/CASE-01"
+      ],
+      "check": "XCUITest testInboxHomeAndAccount / testInboxHomeProgress"
+    },
+    {
+      "requirementIds": [
+        "notifications/student-inbox/FR-02",
+        "notifications/student-inbox/AC-02"
+      ],
+      "scenario": "S2",
+      "caseIds": [
+        "notifications/student-inbox/CASE-02"
+      ],
+      "check": "NotificationBell.test.tsx / notification-inbox.cy.ts"
+    },
+    {
+      "requirementIds": [
+        "notifications/student-inbox/FR-03",
+        "notifications/student-inbox/AC-03"
+      ],
+      "scenario": "S3",
+      "caseIds": [
+        "notifications/student-inbox/CASE-03",
+        "notifications/student-inbox/CASE-04"
+      ],
+      "check": "testInboxManyPages / notification-inbox.integration-spec.ts / notification-inbox.cy.ts"
+    },
+    {
+      "requirementIds": [
+        "notifications/student-inbox/FR-04",
+        "notifications/student-inbox/AC-04"
+      ],
+      "scenario": "S4",
+      "caseIds": [
+        "notifications/student-inbox/CASE-05",
+        "notifications/student-inbox/CASE-06"
+      ],
+      "check": "NotificationContext.test.tsx / notification-inbox.cy.ts"
+    },
+    {
+      "requirementIds": [
+        "notifications/student-inbox/FR-05",
+        "notifications/student-inbox/AC-05"
+      ],
+      "scenario": "S5",
+      "caseIds": [
+        "notifications/student-inbox/CASE-07"
+      ],
+      "check": "NotificationContext.test.tsx / EnglishWorldLayout.test.tsx / IeltsExamWorkspace.test.tsx"
+    }
+  ]
+}

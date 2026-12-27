@@ -162,7 +162,7 @@ function NoteList({
             </div>
           ) : (
             <>
-            {desktop && <div className="knowledge-selection"><label><input type="checkbox" aria-label="本页全选" checked={!!query.data.list.length && selectedIds.length === query.data.list.length} onChange={e => setSelectedIds(e.target.checked ? query.data.list.map(n => n.id) : [])} />本页全选</label><span>{selectedIds.length ? `已选 ${selectedIds.length} 条 · 在左侧选择“移动已选”` : "勾选后可批量移动"}</span></div>}
+            {desktop && <div className="knowledge-selection"><label><input type="checkbox" aria-label="本页全选" checked={!!query.data.list.length && selectedIds.length === query.data.list.length} onChange={e => setSelectedIds(e.target.checked ? query.data.list.map(n => n.id) : [])} />本页全选</label>{selected.length ? <NoteFolders moveOnly selected={selected} onChoose={() => undefined} onMoved={() => setSelectedIds([])} /> : <span>勾选后可批量移动</span>}</div>}
             <ul className="knowledge-list">
               {query.data.list.map((note) => (
                 <li key={note.id} className={desktop ? `knowledge-selectable-row${location.pathname === `${base}/${note.id}` ? " is-active" : ""}` : undefined}>

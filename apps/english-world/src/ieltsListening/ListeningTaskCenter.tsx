@@ -45,6 +45,7 @@ function Progress({ material }: Pick<ListeningTask, "material">) {
 
 export function ListeningTaskCenter({ compact = false }: { compact?: boolean }) {
   const center = useListeningTasks();
+  const title = compact ? "任务中心" : "雅思听力生成进度";
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -94,9 +95,9 @@ export function ListeningTaskCenter({ compact = false }: { compact?: boolean }) 
         : "";
 
   const panel = (
-    <section id={id} role="dialog" aria-label="任务中心" className="listening-tasks">
+    <section id={id} role="dialog" aria-label={title} className="listening-tasks">
       <header>
-        <strong>任务中心</strong>
+        <strong>{title}</strong>
         <button
           type="button"
           disabled={loading}
@@ -105,7 +106,7 @@ export function ListeningTaskCenter({ compact = false }: { compact?: boolean }) 
         >
           <ReloadOutlined spin={loading} />
         </button>
-        <button type="button" autoFocus onClick={close} aria-label="关闭任务中心">
+        <button type="button" autoFocus onClick={close} aria-label={`关闭${title}`}>
           <CloseOutlined />
         </button>
       </header>
@@ -202,14 +203,14 @@ export function ListeningTaskCenter({ compact = false }: { compact?: boolean }) 
         ref={trigger}
         type="button"
         className="listening-tasks-trigger"
-        aria-label={`任务中心${summary}`}
+        aria-label={`${title}${summary}`}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
-        title={`任务中心${summary}`}
+        title={`${title}${summary}`}
       >
         <ProfileOutlined aria-hidden />
-        <span className="listening-tasks-caption">任务中心</span>
+        <span className="listening-tasks-caption">{title}</span>
         {active > 0 ? (
           <span className="listening-tasks-count">{active}</span>
         ) : failed ? (
