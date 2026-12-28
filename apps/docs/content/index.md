@@ -14,6 +14,9 @@ hero:
     - theme: alt
       text: 从 MCP 实例开始
       link: /mcp/query-words
+    - theme: alt
+      text: Freewing 英语学习指南
+      link: https://124.223.157.129/docs/freewing
 features:
   - title: 先理解，再实现
     details: 分清模型、Agent、协议与业务逻辑，每个概念都有项目里的落点。
