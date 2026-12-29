@@ -42,9 +42,21 @@ const format = (d: Date) =>
     String(d.getDate()).padStart(2, "0"),
   ].join("-");
 const day = format(new Date());
-const area = () => screen.getByLabelText<HTMLTextAreaElement>("日记正文");
-const write = (value: string) =>
-  fireEvent.change(area(), { target: { value } });
+const area = () => screen.getByRole("textbox", { name: "日记正文" });
+const text = () =>
+  Array.from(area().querySelectorAll("p"), (p) => p.textContent).join("\n");
+const write = async (value: string) => {
+  // Simulate browser edits. ProseMirror watches DOM changes with a MutationObserver.
+  await act(async () => {
+    const elements = value.split("\n").map((line) => {
+      const p = document.createElement("p");
+      p.textContent = line;
+      return p;
+    });
+    area().replaceChildren(...elements);
+    fireEvent.input(area());
+  });
+};
 function reply(data: unknown) {
   return Response.json({ code: 200, data });
 }
@@ -108,20 +120,20 @@ it("writes no empty records, saves mixed lines by local day, and restores histor
   mount();
   await screen.findByText("输入后自动保存");
   expect(entries.size).toBe(0);
-  write("Hello.\n今天有风。");
+  await write("Hello.\n今天有风。");
   await screen.findByText("已保存", {}, { timeout: 2500 });
   expect(entries.get(day)).toMatchObject({
     body: "Hello.\n今天有风。",
     version: 1,
     title: "",
   });
-  expect(screen.getByText("无标题")).toBeTruthy();
+  expect(screen.getByText(/星期.的日记/)).toBeTruthy();
   fireEvent.click(screen.getByLabelText("前一天"));
   await screen.findByText("回到今天");
-  expect(area().value).toEqual("");
-  write("A day earlier");
+  expect(text()).toEqual("");
+  await write("A day earlier");
   fireEvent.click(screen.getByText("回到今天"));
-  await waitFor(() => expect(area().value).toBe("Hello.\n今天有风。"));
+  await waitFor(() => expect(text()).toBe("Hello.\n今天有风。"));
   expect(entries.size).toBe(2);
   expect(
     server.mock.calls.every(
@@ -137,12 +149,12 @@ it("writes no empty records, saves mixed lines by local day, and restores histor
 it("retains unsynced input on failed navigation, then saves before leaving", async () => {
   const { router } = mount();
   await screen.findByText("输入后自动保存");
-  write("Unsynced draft");
+  await write("Unsynced draft");
   server.mockRejectedValueOnce(new Error("offline"));
   fireEvent.click(screen.getByText("退出日记"));
   await screen.findByText("重试保存");
   expect(router.state.location.pathname).toBe("/");
-  expect(area().value).toBe("Unsynced draft");
+  expect(text()).toBe("Unsynced draft");
   fireEvent.click(screen.getByText("退出日记"));
   await screen.findByText("主页");
   expect(entries.get(day)?.body).toBe("Unsynced draft");
@@ -166,10 +178,10 @@ it("waits for the most recent edit when switching days during an older save", as
     entries.set(day, entry);
     return reply(entry);
   });
-  write("First");
+  await write("First");
   fireEvent.click(screen.getByText("保存"));
   await screen.findByText("保存中");
-  write("First and second");
+  await write("First and second");
   fireEvent.click(screen.getByLabelText("前一天"));
   release();
   await screen.findByText("回到今天");
@@ -189,7 +201,7 @@ it("protects deleted versions and keeps conflicting drafts separate", async () =
   });
   mount();
   await screen.findByText("已保存");
-  write("");
+  await write("");
   fireEvent.click(screen.getByLabelText("前一天"));
   await screen.findByText(/清空正文不会删除/);
   expect(entries.get(day)?.body).toBe("Before");
@@ -202,6 +214,7 @@ it("protects deleted versions and keeps conflicting drafts separate", async () =
     exists: false,
   });
   expect(screen.queryByText("An entry")).toBeNull();
+  expect(screen.getByLabelText<HTMLButtonElement>("撤销").disabled).toBe(true);
   entries.set(day, {
     date: day,
     title: "",
@@ -209,24 +222,24 @@ it("protects deleted versions and keeps conflicting drafts separate", async () =
     version: 3,
     exists: true,
   });
-  write("My text");
+  await write("My text");
   fireEvent.click(screen.getByText("保存"));
   fireEvent.click(await screen.findByText("查看最新版本"));
   expect(screen.getByText("New elsewhere")).toBeTruthy();
-  expect(area().value).toBe("My text");
+  expect(text()).toBe("My text");
   expect(entries.get(day)?.body).toBe("New elsewhere");
 });
 
 it("hides text on session expiry and permits the original account to retry", async () => {
   mount();
   await screen.findByText("输入后自动保存");
-  write("Private");
+  await write("Private");
   server.mockResolvedValueOnce(new Response(null, { status: 401 }));
   fireEvent.click(screen.getByText("保存"));
   const retry = await screen.findByText("重新验证");
   expect(screen.queryByLabelText("日记正文")).toBeNull();
   fireEvent.click(retry);
-  await waitFor(() => expect(area().value).toBe("Private"));
+  await waitFor(() => expect(text()).toBe("Private"));
 });
 
 it("allows explicit offline discard without a second read or a lost saved copy", async () => {
@@ -239,7 +252,7 @@ it("allows explicit offline discard without a second read or a lost saved copy",
   });
   mount();
   await screen.findByText("已保存");
-  write("Unsaved");
+  await write("Unsaved");
   server.mockRejectedValueOnce(new Error("offline"));
   fireEvent.click(screen.getByText("保存"));
   await screen.findByText("重试保存");
@@ -247,7 +260,7 @@ it("allows explicit offline discard without a second read or a lost saved copy",
   fireEvent.click(screen.getByRole("button", { name: "放弃修改" }));
   fireEvent.click(document.querySelector(".jr-confirm .danger")!);
   await screen.findByText("上次同步的版本");
-  expect(area().value).toBe("Original");
+  expect(text()).toBe("Original");
   expect(server.mock.calls).toHaveLength(previousRequests);
 });
 
@@ -267,11 +280,11 @@ it("clears the previous account's title, body and pending autosave when the acco
   );
   const page = render(pageFor(3));
   await screen.findByText("已保存");
-  write("Unsynced");
+  await write("Unsynced");
   entries.clear();
   page.rerender(pageFor(7));
   await screen.findByText("输入后自动保存");
-  expect(area().value).toBe("");
+  expect(text()).toBe("");
   expect(screen.queryByText("Hidden title")).toBeNull();
   expect(server.mock.calls.some(([, init]) => init.method === "PUT")).toBe(
     false,
@@ -281,7 +294,7 @@ it("clears the previous account's title, body and pending autosave when the acco
 it("keeps an unsent draft editable when account verification fails offline and is retried", async () => {
   mount();
   await screen.findByText("输入后自动保存");
-  write("Still here");
+  await write("Still here");
   fireEvent(window, new Event("pagehide"));
   expect(screen.queryByLabelText("日记正文")).toBeNull();
   server.mockRejectedValueOnce(new Error("offline"));
@@ -292,8 +305,8 @@ it("keeps an unsent draft editable when account verification fails offline and i
     ),
   );
   fireEvent.click(screen.getByText("重新验证"));
-  await waitFor(() => expect(area().value).toBe("Still here"));
-  expect(area().readOnly).toBe(false);
+  await waitFor(() => expect(text()).toBe("Still here"));
+  expect(area().getAttribute("contenteditable")).toBe("true");
 });
 
 it("keeps the chosen local date across midnight and handles keyboard save from the title", async () => {
@@ -302,9 +315,10 @@ it("keeps the chosen local date across midnight and handles keyboard save from t
   await act(async () => {
     mount();
   });
+  fireEvent.click(screen.getByLabelText("添加标题"));
   const title = screen.getByLabelText("日记标题（可选）");
   fireEvent.change(title, { target: { value: "Notes" } });
-  write("Still February");
+  await write("Still February");
   await act(async () => {
     await vi.advanceTimersByTimeAsync(31000);
   });
@@ -320,5 +334,219 @@ it("keeps the chosen local date across midnight and handles keyboard save from t
   await act(async () => {
     fireEvent.click(screen.getByText("回到今天"));
   });
-  expect(area().value).toBe("");
+  expect(text()).toBe("");
+});
+
+it("keeps old literal text and any empty lines, formats a selection and persists format-only edits", async () => {
+  const body = "**literal** <em>tag</em>\n\nTwo lines apart.";
+  entries.set(day, {
+    date: day,
+    title: "An old page",
+    version: 2,
+    body,
+    exists: true,
+  });
+  mount();
+  await screen.findByText("已保存");
+  expect(text()).toBe(body);
+  expect(area().querySelector("em,strong")).toBeNull();
+  const select = async () => {
+    await act(async () => {
+      const range = document.createRange();
+      range.selectNodeContents(area().firstElementChild!);
+      area().focus();
+      const selection = window.getSelection()!;
+      selection.removeAllRanges();
+      selection.addRange(range);
+      document.dispatchEvent(new Event("selectionchange"));
+    });
+  };
+  await select();
+  fireEvent.click(screen.getByLabelText("加粗"));
+  await waitFor(() =>
+    expect(area().querySelector("strong")?.textContent).toBe(
+      body.split("\n")[0],
+    ),
+  );
+  fireEvent.click(screen.getByLabelText("专注写作"));
+  fireEvent.click(screen.getByLabelText("退出专注"));
+  fireEvent.click(screen.getByLabelText("前一天"));
+  await screen.findByText("回到今天");
+  expect(entries.get(day)).toMatchObject({ body, version: 3 });
+  fireEvent.click(screen.getByText("回到今天"));
+  await waitFor(() =>
+    expect(area().querySelector("strong")?.textContent).toBe(
+      body.split("\n")[0],
+    ),
+  );
+  await select();
+  fireEvent.click(screen.getByLabelText("高亮"));
+  fireEvent.click(screen.getByText("保存"));
+  await screen.findByText("已保存");
+  expect(entries.get(day)).toMatchObject({ body, version: 4 });
+  expect(area().querySelector("mark")?.textContent).toBe(body.split("\n")[0]);
+});
+
+it("shows an unfamiliar document as read-only text without overwriting it", async () => {
+  entries.set(day, {
+    date: day,
+    title: "Future format",
+    body: "Keep original",
+    version: 3,
+    exists: true,
+    format: { type: "doc", content: [{ type: "future" }] },
+  });
+  mount();
+  await screen.findByText(/暂时只读/);
+  expect(screen.getByText("Keep original")).toBeTruthy();
+  expect(screen.queryByLabelText("日记正文")).toBeNull();
+  expect(server.mock.calls.every(([, init]) => init.method === "GET")).toBe(
+    true,
+  );
+});
+
+it("blocks invalid formats locally and keeps the text, then saves only the asset id, caption, and byte count", async () => {
+  mount();
+  await screen.findByText("输入后自动保存");
+  await write("Keep the text");
+  const choose = (name: string, type: string) =>
+    fireEvent.change(screen.getByLabelText("选择附件"), {
+      target: { files: [new File(["Test"], name, { type })] },
+    });
+  choose("run.exe", "application/x-msdownload");
+  expect(await screen.findByText(/暂不支持这种格式/)).toBeTruthy();
+  expect(text()).toBe("Keep the text");
+  expect(server).toHaveBeenCalledTimes(2);
+  const metadata = {
+    id: "0dcc27d8-f526-4464-bbc2-b8608433e57c",
+    name: "Personal notes.txt",
+    type: "text/plain",
+    size: 4,
+  };
+  server.mockImplementationOnce(async () => reply(metadata));
+  choose(metadata.name, metadata.type);
+  await screen.findByText(metadata.name);
+  const [suffix, init] = server.mock.calls.find(
+    ([, init]) => init.method === "POST",
+  )!;
+  expect(suffix).toBe("/api/writing/journal/" + day + "/assets");
+  expect(init.body).toBeInstanceOf(FormData);
+  expect((init.body as FormData).get("file")).toMatchObject({
+    name: metadata.name,
+  });
+  expect(init.headers).toEqual({ "X-Requested-With": "journal/3" });
+  expect(screen.getByText("3 词")).toBeTruthy();
+  fireEvent.click(screen.getByText("保存"));
+  await screen.findByText("已保存");
+  const payload = JSON.parse(
+    String(
+      server.mock.calls.find(([, init]) => init.method === "PUT")![1].body,
+    ),
+  );
+  expect(payload.format.content).toContainEqual({
+    type: "asset",
+    attrs: { id: metadata.id, bytes: 4, caption: "" },
+  });
+  expect(JSON.stringify(payload)).not.toContain(metadata.name);
+  expect(JSON.stringify(payload)).not.toContain("base64");
+});
+
+it("cancels an in-flight upload before moving dates and ignores its late result", async () => {
+  mount();
+  await screen.findByText("输入后自动保存");
+  let complete!: (value: Response) => void;
+  server.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        complete = resolve;
+      }),
+  );
+  fireEvent.change(screen.getByLabelText("选择附件"), {
+    target: {
+      files: [new File(["Hello"], "private.txt", { type: "text/plain" })],
+    },
+  });
+  await screen.findByText("取消上传");
+  fireEvent.click(screen.getByLabelText("前一天"));
+  expect(screen.queryByText("回到今天")).toBeNull();
+  fireEvent.click(screen.getByText("取消上传"));
+  fireEvent.click(screen.getByLabelText("前一天"));
+  await screen.findByText("回到今天");
+  await act(async () => {
+    complete(
+      reply({ id: "late", name: "private.txt", type: "text/plain", size: 5 }),
+    );
+  });
+  expect(screen.queryByText("private.txt")).toBeNull();
+  expect(entries.size).toBe(0);
+});
+
+it("waits for the saved binding before fetching an image restored with Undo", async () => {
+  const img = {
+    id: "d60c0a1e-0550-4729-9145-a6e1ab959c93",
+    type: "image/png",
+    name: "image.png",
+    size: 17,
+  };
+  const format = {
+    type: "doc",
+    content: [
+      { type: "paragraph", content: [{ type: "text", text: "One line." }] },
+      { type: "asset", attrs: { id: img.id, caption: "Caption", bytes: 17 } },
+    ],
+  };
+  entries.set(day, {
+    date: day,
+    title: "",
+    version: 1,
+    exists: true,
+    body: "One line.",
+    format,
+    assets: [img],
+  });
+  const previousCreate = URL.createObjectURL,
+    previousRevoke = URL.revokeObjectURL;
+  URL.createObjectURL = vi.fn(() => "blob:test");
+  URL.revokeObjectURL = vi.fn();
+  try {
+    server
+      .mockResolvedValueOnce(reply(entries.get(day)))
+      .mockResolvedValueOnce(reply({ entries: [] }))
+      .mockResolvedValueOnce(
+        new Response("image", { headers: { "content-type": img.type } }),
+      );
+    mount();
+    const preview = () =>
+      server.mock.calls.filter(([path]) =>
+        path.endsWith(img.id + "?preview=1"),
+      );
+    await screen.findByLabelText("图片说明");
+    expect(preview()).toHaveLength(1);
+    fireEvent.click(screen.getByLabelText("移除 image.png"));
+    fireEvent.click(await screen.findByText("确认移除"));
+    fireEvent.click(screen.getByText("保存"));
+    await screen.findByText("已保存");
+    expect(screen.queryByLabelText("图片说明")).toBeNull();
+    fireEvent.click(screen.getByLabelText("撤销"));
+    await screen.findByText(/日记保存后恢复附件预览/);
+    expect(preview()).toHaveLength(1);
+    server
+      .mockResolvedValueOnce(
+        reply({ ...entries.get(day), format, version: 3, assets: [img] }),
+      )
+      .mockResolvedValueOnce(
+        new Response("image", { headers: { "content-type": img.type } }),
+      );
+    fireEvent.click(screen.getByText("保存"));
+    await screen.findByLabelText("图片说明");
+    expect(preview()).toHaveLength(2);
+    fireEvent(window, new Event("pagehide"));
+    await waitFor(() =>
+      expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:test"),
+    );
+    expect(screen.queryByLabelText("图片说明")).toBeNull();
+  } finally {
+    URL.createObjectURL = previousCreate;
+    URL.revokeObjectURL = previousRevoke;
+  }
 });

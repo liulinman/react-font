@@ -154,63 +154,6 @@
   flex: none;
   min-width: 38px;
 }
-.jr-sheet {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  margin: 0 auto;
-  width: 100%;
-  max-width: 860px;
-  padding: 24px clamp(24px, 4cqw, 64px) 12px;
-}
-.jr-sheet :is(.jr-title, textarea) {
-  display: block;
-  width: 100%;
-  color: var(--ew-text);
-  font-family: inherit;
-  border: 0;
-  border-radius: 0;
-  margin: 0;
-  background: transparent;
-  caret-color: var(--jr-link);
-  padding: 0;
-  box-shadow: none;
-}
-.jr-sheet :is(.jr-title, textarea)::placeholder {
-  color: var(--ew-text-secondary);
-  opacity: 1;
-}
-.jr-sheet .jr-title {
-  height: 48px;
-  flex-shrink: 0;
-  font-size: 23px;
-  font-weight: 600;
-}
-.jr-sheet textarea {
-  --jr-spacing: 36px;
-  font-size: 17px;
-  line-height: var(--jr-spacing);
-  resize: none;
-  flex: 1;
-  min-height: 120px;
-  margin-top: 12px;
-  overflow-wrap: anywhere;
-  background-image: linear-gradient(
-    to bottom,
-    transparent calc(100% - 1px),
-    var(--jr-rule) 1px
-  );
-  background-size: 100% var(--jr-spacing);
-  background-attachment: local;
-}
-.jr-sheet :is(.jr-title, textarea):focus {
-  outline: none;
-}
-.jr-sheet :is(.jr-title, textarea):focus-visible {
-  outline: 2px solid var(--jr-tint);
-  outline-offset: 6px;
-}
 .jr-actions {
   border-top: 1px solid var(--ew-border);
   gap: 16px;
@@ -417,9 +360,7 @@
     padding: 10px 12px;
     gap: 6px;
   }
-  .jr-sheet {
-    padding: 18px 20px;
-  }
+
   .jr-date-label {
     flex-direction: column;
     gap: 0;
@@ -457,14 +398,7 @@
   .jr-calendar.jr-open {
     display: block;
   }
-  .jr-sheet .jr-title {
-    font-size: 20px;
-    height: 34px;
-  }
-  .jr-sheet textarea {
-    font-size: 16px;
-    --jr-spacing: 32px;
-  }
+
   .jr-date,
   .jr-actions {
     padding: 8px;
@@ -487,9 +421,7 @@
   .jr-date .jr-btn.quiet {
     padding-inline: 6px;
   }
-  .jr-sheet {
-    padding: 12px 16px;
-  }
+
   .jr-actions {
     flex-wrap: wrap;
   }
@@ -512,9 +444,7 @@
 .jr-root .jr-error + .jr-actions {
   flex-wrap: wrap;
 }
-.jr-root .jr-sheet:has(+ .jr-error) textarea {
-  min-height: 55px;
-}
+
 .jr-root .jr-locked {
   padding: 24px;
 }

@@ -2,7 +2,69 @@ import { loginTestAccount } from "./login-test-account";
 
 const start = "/englishWorld/ielts-writing";
 const journal = "/englishWorld/journal";
-const entry = 'textarea[aria-label="日记正文"]';
+const entry = '[role="textbox"][aria-label="日记正文"]';
+const journalApi = "/api/writing/journal";
+const todayUrl = () => {
+  const date = new Date();
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return journalApi + "/" + [date.getFullYear(), pad(date.getMonth() + 1), pad(date.getDate())].join("-");
+};
+const editorReady = () => cy.get(entry).should("have.attr", "contenteditable", "true");
+const paragraphs = (body: string) =>
+  cy.get(entry).should((el) => {
+    expect(Array.from(el[0].querySelectorAll("p"), (p) => p.textContent)).to.deep.equal(body.split("\n"));
+  });
+// Use the native selection, including nested marks, rather than accessing editor internals.
+// Synthetic Shift+Arrow keyboard events do not extend the DOM selection in Electron.
+function selectJournalWord(selector: string, word: string) {
+  cy.get(entry).then((el) => el[0].focus());
+  cy.get(entry + " " + selector).then(([block]) => {
+    const doc = block.ownerDocument;
+    const walker = doc.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+    let current = walker.nextNode();
+    while (current) {
+      const text = current.textContent || "";
+      const start = text.indexOf(word);
+      if (start >= 0) {
+        const range = doc.createRange();
+        range.setStart(current, start);
+        range.setEnd(current, start + word.length);
+        const selection = doc.getSelection()!;
+        selection.removeAllRanges();
+        selection.addRange(range);
+        return;
+      }
+      current = walker.nextNode();
+    }
+    throw new Error("Missing word: " + word);
+  });
+  cy.document().should((doc) => expect(doc.getSelection()?.toString()).to.equal(word));
+}
+const tool = (label: string) => cy.get('button[aria-label="' + label + '"]').click();
+function pngFixture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 320;
+  canvas.height = 150;
+  const paint = canvas.getContext("2d")!;
+  paint.fillStyle = "#245ba1";
+  paint.fillRect(0, 0, 320, 150);
+  paint.fillStyle = "#ffffff";
+  paint.font = "bold 22px sans-serif";
+  paint.fillText("Morning walk", 40, 78);
+  return {
+    contents: Cypress.Buffer.from(canvas.toDataURL().split(",")[1], "base64"),
+    fileName: "walk.png",
+    mimeType: "image/png",
+  };
+}
+const textFixture = {
+  contents: Cypress.Buffer.from("After the rain.\nI took the long way home."),
+  fileName: "walk-notes.txt",
+  mimeType: "text/plain",
+};
+function addFile(file: typeof textFixture, label = "选择附件") {
+  return cy.get('input[type=file][aria-label="' + label + '"]').selectFile(file, { force: true });
+}
 const answer = 'textarea[name="answer"]';
 const attempts = "/api/writing/attempts";
 const essay = "Cities should reserve their centres for pedestrians.";
@@ -42,7 +104,7 @@ function failWritesUntilRetry(url: string, selector: string) {
   };
 }
 const saved = () => cy.get('.editor-footer [role="status"]').should("contain", "已保存");
-const written = () => cy.get(".jr-status").should("contain", "已保存");
+const written = () => cy.get(".jr-status").should((el) => expect(el.text().trim()).to.equal("已保存"));
 const task = (index: number) => cy.contains('[aria-label="切换作文"] button', "Task " + index).click();
 const submit = (text: string) => cy.get("dialog[open] footer").contains("button", text).click();
 
@@ -101,7 +163,7 @@ describe("Web writing", () => {
     cy.get(".report .original").should("contain", "well-known");
     cy.get(".no-score").should("contain", "原稿已保存");
     cy.request(attempts).then(({ body }) => {
-      expect(body.data.active).to.be.null;
+      expect(body.data.active).to.equal(null);
       expect(body.data.rows).to.have.length(1);
       expect(body.data.rows[0].status).to.equal("saved");
     });
@@ -198,41 +260,47 @@ describe("Web writing", () => {
     cy.visit(start);
     cy.contains(".ew-nav-link", "英文日记").click();
     cy.location("pathname").should("eq", journal);
-    cy.get(entry).should("have.value", "");
+    editorReady();
+    paragraphs("");
     cy.request("/api/writing/journal").its("body.data.entries").should("be.empty");
     const body = "A walk after work.\n路上有雨。";
-    cy.get(entry).type(body, { delay: 0 });
+    cy.get(entry).type(body.replace("\n", "{enter}"), { delay: 0 });
     written();
     cy.get(entry).should("have.focus");
     cy.reload();
-    cy.get(entry).should("have.value", body);
-    cy.get(entry).type("{end} Today.");
+    paragraphs(body);
+    cy.get(entry).type("{moveToEnd} Today.");
     written();
     cy.request("/api/writing/journal").its("body.data.entries").should("have.length", 1);
     cy.screenshot("journal-desktop");
     cy.get('[aria-label="前一天"]').click();
-    cy.get(entry).should("have.value", "").type("A new day.");
+    editorReady();
+    paragraphs("");
+    cy.get(entry).type("A new day.");
     written();
     cy.contains("button", "回到今天").click();
-    cy.get(entry).should("have.value", body + " Today.");
+    paragraphs(body + " Today.");
     cy.viewport(820, 1180);
     fit();
     cy.screenshot("journal-tablet");
     cy.viewport(1180, 820);
-    cy.get(entry).should("have.value", body + " Today.");
+    paragraphs(body + " Today.");
     cy.get(".jr-delete").click();
     cy.get("dialog[open] .jr-btn").first().click();
-    cy.get(entry).should("have.value", body + " Today.");
+    paragraphs(body + " Today.");
     cy.get(".jr-delete").click();
     cy.get("dialog[open] .danger").click();
-    cy.get(entry).should("have.value", "");
+    editorReady();
+    paragraphs("");
     cy.reload();
-    cy.get(entry).should("have.value", "");
+    editorReady();
+    paragraphs("");
     cy.request("/api/writing/journal").its("body.data.entries").should("have.length", 1);
   });
   it("retains a journal edit across interruption and conflicting writes", () => {
     cy.visit(journal);
     const retry = failWritesUntilRetry("**/writing/journal/*", "button");
+    editorReady();
     cy.get(entry).type("First version");
     retry();
     written();
@@ -242,15 +310,19 @@ describe("Web writing", () => {
         version: row.version,
         title: "",
         body: "More recent version",
+        format: {
+          type: "doc",
+          content: [{ type: "paragraph", content: [{ type: "text", text: "More recent version" }] }],
+        },
       });
     });
-    cy.get(entry).type(" locally");
+    cy.get(entry).type("{moveToEnd} locally");
     cy.get(".jr-error").should("contain", "其他页面");
-    cy.get(entry).should("have.value", "First version locally");
+    paragraphs("First version locally");
     cy.contains("summary", "查看最新版本").click();
     cy.get(".jr-error").should("contain", "More recent version");
     cy.reload();
-    cy.get(entry).should("have.value", "More recent version");
+    paragraphs("More recent version");
   });
   it("validates own figures and isolates the attached original", () => {
     cy.visit(start);
@@ -278,16 +350,14 @@ describe("Web writing", () => {
     paint.fillRect(130, 50, 100, 25);
     paint.fillRect(130, 100, 250, 25);
     const upload = () =>
-      cy
-        .get(file)
-        .selectFile(
-          {
-            contents: Cypress.Buffer.from(chart.toDataURL().split(",")[1], "base64"),
-            fileName: "figure.png",
-            mimeType: "image/png",
-          },
-          { force: true },
-        );
+      cy.get(file).selectFile(
+        {
+          contents: Cypress.Buffer.from(chart.toDataURL().split(",")[1], "base64"),
+          fileName: "figure.png",
+          mimeType: "image/png",
+        },
+        { force: true },
+      );
     upload();
     cy.get(".custom img").should("be.visible");
     cy.get("[aria-label=移除题图]").click();
@@ -341,9 +411,269 @@ describe("Web writing", () => {
       .its("status")
       .should("not.eq", 200);
     cy.visit(journal);
-    cy.get(entry).should("have.value", "");
+    editorReady();
+    paragraphs("");
     cy.get(".jr-history-item").should("not.exist");
     loginTestAccount({ username: "automation_learner", password: "Automation123!" });
     cy.request(url).its("body.data.body").should("eq", "Replacement");
+  });
+  it("round trips rich text and preserves legacy journal characters", () => {
+    const url = todayUrl();
+    const legacy = "Morning **walk** <day> & 雨。\n\nAn early start";
+    cy.request("PUT", url, { body: legacy, title: "", version: 0 });
+    cy.visit(journal);
+    editorReady();
+    paragraphs(legacy);
+    cy.get(entry).find("strong,day").should("not.exist");
+    cy.get('[aria-label="日记标题（可选）"]').should("not.exist");
+    tool("添加标题");
+    cy.get('[aria-label="日记标题（可选）"]').type("A quiet start{enter}");
+    cy.get(entry).should("have.focus");
+    written();
+    cy.get(entry).click().type("{selectall}");
+    tool("加粗");
+    cy.get(entry).find("strong").should("contain", "**walk**");
+    tool("高亮");
+    cy.get(entry).find("mark").should("contain", "An early start");
+    tool("撤销");
+    cy.get(entry).find("mark").should("not.exist");
+    tool("重做");
+    cy.get(entry).find("mark").should("contain", "An early start");
+    selectJournalWord("p:last-child", "start");
+    cy.get('select[aria-label="段落样式"]').select("小标题");
+    cy.get(entry).find("h2").should("have.text", "An early start");
+    cy.get(".jr-count").should("contain", "6 词");
+    written();
+    cy.request(url).then(({ body }) => {
+      const draft = body.data;
+      expect(draft.body).to.equal(legacy);
+      expect(draft.title).to.equal("A quiet start");
+      expect(draft.format.type).to.equal("doc");
+      expect(draft.version).to.be.at.least(3);
+      // A legacy client with the latest optimistic version must not strip formatting.
+      cy.request({
+        method: "PUT",
+        url,
+        body: { body: "Overwrite", title: "", version: draft.version },
+        failOnStatusCode: false,
+      })
+        .its("status")
+        .should("eq", 409);
+    });
+    cy.reload();
+    editorReady();
+    cy.get('[aria-label="日记标题（可选）"]').should("have.value", "A quiet start");
+    cy.get(entry).find("strong").should("contain", "Morning **walk** <day> & 雨。");
+    cy.get(entry).find("h2 mark").should("have.text", "An early start");
+    cy.viewport(820, 1180);
+    selectJournalWord("h2", "start");
+    tool("斜体");
+    cy.get(entry).find("em").should("have.text", "start");
+    written();
+    tool("前一天");
+    paragraphs("");
+    cy.contains("button", "回到今天").click();
+    cy.get(entry).find("em").should("have.text", "start");
+    cy.screenshot("journal-format");
+    cy.viewport(1440, 900);
+    cy.get(".jr-calendar").should("be.visible");
+    tool("专注写作");
+    cy.get(".jr-calendar").should("not.be.visible");
+    tool("退出专注");
+    cy.get(".jr-calendar").should("be.visible");
+    cy.get(entry).find("em").should("have.text", "start");
+    fit();
+  });
+
+  it("persists paragraphs and ordered list without counting the markers", () => {
+    cy.visit(journal);
+    editorReady();
+    cy.get(entry).type("A walk at noon");
+    tool("项目列表");
+    cy.get(entry + " ul li").should("have.text", "A walk at noon");
+    tool("编号列表");
+    cy.get(entry + " ol li").should("have.text", "A walk at noon");
+    selectJournalWord("ol li", "noon");
+    tool("下划线");
+    cy.get(entry + " ol li u").should("have.text", "noon");
+    written();
+    cy.reload();
+    editorReady();
+    cy.get(entry + " ol li u").should("have.text", "noon");
+    cy.get(".jr-count").should("contain", "4 词");
+    cy.request(todayUrl()).its("body.data.body").should("equal", "A walk at noon");
+  });
+  it("embeds private journal files and keeps captions across reload", () => {
+    const url = todayUrl();
+    const caption = "Morning walk 河畔";
+    cy.viewport(820, 1180);
+    cy.visit(journal);
+    editorReady();
+    cy.get(entry).type("There was rain today.");
+    written();
+    addFile({
+      contents: Cypress.Buffer.from("broken"),
+      fileName: "wrong.exe",
+      mimeType: "application/octet-stream",
+    });
+    cy.get(".jr-paper [role=alert]").should("contain", "格式");
+    cy.get(entry).should("contain", "There was rain today.");
+    cy.get('input[aria-label="选择图片"]').then((input) => {
+      // Build the bytes in the test tab. Nothing oversized should reach the server.
+      const node = input[0] as HTMLInputElement;
+      const win = node.ownerDocument.defaultView!;
+      const drop = new win.DataTransfer();
+      drop.items.add(new win.File([new Uint8Array(10 * 1024 * 1024 + 1)], "large.png", { type: "image/png" }));
+      node.files = drop.files;
+      node.dispatchEvent(new win.Event("change", { bubbles: true }));
+    });
+    cy.get(".file-status[role=alert]").should("contain", "10 MB");
+    cy.get(entry).should("contain", "There was rain today.");
+    addFile(pngFixture(), "选择图片");
+    cy.get(entry + " img")
+      .first()
+      .should("be.visible")
+      .and((el) => {
+        expect((el[0] as HTMLImageElement).naturalWidth).to.equal(320);
+        expect((el[0] as HTMLImageElement).naturalHeight).to.equal(150);
+      });
+    cy.get('[aria-label="图片说明"]').type(caption);
+    written();
+    addFile(textFixture);
+    cy.get(entry).should("contain", textFixture.fileName);
+    written();
+    cy.request(url).its("body.data.format.content").as("layout");
+    cy.reload();
+    editorReady();
+    cy.get('[aria-label="图片说明"]').should("have.value", caption);
+    cy.get(".jr-count").should("contain", "4 词");
+    cy.get(entry).should("contain", "There was rain today.").and("contain", textFixture.fileName);
+    cy.get(entry + " figure").then((image) => {
+      cy.get(entry + " .file-line").should((file) => {
+        expect(file[0].getBoundingClientRect().top).to.be.greaterThan(image[0].getBoundingClientRect().bottom);
+      });
+    });
+    cy.get(entry + " img")
+      .first()
+      .should("be.visible");
+    cy.screenshot("journal-files-portrait");
+    tool("查看大图");
+    cy.get("dialog[open] img").should("be.visible");
+    tool("关闭图片预览");
+    cy.viewport(1180, 820);
+    fit();
+    cy.get('[aria-label="图片说明"]').should("have.value", caption);
+    cy.get("figcaption").then((caption) => {
+      cy.get(".file-line").should((card) => {
+        const top = card[0].getBoundingClientRect();
+        const bottom = caption[0].getBoundingClientRect();
+        expect(
+          top.top >= bottom.bottom || top.bottom <= bottom.top,
+          "caption and file do not overlap",
+        ).to.equal(true);
+      });
+    });
+    cy.get(".jr-history-list").should("not.contain", caption).and("not.contain", textFixture.fileName);
+    cy.screenshot("journal-files-landscape");
+    cy.request(url).then(({ body }) => {
+      expect(body.data.assets).to.have.length(2);
+      cy.get("@layout").should("deep.equal", body.data.format.content);
+      expect(body.data.body.trim()).to.equal("There was rain today.");
+      expect(JSON.stringify(body.data.format)).not.to.match(/https?:|data:image|blob:/);
+      const file = body.data.assets.find((x: { name: string }) => x.name === textFixture.fileName);
+      expect(file.type).to.equal("text/plain");
+      expect(file.size).to.equal(textFixture.contents.length);
+      const assetUrl = url + "/assets/" + file.id;
+      cy.request({ url: assetUrl, encoding: "binary" }).then((res) => {
+        expect(res.headers["cache-control"]).to.contain("no-store");
+        expect(res.body).to.equal(textFixture.contents.toString());
+      });
+    });
+    cy.get('button[aria-label="移除 walk.png"]').click();
+    cy.contains("dialog[open] button", "确认移除").click();
+    cy.get(entry + " img").should("not.exist");
+    written();
+    tool("撤销");
+    written();
+    cy.get(entry + " img")
+      .first()
+      .should("be.visible")
+      .and((el) => expect((el[0] as HTMLImageElement).naturalWidth).to.equal(320));
+    cy.get('[aria-label="下载 walk-notes.txt"]').click();
+    cy.readFile(Cypress.config("downloadsFolder") + "/" + textFixture.fileName, "utf8").should(
+      "eq",
+      textFixture.contents.toString(),
+    );
+  });
+
+  it("denies foreign journal attachments and revokes removed or deleted files", () => {
+    const url = todayUrl();
+    cy.visit(journal);
+    editorReady();
+    addFile(textFixture);
+    cy.get(entry).should("contain", textFixture.fileName);
+    cy.get(".jr-status").should("contain", "正文");
+    cy.request(journalApi).its("body.data.entries").should("be.empty");
+    cy.get(entry + " p")
+      .last()
+      .click();
+    cy.get(entry).type("A private afternoon.");
+    cy.get(entry).should("contain", textFixture.fileName);
+    written();
+    cy.request(url).then(({ body }) => {
+      const saved = body.data;
+      const id = saved.assets[0].id;
+      const assetUrl = url + "/assets/" + id;
+      const deny = () => cy.request({ url: assetUrl, failOnStatusCode: false }).its("status").should("eq", 404);
+      cy.request(assetUrl).its("status").should("eq", 200);
+      cy.request({ url: journalApi + "/2024-08-12/assets/" + id, failOnStatusCode: false })
+        .its("status")
+        .should("eq", 404);
+      cy.request(journalApi).then(({ body }) => {
+        const json = JSON.stringify(body.data);
+        expect(json).not.to.contain(textFixture.fileName);
+        expect(json).not.to.contain(id);
+      });
+      loginTestAccount({ username: "automation_other", password: "Automation123!" });
+      deny();
+      cy.request({
+        url,
+        method: "PUT",
+        body: { body: saved.body, format: saved.format, version: 0 },
+        failOnStatusCode: false,
+      })
+        .its("status")
+        .should("be.oneOf", [400, 403, 404, 409]);
+      cy.request(journalApi).its("body.data.entries").should("be.empty");
+      loginTestAccount({ username: "automation_learner", password: "Automation123!" });
+      cy.reload();
+      editorReady();
+      tool("移除 walk-notes.txt");
+      cy.contains("dialog[open] button", "取消").click();
+      cy.get(entry).should("contain", textFixture.fileName);
+      tool("移除 walk-notes.txt");
+      cy.contains("dialog[open] button", "确认移除").click();
+      cy.get(entry).should("not.contain", textFixture.fileName).and("contain", "A private afternoon.");
+      written();
+      deny();
+      tool("撤销");
+      cy.get(entry).should("contain", textFixture.fileName);
+      written();
+      cy.request(assetUrl).its("status").should("eq", 200);
+      cy.get(".jr-delete").click();
+      cy.contains("dialog[open] button", "确认删除").click();
+      paragraphs("");
+      cy.get('button[aria-label="撤销"]').should("be.disabled");
+      deny();
+      cy.request({
+        url,
+        method: "PUT",
+        body: { body: saved.body, format: saved.format, version: saved.version },
+        failOnStatusCode: false,
+      })
+        .its("status")
+        .should("eq", 409);
+      cy.request(journalApi).its("body.data.entries").should("be.empty");
+    });
   });
 });

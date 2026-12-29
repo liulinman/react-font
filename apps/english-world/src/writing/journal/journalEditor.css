@@ -1,0 +1,654 @@
+.jr-root .jr-paper :where(button:not(.jr-btn, .jr-icon-btn)) {
+  background: transparent;
+  border: none;
+  padding: 0;
+  touch-action: manipulation;
+}
+.jr-root .jr-paper :where(button, select, textarea, input) {
+  min-width: 0;
+}
+.jr-root .ProseMirror p {
+  margin: 0;
+}
+.jr-root .ProseMirror ol {
+  list-style: decimal;
+}
+.jr-root .ProseMirror ul {
+  list-style: disc;
+}
+.jr-root .jr-paper :where(.expand, .jump, .add-title) {
+  padding: 0 10px;
+}
+.jr-root .jr-paper :where(.tool, .asset-op) {
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.jr-root .jr-paper :where(.tool:disabled, .asset-op:disabled) {
+  cursor: default;
+}
+.jr-root.focusing {
+  width: 100%;
+  background: var(--ew-surface);
+}
+.jr-root.focusing :is(.jr-heading, .jr-calendar) {
+  display: none;
+}
+.jr-root .jr-paper a.asset-op {
+  text-decoration: none;
+}
+.jr-root .jr-heading {
+  min-height: 42px;
+  margin-bottom: 18px;
+}
+.jr-root .jr-paper {
+  height: clamp(530px, calc(100dvh - 176px), 1040px);
+  container: paper / inline-size;
+}
+.jr-root .jr-date {
+  padding: 9px 20px 9px 18px;
+  gap: 6px;
+}
+.jr-root .jr-icon-btn {
+  width: 38px;
+  height: 38px;
+  font-size: 16px;
+}
+.jr-root .jr-date-label {
+  gap: 12px;
+}
+.jr-root .jr-date-label strong {
+  font-weight: 630;
+  letter-spacing: 0;
+}
+.jr-root .jr-date-label > span {
+  color: var(--ew-text-secondary);
+}
+.jr-root .grow {
+  flex: 1;
+}
+.jr-root .add-title,
+.jr-root .expand,
+.jr-root .jump {
+  font-size: 14px;
+  font-weight: 520;
+  color: var(--ew-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 10px;
+  border-radius: 7px;
+}
+.jr-root .add-title .anticon {
+  font-size: 13px;
+}
+.jr-root .expand .anticon {
+  font-size: 16px;
+}
+.jr-root .jump {
+  color: var(--jr-link);
+}
+.jr-root .add-title:hover,
+.jr-root .expand:hover,
+.jr-root .jump:hover {
+  background: var(--jr-tint);
+  color: var(--jr-link);
+}
+.jr-root .format-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 21px;
+  background: color-mix(
+    in srgb,
+    var(--ew-surface-muted) 77%,
+    var(--ew-surface)
+  );
+  border-bottom: 1px solid var(--ew-border);
+  color: color-mix(in srgb, var(--ew-text) 76%, var(--ew-text-secondary));
+}
+.jr-root .type-pick {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+.jr-root .type-pick select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0 28px 0 12px;
+  min-height: 36px;
+  border: none;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  font-weight: 550;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.jr-root .type-pick option {
+  background: var(--ew-surface);
+  color: var(--ew-text);
+}
+.jr-root .type-pick .anticon {
+  position: absolute;
+  right: 10px;
+  pointer-events: none;
+  font-size: 11px;
+  color: var(--ew-text-secondary);
+}
+.jr-root .type-pick select:focus-visible {
+  outline: 2px solid var(--jr-link);
+}
+.jr-root .tool {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  font-size: 17px;
+  border-radius: 6px;
+  position: relative;
+}
+.jr-root .tool:disabled {
+  opacity: 0.36;
+}
+.jr-root .tool:not(:disabled):hover,
+.jr-root .type-pick select:enabled:hover {
+  color: var(--jr-link);
+  background: var(--jr-tint);
+}
+.jr-root .tool[aria-pressed="true"] {
+  color: var(--jr-link);
+  background: var(--jr-tint);
+}
+.jr-root .tool.highlight::after {
+  content: "";
+  position: absolute;
+  width: 17px;
+  height: 3px;
+  border-radius: 1px;
+  background: #eabb34;
+  top: calc(50% + 9px);
+}
+.jr-root .tool.highlight .anticon {
+  margin-bottom: 3px;
+}
+.jr-root .rule {
+  display: block;
+  height: 18px;
+  width: 1px;
+  background: color-mix(
+    in srgb,
+    var(--ew-border) 75%,
+    var(--ew-text-secondary)
+  );
+  margin: 0 9px;
+}
+.jr-root .writing-scroll {
+  overflow: auto;
+  scrollbar-width: thin;
+  min-height: 0;
+  flex: 1;
+  overscroll-behavior: contain;
+  scroll-padding-block: 22px;
+}
+.jr-root .paper-column {
+  width: 100%;
+  min-height: 100%;
+  margin: 0 auto;
+  max-width: 828px;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(24px, 4.2cqw, 42px) clamp(24px, 6cqw, 60px) 12px;
+}
+.jr-root .entry-title {
+  border: 0;
+  color: var(--ew-text);
+  background: none;
+  width: 100%;
+  resize: none;
+  overflow-wrap: anywhere;
+  font-family: inherit;
+  font-size: clamp(24px, 3.6cqw, 30px);
+  line-height: 1.32;
+  min-height: 1.32em;
+  font-weight: 690;
+  letter-spacing: -0.022em;
+  field-sizing: content;
+  margin: 0 0 16px;
+  padding: 0;
+  border-radius: 0;
+  flex: none;
+}
+.jr-root .entry-title::placeholder {
+  font-weight: 500;
+  color: var(--ew-text-secondary);
+}
+.jr-root .entry-title:focus {
+  outline: none;
+  box-shadow: 0 1px var(--ew-border);
+}
+.jr-root .rich-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  min-height: 120px;
+}
+.jr-root .rich-area .ProseMirror {
+  flex: 1;
+  font:
+    clamp(18px, 2.4cqw, 20px)/1.64 Georgia,
+    "Iowan Old Style",
+    "Songti SC",
+    serif;
+  color: var(--ew-text);
+  word-break: normal;
+  overflow-wrap: anywhere;
+  caret-color: var(--jr-link);
+  outline: none;
+  padding-bottom: 36px;
+}
+.jr-root .rich-area .ProseMirror:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--jr-link) 17%, transparent);
+  outline-offset: 9px;
+  border-radius: 3px;
+}
+.jr-root .rich-area .ProseMirror:focus:not(:focus-visible) {
+  outline: 0;
+}
+.jr-root .rich-area .ProseMirror::selection,
+.jr-root .rich-area .ProseMirror *::selection {
+  background: color-mix(in srgb, var(--jr-link) 25%, transparent);
+}
+.jr-root .rich-area strong {
+  font-weight: 700;
+}
+.jr-root .rich-area mark {
+  color: inherit;
+  background: #ffefac;
+  padding: 1px 0;
+  box-decoration-break: clone;
+}
+[data-theme="dark"] .jr-root .rich-area mark {
+  background: #685423;
+  color: #fff4c6;
+}
+.jr-root .rich-area .ProseMirror p + p {
+  margin-top: 0.66em;
+}
+.jr-root .rich-area h2 {
+  font:
+    660 20px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  letter-spacing: -0.012em;
+  margin: 1.14em 0 0.42em;
+}
+.jr-root .rich-area h2:first-child {
+  margin-top: 0;
+}
+.jr-root .rich-area :is(ul, ol) {
+  margin: 0.65em 0;
+  padding-left: 1.45em;
+}
+.jr-root .rich-area li + li {
+  margin-top: 0.23em;
+}
+.jr-root .is-empty .ProseMirror p:first-child::before {
+  content: "What stayed with you today?";
+  pointer-events: none;
+  float: left;
+  height: 0;
+  color: var(--ew-text-secondary);
+  font-style: italic;
+}
+.jr-root .jr-actions {
+  padding: 11px 22px;
+  gap: 12px;
+}
+.jr-root .jr-actions .jr-btn.primary {
+  min-width: 92px;
+}
+.jr-root .jr-actions .jr-btn.primary:disabled {
+  background: var(--ew-surface-muted);
+  border-color: var(--ew-border);
+  color: var(--ew-text-secondary);
+  opacity: 0.85;
+}
+.jr-root .jr-grid button[aria-pressed="true"]:enabled {
+  background: var(--ew-accent);
+  color: #fff;
+  box-shadow: none;
+}
+.jr-root .jr-grid button[aria-pressed="true"]::after {
+  background: #fff;
+}
+.jr-root .jr-history-item span:first-of-type {
+  font-weight: 520;
+}
+.jr-root .jr-history-item[aria-pressed="true"] span:first-of-type {
+  font-weight: 600;
+}
+.jr-root .jr-history-list {
+  max-height: max(156px, calc(100dvh - 560px));
+}
+@container journal (max-width: 895px) {
+  .jr-root .jr-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .jr-root .jr-heading .jr-calendar-trigger {
+    display: inline-flex;
+    margin-left: auto;
+  }
+  .jr-root .jr-calendar {
+    display: none;
+    order: -1;
+  }
+  .jr-root .jr-calendar.jr-open {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+  }
+  .jr-root .jr-grid {
+    grid-area: 2/1;
+  }
+  .jr-root .jr-history {
+    grid-area: 1/2/3/3;
+    border-top: 0;
+    border-left: 1px solid var(--ew-border);
+  }
+  .jr-root .jr-history-list {
+    max-height: 230px;
+  }
+  .jr-root .jr-date-label {
+    flex-direction: row;
+    gap: 8px;
+  }
+}
+@container journal (max-width: 635px) {
+  .jr-root .jr-calendar.jr-open {
+    display: block;
+  }
+  .jr-root .jr-history {
+    border-top: 1px solid var(--ew-border);
+    border-left: 0;
+  }
+}
+@media (pointer: coarse) {
+  .jr-root .tool,
+  .jr-root .type-pick select,
+  .jr-root .expand,
+  .jr-root .jump,
+  .jr-root .add-title {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+@container paper (max-width: 595px) {
+  .jr-root .jr-date {
+    padding: 8px 10px;
+    gap: 2px;
+  }
+  .jr-root .jr-date-label > span,
+  .jr-root .expand span:last-child {
+    display: none;
+  }
+  .jr-root .format-bar {
+    gap: 0;
+    padding-inline: 10px;
+  }
+  .jr-root .rule {
+    margin: 0 5px;
+  }
+  .jr-root .tool {
+    width: 36px;
+    min-width: 36px;
+  }
+  .jr-root .type-pick select {
+    padding-left: 6px;
+  }
+}
+@container paper (max-width: 425px) {
+  .jr-root .format-bar {
+    flex-wrap: wrap;
+  }
+  .jr-root .jr-date {
+    flex-wrap: wrap;
+  }
+  .jr-root .jr-actions {
+    padding-inline: 10px;
+    gap: 6px;
+  }
+  .jr-root .jr-actions .jr-btn.primary {
+    min-width: auto;
+  }
+}
+.jr-root.focusing .jr-layout {
+  display: block;
+}
+.jr-root.focusing .jr-paper {
+  height: 100dvh;
+  min-height: 320px;
+  border: 0;
+  border-radius: 0;
+}
+.jr-root.focusing :is(.jr-date, .jr-actions, .format-bar) {
+  padding-inline: max(16px, calc(50% - 410px));
+}
+.jr-root.focusing .paper-column {
+  max-width: 852px;
+}
+@media (max-height: 630px) {
+  .jr-root .jr-paper {
+    height: calc(100dvh - 120px);
+    min-height: 340px;
+  }
+  .jr-root .jr-heading {
+    margin-bottom: 6px;
+  }
+}
+/* Block journal-assets have their own controls, outside the writing type scale. */
+.jr-root .journal-asset,
+.jr-root .file-status {
+  white-space: normal;
+  font:
+    14px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "PingFang SC",
+    sans-serif;
+  margin: 16px 0;
+  color: var(--ew-text);
+}
+.jr-root .journal-asset.ProseMirror-selectednode {
+  outline: 2px solid var(--jr-link);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.jr-root .journal-asset .photo {
+  margin: 0 auto;
+  width: fit-content;
+  max-width: 100%;
+}
+.jr-root .picture {
+  display: block;
+  position: relative;
+  max-width: 100%;
+  width: fit-content;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: zoom-in;
+  margin: auto;
+}
+.jr-root .picture img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: clamp(180px, 26dvh, 315px);
+  object-fit: contain;
+}
+.jr-root .picture > .anticon {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  color: white;
+  background: #141d2d99;
+  border-radius: 6px;
+  padding: 7px;
+}
+.jr-root .photo figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  margin-top: 3px;
+}
+.jr-root .photo figcaption input {
+  background: transparent;
+  color: var(--ew-text-secondary);
+  border: 0;
+  flex: 1;
+  width: 0;
+  font-size: 13px;
+  padding: 5px 2px;
+}
+.jr-root .photo figcaption input:focus-visible {
+  outline: 0;
+  box-shadow: 0 1px var(--jr-link);
+}
+.jr-root .asset-op {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  min-width: 34px;
+  font-size: 17px;
+  cursor: pointer;
+  color: var(--ew-text-secondary);
+  border-radius: 6px;
+}
+.jr-root .asset-op:hover {
+  background: var(--jr-tint);
+  color: var(--jr-link);
+}
+.jr-root .asset-op.remove:hover {
+  color: var(--ew-danger);
+}
+.jr-root .file-line,
+.jr-root .file-status,
+.jr-root .viewer > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.jr-root .file-line {
+  border: 1px solid var(--ew-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: color-mix(
+    in srgb,
+    var(--ew-surface-muted) 70%,
+    var(--ew-surface)
+  );
+}
+.jr-root .file-line .file-icon {
+  font-size: 30px;
+  color: var(--jr-link);
+  margin: 0 6px 0 1px;
+}
+.jr-root .file-line .f-pdf {
+  color: var(--ew-danger);
+}
+.jr-root .file-line .f-xlsx {
+  color: var(--ew-success);
+}
+.jr-root .file-name,
+.jr-root .file-status > span,
+.jr-root .viewer > div > span {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.jr-root .file-name strong {
+  font-weight: 580;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+.jr-root .file-name small {
+  display: block;
+  font-size: 12px;
+  margin-top: 1px;
+}
+.jr-root .file-line .asset-op:first-of-type:not(.remove) {
+  color: var(--jr-link);
+}
+.jr-root .file-status {
+  margin: 0;
+  background: var(--ew-surface);
+  border-bottom: 1px solid var(--ew-border);
+  color: var(--ew-text-secondary);
+  padding: 6px 18px;
+}
+.jr-root .file-status[role="alert"] {
+  color: var(--ew-danger);
+}
+.jr-root .viewer {
+  border: none;
+  border-radius: 12px;
+  background: var(--ew-surface);
+  color: var(--ew-text);
+  padding: 0 16px 16px;
+  max-width: 94vw;
+  max-height: 94dvh;
+}
+.jr-root .viewer::backdrop {
+  background: #0b1426bb;
+}
+.jr-root .viewer > div {
+  min-height: 58px;
+}
+.jr-root .viewer > img {
+  display: block;
+  max-height: calc(93dvh - 82px);
+  max-width: 100%;
+  object-fit: contain;
+  margin: auto;
+}
+.jr-root .journal-asset .jr-confirm p {
+  overflow-wrap: anywhere;
+}
+.jr-root .journal-asset .jr-confirm h2 {
+  font-size: 18px;
+  margin: 0;
+}
+@media (pointer: coarse) {
+  .jr-root .asset-op {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .jr-root .photo figcaption input {
+    font-size: 16px;
+  }
+}
+@container paper (max-width:640px) {
+  .jr-root .format-bar {
+    flex-wrap: wrap;
+    gap: 0;
+    padding-inline: 9px;
+  }
+  .jr-root .rule {
+    margin: 0 4px;
+  }
+}
+
+.jr-root .file-status .jump {
+  flex: none;
+}

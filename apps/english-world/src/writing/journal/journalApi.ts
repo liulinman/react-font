@@ -1,6 +1,17 @@
 import { getApiBaseUrl } from "@font/api";
 
-export type Draft = { title: string; body: string };
+export type JournalAsset = {
+  id: string;
+  name: string;
+  type: string;
+  size: number;
+};
+export type Draft = {
+  title: string;
+  body: string;
+  format?: Record<string, unknown> | null;
+  assets?: JournalAsset[];
+};
 export type Summary = { date: string; title: string; version: number };
 export type Entry = Summary & Draft & { exists: boolean };
 
@@ -10,16 +21,20 @@ export class JournalError extends Error {
   }
 }
 
-// Use the application's API base, cookie and response envelope. The general
-// Axios error interceptor logs the request object, which can include private text.
+// Keep private content out of the application's general Axios error logging.
 export function journalApi(userId: number) {
   async function request<T>(
     suffix: string,
     method = "GET",
-    data?: Draft & { version: number },
+    data?: (Draft & { version: number }) | FormData,
+    signal?: AbortSignal,
+    binary = false,
   ) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 15000);
+    const cancel = () => controller.abort();
+    if (signal?.aborted) cancel();
+    signal?.addEventListener("abort", cancel, { once: true });
+    const timer = setTimeout(cancel, signal ? 90000 : 15000);
     try {
       const response = await fetch(
         getApiBaseUrl() + "/writing/journal" + suffix,
@@ -30,18 +45,27 @@ export function journalApi(userId: number) {
           signal: controller.signal,
           headers: {
             "X-Requested-With": "journal/" + userId,
-            ...(data && { "Content-Type": "application/json" }),
+            ...(data &&
+              !(data instanceof FormData) && {
+                "Content-Type": "application/json",
+              }),
           },
-          body: data && JSON.stringify(data),
+          body: data instanceof FormData ? data : data && JSON.stringify(data),
         },
       );
       if (!response.ok) throw new JournalError(response.status);
+      if (
+        binary &&
+        !response.headers.get("Content-Type")?.includes("application/json")
+      )
+        return (await response.blob()) as T;
       const result = await response.json();
-      if (result.code !== 200 || !result.data)
+      if (result.code !== 200 || !result.data || binary)
         throw new JournalError(result.code === 4001 ? 401 : result.code);
       return result.data as T;
     } finally {
       clearTimeout(timer);
+      signal?.removeEventListener("abort", cancel);
     }
   }
   return {
@@ -51,9 +75,37 @@ export function journalApi(userId: number) {
       request<Entry>("/" + entry.date, "PUT", {
         title: draft.title,
         body: draft.body,
+        format: draft.format ?? undefined,
         version: entry.version,
       }),
     remove: (entry: Entry) =>
       request<Entry>("/" + entry.date + "?version=" + entry.version, "DELETE"),
+    upload: (date: string, file: File, signal: AbortSignal) => {
+      const data = new FormData();
+      data.append("file", file);
+      return request<JournalAsset>(
+        "/" + date + "/assets",
+        "POST",
+        data,
+        signal,
+      );
+    },
+    readAsset: (
+      date: string,
+      id: string,
+      signal: AbortSignal,
+      preview = false,
+    ) =>
+      request<Blob>(
+        "/" +
+          date +
+          "/assets/" +
+          encodeURIComponent(id) +
+          (preview ? "?preview=1" : ""),
+        "GET",
+        undefined,
+        signal,
+        true,
+      ),
   };
 }

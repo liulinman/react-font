@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useLayoutEffect, useRef, useState } from "react";
 import {
   CalendarOutlined,
+  FullscreenOutlined,
+  FullscreenExitOutlined,
+  PlusOutlined,
   CheckCircleOutlined,
   CopyOutlined,
   DeleteOutlined,
@@ -14,8 +17,11 @@ import {
 
 import { useAuth } from "@/contexts/AuthContext";
 import { useJournal } from "./useJournal";
-import type { Summary } from "./journalApi";
+import JournalEditor, { restore } from "./JournalEditor";
+import { useWritingFocus } from "../WritingFocus";
+import type { Draft, Summary } from "./journalApi";
 import "./journal.css";
+import "./journalEditor.css";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const keyOf = (d: Date) =>
@@ -122,7 +128,12 @@ function Calendar({
                     ? key.slice(5).replace("-", "/")
                     : key.split("-").join("/")}
                 </time>
-                <span>{title || "无标题"}</span>
+                <span>
+                  {title ||
+                    local(key).toLocaleDateString("zh-CN", {
+                      weekday: "long",
+                    }) + "的日记"}
+                </span>
                 <RightOutlined />
               </button>
             );
@@ -145,11 +156,15 @@ function Journal({ userId }: { userId: number }) {
   const [compactOpen, setCompactOpen] = useState(false);
   const [confirm, setConfirm] = useState<"" | "delete" | "discard">("");
   const [copied, setCopied] = useState("");
-  const area = useRef<HTMLTextAreaElement>(null);
+  const area = useRef<HTMLElement>(null);
+  const titleRef = useRef<HTMLTextAreaElement>(null);
+  const [adding, setAdding] = useState(false);
+  const [focus, setFocus] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const journal = useJournal(userId, initialDay, !!confirm);
   const {
     saved,
+    uploading,
     draft,
     comparison,
     entries,
@@ -162,22 +177,61 @@ function Journal({ userId }: { userId: number }) {
     save,
   } = journal;
   const day = saved.date;
+  const supported = useMemo(() => !!restore(saved), [saved]);
+  const readOnly = moving || error === "load" || !supported;
+  useWritingFocus(focus && !locked);
+  useEffect(() => {
+    if (!focus) return;
+    const escape = (event: KeyboardEvent) => {
+      if (
+        event.key === "Escape" &&
+        !event.defaultPrevented &&
+        !event.isComposing &&
+        !document.querySelector("dialog[open]")
+      )
+        setFocus(false);
+    };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [focus]);
+  useEffect(() => {
+    if (adding) titleRef.current?.focus();
+  }, [adding]);
+  useLayoutEffect(() => {
+    const title = titleRef.current;
+    if (
+      !title ||
+      (typeof CSS !== "undefined" && CSS.supports?.("field-sizing", "content"))
+    )
+      return;
+    const resize = () => {
+      title.style.height = "auto";
+      title.style.height = title.scrollHeight + "px";
+    };
+    resize();
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, [draft.title, adding, locked, focus]);
   const hasBody = !!draft.body.trim();
   const words = draft.body.match(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g)?.length || 0;
 
-  function edit(field: "body" | "title", value: string) {
+  function edit(fields: Partial<Draft>) {
     setCopied("");
-    journal.edit(field, value);
+    journal.edit(fields);
   }
 
   async function open(date: string) {
     setCopied("");
     setCompactOpen(false);
-    if (await journal.move(date)) setMonth(date.slice(0, 7));
+    if (await journal.move(date)) {
+      setAdding(false);
+      setMonth(date.slice(0, 7));
+    }
   }
 
   function accept() {
     setCopied("");
+    setAdding(false);
     dialog.current?.close();
     if (confirm === "delete") void journal.remove();
     else journal.discard();
@@ -190,7 +244,7 @@ function Journal({ userId }: { userId: number }) {
       setCopied("已复制");
     } catch {
       area.current?.focus();
-      area.current?.select();
+      if (area.current) window.getSelection()?.selectAllChildren(area.current);
       setCopied("已选中正文，请手动复制");
     }
   }
@@ -237,6 +291,8 @@ function Journal({ userId }: { userId: number }) {
   const message = {
     "": "",
     storage: "保存失败，修改仍在当前页面。请重试或先复制。",
+    length: "正文超过 20,000 个字符，请缩短后保存。",
+    invalid: "日记过大或格式无效，请检查附件和排版后重试。",
     load: "暂时无法读取日记，请检查网络后重试。",
     delete: "删除失败，日记仍在当前页面。可以重新确认删除。",
     conflict: "其他页面已保存或删除这篇日记。请对照最新版本，当前输入已保留。",
@@ -245,13 +301,14 @@ function Journal({ userId }: { userId: number }) {
       : "写下正文后才能保存。",
   }[error];
   return (
-    <div className="jr-root" translate="no">
+    <div className={focus ? "jr-root focusing" : "jr-root"} translate="no">
       <div className="jr-heading">
         <h1>英文日记</h1>
         <span className="jr-private">
           <LockOutlined /> 仅自己可见
         </span>
         <button
+          aria-label={compactOpen ? "收起日历与历史" : "日历与历史"}
           className="jr-btn jr-calendar-trigger"
           aria-controls="jr-sidebar"
           aria-expanded={compactOpen}
@@ -287,47 +344,94 @@ function Journal({ userId }: { userId: number }) {
               <RightOutlined />
             </button>
             {day !== today && (
-              <button className="jr-btn quiet" onClick={() => open(today)}>
+              <button className="jump" onClick={() => open(today)}>
                 回到今天
               </button>
             )}
+            <div className="grow" />
+            {!draft.title && !adding && (
+              <button
+                type="button"
+                className="add-title"
+                aria-label="添加标题"
+                disabled={readOnly}
+                onClick={() => setAdding(true)}
+              >
+                <PlusOutlined /> 添加标题
+              </button>
+            )}
+            <button
+              type="button"
+              className="expand"
+              aria-label={focus ? "退出专注" : "专注写作"}
+              onClick={() => setFocus((v) => !v)}
+              title={focus ? "退出专注 (Esc)" : "专注写作"}
+            >
+              {focus ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
+              <span>{focus ? "退出专注" : "专注写作"}</span>
+            </button>
           </div>
-          <div
-            className="jr-sheet"
-            onKeyDown={(e) => {
-              if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
-                e.preventDefault();
-                if (hasBody && !moving && error !== "load") void save();
-              }
-            }}
-          >
-            <input
-              type="text"
-              className="jr-title"
-              autoComplete="off"
-              name="journal-title"
-              placeholder="标题（可选）"
-              aria-label="日记标题（可选）"
-              maxLength={200}
-              readOnly={moving || error === "load"}
-              spellCheck={false}
-              value={draft.title}
-              onChange={(e) => edit("title", e.target.value)}
-            />
-            <textarea
-              lang="en"
-              name="journal-entry"
-              autoComplete="off"
-              ref={area}
-              aria-label="日记正文"
-              spellCheck={false}
-              placeholder="What stayed with you today?"
-              maxLength={20000}
-              readOnly={moving || error === "load"}
-              value={draft.body}
-              onChange={(e) => edit("body", e.target.value)}
-            />
-          </div>
+          {supported ? (
+            <JournalEditor
+              key={day + "-" + journal.editorGeneration}
+              draft={draft}
+              saved={saved}
+              date={day}
+              api={journal.api}
+              area={area}
+              onEdit={edit}
+              onLock={journal.lock}
+              onBusy={journal.setUploading}
+              readOnly={readOnly}
+              onSave={() => {
+                if (hasBody && !readOnly) void save();
+              }}
+            >
+              {(draft.title || adding) && (
+                <textarea
+                  ref={titleRef}
+                  className="jr-title entry-title"
+                  rows={1}
+                  autoComplete="off"
+                  name="journal-title"
+                  placeholder="写个标题…"
+                  aria-label="日记标题（可选）"
+                  maxLength={200}
+                  readOnly={readOnly}
+                  spellCheck={false}
+                  value={draft.title}
+                  onBlur={() => {
+                    setAdding(false);
+                    if (draft.title && !draft.title.trim()) edit({ title: "" });
+                  }}
+                  onChange={(e) =>
+                    edit({ title: e.target.value.replace(/[\r\n]+/g, " ") })
+                  }
+                  onKeyDown={(e) => {
+                    if (
+                      (e.key === "Enter" || e.key === "Escape") &&
+                      !e.nativeEvent.isComposing
+                    ) {
+                      e.preventDefault();
+                      area.current?.focus();
+                    }
+                  }}
+                />
+              )}
+            </JournalEditor>
+          ) : (
+            <div className="writing-scroll">
+              <div className="paper-column">
+                <p role="alert">
+                  这篇日记使用了当前版本无法编辑的格式，暂时只读。请更新网站后重试。
+                </p>
+                <h2>{saved.title}</h2>
+                <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+                  {saved.body}
+                </p>
+              </div>
+            </div>
+          )}
           {message && (
             <div className="jr-error">
               <p role="alert">{message}</p>
@@ -379,7 +483,10 @@ function Journal({ userId }: { userId: number }) {
                   <button
                     className="jr-btn quiet"
                     disabled={
-                      moving || saving || (error === "conflict" && !comparison)
+                      moving ||
+                      uploading ||
+                      saving ||
+                      (error === "conflict" && !comparison)
                     }
                     onClick={() => setConfirm("discard")}
                   >
@@ -396,7 +503,7 @@ function Journal({ userId }: { userId: number }) {
                 className="jr-icon-btn jr-delete"
                 title="删除日记"
                 disabled={
-                  moving || saving || error === "conflict" || error === "load"
+                  readOnly || uploading || saving || error === "conflict"
                 }
                 aria-label="删除日记"
                 onClick={() => setConfirm("delete")}
@@ -406,7 +513,13 @@ function Journal({ userId }: { userId: number }) {
             )}
             <span className="jr-count">{words} 词</span>
             <span className="jr-status" role="status">
-              {moving ? (
+              {uploading ? (
+                saved.exists && !dirty && connected ? (
+                  "正文已保存，附件上传中"
+                ) : (
+                  "附件上传中"
+                )
+              ) : moving ? (
                 "同步中…"
               ) : saving ? (
                 <>
@@ -435,12 +548,7 @@ function Journal({ userId }: { userId: number }) {
             <button
               className="jr-btn primary"
               disabled={
-                !dirty ||
-                !hasBody ||
-                saving ||
-                moving ||
-                error === "conflict" ||
-                error === "load"
+                !dirty || readOnly || !hasBody || saving || error === "conflict"
               }
               onClick={() => save()}
             >
@@ -469,7 +577,7 @@ function Journal({ userId }: { userId: number }) {
         <p>
           {dateText(day)}
           {confirm === "delete"
-            ? "的日记和本次未保存的修改将被删除，无法恢复。"
+            ? "的日记、附件和未保存的修改将被删除，无法恢复。"
             : " 的未保存修改将丢失。"}
         </p>
         <div>

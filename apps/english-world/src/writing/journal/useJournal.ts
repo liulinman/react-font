@@ -12,16 +12,39 @@ type JournalState = {
   saved: Entry;
   draft: Draft;
   entries: Record<string, Summary>;
-  error: "" | "storage" | "conflict" | "load" | "delete" | "empty";
+  error:
+    | ""
+    | "storage"
+    | "conflict"
+    | "load"
+    | "delete"
+    | "empty"
+    | "length"
+    | "invalid";
   comparison?: Entry;
   saving: boolean;
   moving: boolean;
   locked: boolean;
   connected: boolean;
+  uploading: boolean;
+  editorGeneration: number;
 };
 
 function changed({ saved, draft }: JournalState) {
-  return saved.title !== draft.title || saved.body !== draft.body;
+  if (
+    !saved.exists &&
+    !draft.title &&
+    !draft.body.trim() &&
+    !draft.assets?.length
+  )
+    return false;
+  return (
+    saved.title !== draft.title ||
+    saved.body !== draft.body ||
+    (saved.format !== draft.format &&
+      JSON.stringify(saved.format ?? null) !==
+        JSON.stringify(draft.format ?? null))
+  );
 }
 
 function withSummary(entries: JournalState["entries"], entry: Entry) {
@@ -47,6 +70,8 @@ export function useJournal(
     saving: false,
     locked: false,
     connected: navigator.onLine,
+    uploading: false,
+    editorGeneration: 0,
   });
 
   // The next operation must see the latest keystroke and acknowledged version,
@@ -57,11 +82,19 @@ export function useJournal(
     current.current = { ...current.current, ...next };
     setState(current.current);
   }, []);
+  const setUploading = useCallback(
+    (uploading: boolean) => patch({ uploading }),
+    [patch],
+  );
+  const lock = useCallback(
+    () => patch({ locked: true, uploading: false }),
+    [patch],
+  );
   const generation = useRef(0);
   const failed = useCallback(
     async (error: unknown, action: "storage" | "delete" | "load") => {
       if (error instanceof JournalError && error.status === 401) {
-        patch({ locked: true });
+        patch({ locked: true, uploading: false });
       } else if (error instanceof JournalError && error.status === 409) {
         const saved = current.current.saved;
         patch({ error: "conflict", comparison: undefined });
@@ -76,8 +109,14 @@ export function useJournal(
           }
         } catch (reason) {
           if (reason instanceof JournalError && reason.status === 401)
-            patch({ locked: true });
+            patch({ locked: true, uploading: false });
         }
+      } else if (
+        action === "storage" &&
+        error instanceof JournalError &&
+        [400, 413, 422].includes(error.status)
+      ) {
+        patch({ error: "invalid" });
       } else {
         patch({ error: action, connected: false });
       }
@@ -94,6 +133,10 @@ export function useJournal(
       patch({ error: "empty" });
       return Promise.resolve(false);
     }
+    if (s.draft.body.length > 20000) {
+      patch({ error: "length" });
+      return Promise.resolve(false);
+    }
     patch({ saving: true, error: "" });
     pending.current = api
       .save(s.saved, s.draft)
@@ -101,6 +144,7 @@ export function useJournal(
         // Never replace an in-progress draft with a previous request's text.
         patch({
           saved,
+          ...(current.current.draft === s.draft ? { draft: saved } : {}),
           connected: true,
           entries: withSummary(current.current.entries, saved),
         });
@@ -146,7 +190,7 @@ export function useJournal(
         } else {
           patch({
             saved,
-            draft: { title: saved.title, body: saved.body },
+            draft: saved,
             entries: history,
             comparison: undefined,
             error: "",
@@ -172,7 +216,7 @@ export function useJournal(
 
   const move = useCallback(
     async (date?: string) => {
-      if (current.current.moving) return false;
+      if (current.current.moving || current.current.uploading) return false;
       patch({ moving: true });
       if (!(await flush())) {
         patch({ moving: false });
@@ -188,6 +232,7 @@ export function useJournal(
     const s = current.current;
     if (
       !s.saved.exists ||
+      s.uploading ||
       s.saving ||
       s.moving ||
       s.locked ||
@@ -199,6 +244,8 @@ export function useJournal(
       const saved = await api.remove(s.saved);
       patch({
         saved,
+        // Never let Undo resurrect deleted content, even after a manual clear.
+        editorGeneration: s.editorGeneration + 1,
         draft: { title: "", body: "" },
         entries: withSummary(s.entries, saved),
         connected: true,
@@ -213,21 +260,22 @@ export function useJournal(
 
   function discard() {
     const s = current.current;
-    if (s.locked || s.saving || s.moving) return;
+    if (s.locked || s.saving || s.moving || s.uploading) return;
     const saved = s.comparison || s.saved;
     patch({
       saved,
-      draft: { title: saved.title, body: saved.body },
+      draft: saved,
+      editorGeneration: s.editorGeneration + 1,
       comparison: undefined,
       error: "",
     });
   }
 
-  function edit(field: keyof Draft, value: string) {
+  function edit(changes: Partial<Draft>) {
     const s = current.current;
     if (s.moving || s.locked || s.error === "load") return;
     patch({
-      draft: { ...s.draft, [field]: value },
+      draft: { ...s.draft, ...changes },
       error: s.error === "conflict" ? s.error : "",
     });
   }
@@ -241,7 +289,7 @@ export function useJournal(
     }
     function hide() {
       cancelLoad();
-      patch({ locked: true, moving: false });
+      patch({ locked: true, moving: false, uploading: false });
     }
     function verify() {
       if (current.current.locked && !document.hidden)
@@ -283,7 +331,7 @@ export function useJournal(
     return () => clearTimeout(timer);
   }, [confirming, dirty, save, state]);
 
-  const blocker = useBlocker(dirty || state.saving);
+  const blocker = useBlocker(dirty || state.saving || state.uploading);
   useEffect(() => {
     if (blocker.state !== "blocked") return;
     void move().then((ok) => (ok ? blocker.proceed() : blocker.reset()));
@@ -292,7 +340,7 @@ export function useJournal(
   useEffect(() => {
     function beforeUnload(event: BeforeUnloadEvent) {
       const s = current.current;
-      if (changed(s) || s.saving) {
+      if (changed(s) || s.saving || s.uploading) {
         if (!s.locked && !s.moving) void save();
         event.preventDefault();
         event.returnValue = "";
@@ -305,6 +353,9 @@ export function useJournal(
   return {
     ...state,
     dirty,
+    api,
+    lock,
+    setUploading,
     save,
     edit,
     move,

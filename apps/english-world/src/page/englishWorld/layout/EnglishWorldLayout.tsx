@@ -62,7 +62,7 @@ export function EnglishWorldLayout({
     activeKey === "ieltsListening" && !!new URLSearchParams(location.search).get("attempt");
   const { setFocused } = useNotifications();
   const [writingFocus, setWritingFocus] = useState(false);
-  const writingExam = activeKey === "ieltsWriting" && writingFocus;
+  const writingExam = (activeKey === "ieltsWriting" || activeKey === "journal") && writingFocus;
   const focused = readingFocus || listeningFocus || writingExam;
   const workspace = writingExam ? "english-world-writing" : listeningFocus ? "english-world-listening" : "english-world";
   useEffect(() => {

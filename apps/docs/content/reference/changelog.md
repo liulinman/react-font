@@ -1,5 +1,9 @@
 # 更新记录与验证口径
 
+## 2026-12-27 英文日记排版与附件
+
+[英文日记](/frontend/react-state#journal-editor)支持小标题、文字强调、列表和专注写作。可以在段落间放入照片、图注和文档。原有日记按原文显示。[了解私有附件的存储和迁移](/reference/configuration#journal-storage)。
+
 ## 2026-12-27 Web 写作
 
 [雅思学术类写作与英文日记](/frontend/react-state#writing-draft)在侧栏各有入口。可生成题目或自带题目，选择单练或两篇模拟，交卷后按需申请[四项试用反馈](/reference/configuration#writing-review)，保留原稿再修改。数字估分等待样文校准。日记支持按日期补记、自动保存和冲突对照。
