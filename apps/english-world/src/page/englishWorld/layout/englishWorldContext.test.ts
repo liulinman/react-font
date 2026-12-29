@@ -15,6 +15,7 @@ describe("Freewing desktop context", () => {
     expect(getEnglishWorldSectionLabel("contextLab")).toBe("语境练习");
     expect(getEnglishWorldSectionLabel("ieltsCore")).toBe("单词复习");
     expect(getEnglishWorldSectionLabel("readingPractices")).toBe("阅读练习");
+    expect(getEnglishWorldSectionLabel("readingAssigned")).toBe("Freewing");
     expect(getEnglishWorldSectionLabel("readingPersonal")).toBe("阅读出题与练习");
     expect(getEnglishWorldSectionLabel("recite")).toBe("单词复习");
     expect(getEnglishWorldSectionLabel("readingFavorites")).toBe("好题收藏");

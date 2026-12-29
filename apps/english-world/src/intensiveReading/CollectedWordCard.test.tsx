@@ -21,7 +21,10 @@ describe('collected word card',()=>{
   let finish!:(value:any)=>void;
   vi.mocked(lookupCollectedWord).mockImplementationOnce(()=>new Promise(r=>{finish=r;})).mockResolvedValueOnce(answer('new',{id:2,englishWord:'new',englishChinese:'新的'}));
   const {rerender}=render(<CollectedWordCard word="old" onClose={vi.fn()}/>);
+  await waitFor(()=>expect(lookupCollectedWord).toHaveBeenCalledTimes(1));
+  const oldSignal = vi.mocked(lookupCollectedWord).mock.calls[0][2];
   rerender(<CollectedWordCard word="new" onClose={vi.fn()}/>);
+  expect(oldSignal?.aborted).toBe(true);
   expect(await screen.findByText('新的')).toBeTruthy();
   finish(answer('old',{id:1,englishWord:'old',englishChinese:'旧的'}));
   await waitFor(()=>expect(screen.queryByText('旧的')).toBeNull());
@@ -40,7 +43,7 @@ describe('collected word card',()=>{
   vi.mocked(lookupCollectedWord).mockResolvedValueOnce(answer('sprawls',{id:1,englishWord:'sprawl',englishChinese:'蔓延'})).mockResolvedValueOnce({sourceWord:'saw',lemma:null,resolution:'uncertain',word:null});
   const {rerender}=render(<CollectedWordCard word="sprawls" context="The park sprawls across four districts." onClose={vi.fn()}/>);
   expect(await screen.findByText('原文词：sprawls → 原型：sprawl')).toBeTruthy();
-  expect(lookupCollectedWord).toHaveBeenCalledWith('sprawls','The park sprawls across four districts.');
+  expect(lookupCollectedWord).toHaveBeenCalledWith('sprawls','The park sprawls across four districts.',expect.any(AbortSignal));
   rerender(<CollectedWordCard word="saw" context="unclear" onClose={vi.fn()}/>);
   expect(await screen.findByText('暂时无法确定单词原型')).toBeTruthy();expect(screen.queryByText('还没有收集这个词')).toBeNull();
  });
@@ -49,7 +52,10 @@ describe('collected word card',()=>{
   let finish!:(value:any)=>void;
   vi.mocked(lookupCollectedWord).mockImplementationOnce(()=>new Promise(r=>{finish=r;})).mockResolvedValueOnce(answer('saw',{id:2,englishWord:'saw',englishChinese:'锯子'}));
   const {rerender}=render(<CollectedWordCard word="saw" context="I saw birds" onClose={vi.fn()}/>);
+  await waitFor(()=>expect(lookupCollectedWord).toHaveBeenCalledTimes(1));
+  const oldSignal = vi.mocked(lookupCollectedWord).mock.calls[0][2];
   rerender(<CollectedWordCard word="saw" context="A saw cuts wood" onClose={vi.fn()}/>);
+  expect(oldSignal?.aborted).toBe(true);
   expect(await screen.findByText('锯子')).toBeTruthy();finish(answer('saw',{id:1,englishWord:'see',englishChinese:'看见'}));
   await waitFor(()=>expect(screen.queryByText('看见')).toBeNull());
  });

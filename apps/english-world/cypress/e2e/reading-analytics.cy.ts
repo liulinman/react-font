@@ -1,3 +1,4 @@
+import { loginTestAccount } from '../integration/login-test-account';
 describe('Reading completion and score analytics',()=>{
  it('shows learner states, scores, question errors and current grading on desktop and mobile',()=>{
   const title=`完成情况验收 ${Date.now()}`,third=`stats_${Date.now()}`;
@@ -7,7 +8,12 @@ describe('Reading completion and score analytics',()=>{
   });
   const card=(label:string,value:string)=>cy.contains('.reading-analytics-summary .ant-card',label).find('strong').should('have.text',value);
   cy.viewport(1440,1000);
-  cy.request('POST','/api/user/register',{username:third,password:'Automation123!'});
+  cy.request('POST', '/api/user/captcha', {}).then(({body}) => {
+    const {captchaId} = body.data;
+    cy.request({method:'POST',url:'http://127.0.0.1:13317/__automation/account/captcha',body:{captchaId},log:false});
+    cy.request({method:'POST',url:'/api/user/register',body:{username:third,password:'Automation123!',captchaId,captchaCode:'ABCDE'},log:false})
+      .its('body.data.username').should('eq',third);
+  });
   cy.request('POST','/api/admin/login',{username:'automation_admin',password:'AutomationAdmin123!'});
   cy.request('/api/admin/users?page=1&pageSize=100').then(({body})=>{
    aliceId=body.data.list.find((x:any)=>x.username==='automation_learner').id;bobId=body.data.list.find((x:any)=>x.username==='automation_other').id;thirdId=body.data.list.find((x:any)=>x.username===third).id;
@@ -16,10 +22,10 @@ describe('Reading completion and score analytics',()=>{
    .then(p=>cy.request('POST',`${admin}/${id}/check`,{revision:p.workflow.revision}))
    .then(({body})=>cy.request('POST',`${admin}/${id}/review`,{revision:body.data.workflow.revision,questionIds:body.data.content.questions.map((q:any)=>q.id),resolutions:[]}))
    .then(({body})=>cy.request('POST',`${admin}/${id}/publish`,{revision:body.data.workflow.revision,reviewed:true,requestUid:`stats-publish-${Date.now()}`}));
-  cy.request('POST','/api/user/login',{username:'automation_learner',password:'Automation123!'});
+  loginTestAccount({username:'automation_learner',password:'Automation123!'});
   cy.then(()=>cy.request('POST',`/api/reading-practices/${id}/start`,{}));
   cy.then(()=>cy.request('POST',`/api/reading-practices/${id}/submissions`,{requestUid:`stats-alice-${Date.now()}`,answers:[{questionId:'q1',selectedIndex:0},{questionId:'q2',selectedIndex:1},{questionId:'q3',selectedIndex:2}]}));
-  cy.request('POST','/api/user/logout',{});cy.request('POST','/api/user/login',{username:'automation_other',password:'Automation123!'});
+  cy.request('POST','/api/user/logout',{});loginTestAccount({username:'automation_other',password:'Automation123!'});
   cy.then(()=>cy.request('POST',`/api/reading-practices/${id}/start`,{}));
   cy.visit('/admin/');cy.contains('nav button','阅读练习').click();
   cy.contains('tr',title).within(()=>cy.contains('button',/^完成情况$/).click());

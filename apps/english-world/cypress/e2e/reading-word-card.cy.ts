@@ -1,3 +1,4 @@
+// The retained reader is mounted only by the isolated PRD teaching profile.
 import { loginTestAccount } from '../integration/login-test-account';
 const root = '/api/intensive-reading/materials';
 const uid = () => crypto.randomUUID();
@@ -11,7 +12,7 @@ describe('Reading collected word card',()=>{
  beforeEach(()=>{cy.task('resetDatabase');login();cy.request('POST','/api/admin/login',{username:'automation_admin',password:'AutomationAdmin123!'});cy.request('PUT','/api/admin/ai-services/deepseek',{enabled:true,apiKey:'fixture-secret'});cy.request('PUT','/api/admin/ai-services/doubao',{enabled:true,apiKey:'fixture-tts-key'});});
  it('shows collected data, preserves source and distinguishes missing words',()=>{
   saveWord();create().then(m=>{
-   cy.visit(`/englishWorld/intensive-reading/${m.id}`);
+   cy.visit(`/__automation/intensive-reading/${m.id}`);
    cy.get('[aria-label="查看词库：Urban"]').click();
    cy.get('.ir-word-card').should('contain','城市的').and('contain','My saved vocabulary note');
    cy.get('.ir-paragraph').should('have.text','Urban gardens provide quiet places to rest.');
@@ -22,7 +23,7 @@ describe('Reading collected word card',()=>{
   });
  });
  it('drags and keeps its position while switching and scrolling, supports keyboard and resize',()=>{
-  saveWord();create().then(m=>cy.visit(`/englishWorld/intensive-reading/${m.id}`));
+  saveWord();create().then(m=>cy.visit(`/__automation/intensive-reading/${m.id}`));
   cy.get('[aria-label="查看词库：Urban"]').click();cy.get('.ir-word-card').should('contain','城市的');
   let startX=0;cy.get('.ir-word-card').then($c=>{startX=parseFloat($c[0].style.left);});
   cy.get('.ir-word-card-handle').then($h=>{
@@ -56,7 +57,7 @@ describe('Reading collected word card',()=>{
   cy.request({method:'POST',url:'/api/english/lookupCollectedWord',body:{englishWord:'x'.repeat(201)},failOnStatusCode:false}).its('status').should('eq',400);
  });
  it('recovers errors and discards late results after switching or closing',()=>{
-  saveWord();create().then(m=>cy.visit(`/englishWorld/intensive-reading/${m.id}`));
+  saveWord();create().then(m=>cy.visit(`/__automation/intensive-reading/${m.id}`));
   let fail=true;
   cy.intercept('POST','**/english/lookupReadingWord',req=>{if(fail){req.reply({statusCode:503,body:{code:503,message:'AI服务繁忙，请稍后重试'}});}else req.continue();});
   cy.get('[aria-label="查看词库：Urban"]').click();cy.get('.ir-word-card').should('contain','AI服务繁忙，请稍后重试');
@@ -69,7 +70,7 @@ describe('Reading collected word card',()=>{
  it('keeps highlighted editing and long notes usable and returns selection focus',()=>{
   saveWord('Urban', 'Long saved note. '.repeat(300));create().then(m=>{
    cy.request('POST',`${root}/${m.id}/annotations`,{requestId:uid(),expectedVersion:m.version,bodyVersionId:m.activeBodyVersionId,paragraphId:m.paragraphs[0].id,start:0,end:5,quote:'Urban',color:'yellow',category:'词汇',note:'Reading note',isQuestion:false,resolved:false});
-   cy.visit(`/englishWorld/intensive-reading/${m.id}`);
+   cy.visit(`/__automation/intensive-reading/${m.id}`);
   });
   cy.get('mark').focus().trigger('keydown',{key:'Enter'});cy.get('[aria-label="笔记内容"]').should('have.value','Reading note');
   cy.get('.ir-word-card-handle').focus();for(let i=0;i<30;i++)cy.get('.ir-word-card-handle').trigger('keydown',{key:'ArrowLeft'});
@@ -88,7 +89,7 @@ describe('Reading collected word card',()=>{
 
  it('uses the AI lemma before reading a collected entry and preserves occurrence context',()=>{
   saveWord('sprawl','Base entry already collected');
-  cy.request('POST',root,{requestId:uid(),sourceType:'text',title:'AI lemma lookup',text:'The park sprawls across four districts.'}).then(r=>cy.request('POST',`${root}/${r.body.data.id}/versions`,{requestId:uid(),expectedVersion:r.body.data.version,title:r.body.data.title,paragraphs:r.body.data.paragraphs})).then(r=>cy.visit(`/englishWorld/intensive-reading/${r.body.data.id}`));
+  cy.request('POST',root,{requestId:uid(),sourceType:'text',title:'AI lemma lookup',text:'The park sprawls across four districts.'}).then(r=>cy.request('POST',`${root}/${r.body.data.id}/versions`,{requestId:uid(),expectedVersion:r.body.data.version,title:r.body.data.title,paragraphs:r.body.data.paragraphs})).then(r=>cy.visit(`/__automation/intensive-reading/${r.body.data.id}`));
   cy.intercept('POST','**/english/lookupReadingWord').as('lemma');cy.get('[aria-label="查看词库：sprawls"]').click();
   cy.wait('@lemma').then(({request,response})=>{expect(request.body.context).to.contain('<target>sprawls</target> across');expect(response!.body.data.lemma).to.eq('sprawl');expect(response!.body.data.word.englishWord).to.eq('sprawl');cy.wrap(response!.body.data.word.id).as('baseWordId');});
   cy.get('.ir-word-card').should('contain','原文词：sprawls → 原型：sprawl').and('contain','Base entry already collected');cy.get('.ir-word-card h2').should('have.text','sprawl');

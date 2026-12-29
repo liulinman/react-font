@@ -116,6 +116,16 @@ describe("english world mobile foundation routes", () => {
       data: null,
     }).as("unauthenticated");
     mockNotifications();
+    cy.intercept("POST", "**/api/user/captcha", {
+      code: 200,
+      data: {
+        captchaId: "mobile-login-fixture",
+        imageDataUrl: "data:image/svg+xml," + encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="108" height="44"><text x="12" y="27">ABCDE</text></svg>',
+        ),
+        expiresIn: 120,
+      },
+    }).as("captcha");
     cy.intercept("POST", "**/api/user/login", {
       code: 200,
       message: "ok",
@@ -126,19 +136,25 @@ describe("english world mobile foundation routes", () => {
     cy.wait("@unauthenticated");
 
     cy.location("pathname").should("eq", "/login");
-    cy.get("#mobile-login-username, #mobile-login-password").each(($input) => {
+    cy.wait("@captcha");
+    cy.get('.account-access-mobile input[data-cy^="login-"]').should("have.length", 3).each(($input) => {
       expect(Number.parseFloat(getComputedStyle($input[0]).fontSize)).to.be.at.least(16);
     });
-    cy.get(".mobile-login button").each(($action) => {
+    cy.get(".account-access-mobile button").each(($action) => {
       const rect = $action[0].getBoundingClientRect();
       expect(rect.width).to.be.at.least(44);
       expect(rect.height).to.be.at.least(44);
     });
 
-    cy.get("#mobile-login-username").type("mobile-tester");
-    cy.get("#mobile-login-password").type("123456");
-    cy.get(".mobile-login__submit").click();
-    cy.wait("@login");
+    expectNoPageOverflow();
+    cy.get('[data-cy="login-username"]').type("mobile-tester");
+    cy.get('[data-cy="login-password"]').type("123456", { log: false });
+    cy.get('[data-cy="login-captcha"]').type("ABCDE");
+    authenticateMobileRoute();
+    cy.get('[data-cy="login-submit"]').click();
+    cy.wait("@login").its("request.body").should("deep.include", {
+      username: "mobile-tester", captchaId: "mobile-login-fixture", captchaCode: "ABCDE",
+    });
 
     cy.location("pathname").should("eq", "/mobile/tools/context-lab");
     cy.location("search").should("eq", "?task=42");

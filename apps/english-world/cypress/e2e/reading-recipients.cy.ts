@@ -1,3 +1,4 @@
+import { loginTestAccount } from '../integration/login-test-account';
 describe('Published practice additional recipients',()=>{
  it('adds a second learner from the list and preserves the completed first learner',()=>{
   const title=`追加接收人验收 ${Date.now()}`;
@@ -17,12 +18,12 @@ describe('Published practice additional recipients',()=>{
   .then(p=>cy.request('POST',`${admin}/${practiceId}/check`,{revision:p.workflow.revision}))
   .then(({body})=>cy.request('POST',`${admin}/${practiceId}/review`,{revision:body.data.workflow.revision,questionIds:body.data.content.questions.map((q:any)=>q.id),resolutions:[]}))
   .then(({body})=>cy.request('POST',`${admin}/${practiceId}/publish`,{revision:body.data.workflow.revision,reviewed:true,requestUid:`recipient-publish-${Date.now()}`}));
-  cy.request('POST','/api/user/login',{username:'automation_learner',password:'Automation123!'});
+  loginTestAccount({username:'automation_learner',password:'Automation123!'});
   cy.then(()=>cy.request('POST',`/api/reading-practices/${practiceId}/start`,{}));
   cy.then(()=>cy.request('POST',`/api/reading-practices/${practiceId}/submissions`,{requestUid:`recipient-submission-${Date.now()}`,answers:[{questionId:'q1',selectedIndex:0},{questionId:'q2',selectedIndex:0},{questionId:'q3',selectedIndex:2}]}));
   cy.then(()=>cy.request(`/api/reading-practices/${practiceId}/result`)).then(({body})=>{originalResult=body.data;});
   cy.request('POST','/api/user/logout',{});
-  cy.request('POST','/api/user/login',{username:'automation_other',password:'Automation123!'});
+  loginTestAccount({username:'automation_other',password:'Automation123!'});
   cy.then(()=>cy.request({url:`/api/reading-practices/${practiceId}`,failOnStatusCode:false})).its('status').should('eq',404);
   cy.visit('/admin/');cy.contains('nav button','阅读练习').click();
   cy.contains('tr',title).should('contain','1 / 1').within(()=>cy.contains('button',/^追加接收人$/).click());
@@ -41,14 +42,15 @@ describe('Published practice additional recipients',()=>{
   cy.screenshot('reading-add-recipients-mobile');
   cy.viewport(1440,1000);
   cy.get('.ant-modal-footer').contains('button',/^关\s*闭$/).click();
-  cy.contains('tr',title).should('contain','1 / 2').within(()=>cy.contains('button','预览').click());
+  cy.contains('tr',title).should('contain','1 / 2').within(()=>cy.contains('button','更多').click());
+  cy.contains('[role=menuitem]', '预览').click();
   cy.contains('[role=tab]','反馈与纠错').click();
   cy.get('.ant-drawer-body').contains('button',/^追加接收人$/).click();
   cy.get('.ant-modal-content').should('contain','automation_learner').and('contain','automation_other');
   cy.then(()=>cy.request(`/api/reading-practices/${practiceId}`)).its('status').should('eq',200);
   cy.then(()=>cy.request(`${admin}/${practiceId}`)).then(({body})=>expect(body.data.assignedCount).to.eq(2));
   cy.request('POST','/api/user/logout',{});
-  cy.request('POST','/api/user/login',{username:'automation_learner',password:'Automation123!'});
+  loginTestAccount({username:'automation_learner',password:'Automation123!'});
   cy.then(()=>cy.request(`/api/reading-practices/${practiceId}/result`)).then(({body})=>expect(body.data).to.deep.eq(originalResult));
  });
 });

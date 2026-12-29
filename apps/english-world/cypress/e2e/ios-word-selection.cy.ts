@@ -43,11 +43,32 @@ describe("Mobile word selection and filters", () => {
       cy.contains("button", "开始学习").should("be.disabled");
       cy.contains("summary", /^更多$/).click();
       cy.contains("button", "生成文章练习").should("be.disabled");
-      cy.contains("button", "确认批量设置").should("be.visible");
+      cy.contains("button", "确认批量设置").should("be.visible").and("be.enabled")
+        .should(($button) => {
+          const button = $button[0];
+          const rect = button.getBoundingClientRect();
+          const panel = button.closest(".word-selection-options")!.getBoundingClientRect();
+          expect(rect.top).to.be.at.least(Math.max(panel.top, 0));
+          expect(rect.bottom).to.be.at.most(panel.bottom);
+          expect(rect.height).to.be.at.least(44);
+          expect(button.ownerDocument.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2))
+            .to.equal(button);
+        });
       cy.screenshot(`word-selection-more-${width}`);
       cy.contains("summary", /^更多$/).click();
       cy.contains("button", "取消选择").click();
       cy.contains("button", /^选择$/).click();
+      cy.get('input[aria-label="选择 algorithm"]').should("not.be.checked");
+      cy.intercept("POST", "**/api/english/updateEnglishWordLevel", {
+        code: 200, data: {},
+      }).as("setLevel");
+      cy.contains("strong", "algorithm").click();
+      cy.contains("summary", /^更多$/).click();
+      cy.get('select[aria-label="批量掌握程度"]').select("熟练");
+      cy.contains("button", "确认批量设置").click();
+      cy.wait("@setLevel").its("request.body").should("deep.equal", { id: 1, englishLevel: 2 });
+      cy.get('[role="alert"]').should("contain", "已更新所选词条的掌握程度");
+      cy.contains("summary", /^更多$/).click();
       cy.get('input[aria-label="选择 algorithm"]').should("not.be.checked");
       cy.contains("button", "取消选择").click();
       cy.contains("button", /^筛选$/).click();

@@ -5,31 +5,46 @@ import {useEffect, useRef, useState} from 'react';
 import {collectReadingWord, explainReadingWord, type CollectedWord, type ReadingWordDraft} from './collectedWordApi';
 export default function ReadingWordCollect({word, context, onCollected}: {word: string; context: string; onCollected: (word: CollectedWord, created: boolean) => void}) {
   const [draft, setDraft] = useState<ReadingWordDraft | null>(null);
-  const [phase, setPhase] = useState<'idle'|'loading'|'preview'|'adding'>('idle');
+  const [phase, setPhase] = useState<'idle'|'loading'|'preview'|'adding'>('loading');
   const [error, setError] = useState('');
   const [addFailed, setAddFailed] = useState(false);
-  const active = useRef(false);
-  useEffect(() => { active.current = true; void explain(); return () => { active.current = false; }; }, []);
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => {
+    // Cleanup runs before this microtask if React replays the mount.
+    let disposed = false;
+    queueMicrotask(() => { if (!disposed) void explain(); });
+    return () => {
+      disposed = true;
+      request.current?.abort();
+    };
+  }, [word, context]);
   async function explain() {
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    const { signal } = controller;
     setPhase('loading'); setError(''); setDraft(null); setAddFailed(false);
     try {
-      const result = await explainReadingWord(word, context);
-      if (!active.current) return;
+      const result = await explainReadingWord(word, context, signal);
+      if (signal.aborted) return;
       if (result.word) { onCollected(result.word, false); return; }
       if (!result.draft) throw new Error('暂时无法可靠解释本句含义，请结合原文重新查询');
       setDraft(result.draft); setPhase('preview');
     } catch (error) {
-      if (active.current) { setError((error as Error)?.message || '释义查询失败，请重试'); setPhase('idle'); }
+      if (!signal.aborted) { setError((error as Error)?.message || '释义查询失败，请重试'); setPhase('idle'); }
     }
   }
   async function collect() {
-    if (!draft || phase === 'adding') return;
+    // A write can commit even after the card closes. Let it finish, but only
+    // the preview that initiated the write may update the current card.
+    const signal = request.current?.signal;
+    if (!draft || !signal || signal.aborted || phase === 'adding') return;
     setPhase('adding'); setError('');
     try {
       const result = await collectReadingWord(draft.previewToken);
-      if (active.current) onCollected(result.word, result.created);
+      if (!signal.aborted) onCollected(result.word, result.created);
     } catch (error) {
-      if (active.current) { setError((error as Error)?.message || '添加失败，请重试'); setAddFailed(true); setPhase('preview'); }
+      if (!signal.aborted) { setError((error as Error)?.message || '添加失败，请重试'); setAddFailed(true); setPhase('preview'); }
     }
   }
   return <div className="ir-word-collect" aria-busy={phase === 'loading' || phase === 'adding'}>

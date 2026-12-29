@@ -7,6 +7,7 @@ const PRIMARY_LABELS: Record<string, string> = {
   journal: "英文日记",
   ieltsListening: "雅思听力",
   aiListening: "选词听力填空",
+  readingAssigned: READING_NAV.readingAssigned?.label ?? brand.name,
   readingPersonal: READING_NAV.readingPersonal.label,
   readingExam: READING_NAV.readingExam.label,
   readingFavorites: "好题收藏",

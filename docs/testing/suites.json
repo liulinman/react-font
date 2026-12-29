@@ -58,6 +58,7 @@
     },
     {
       "id": "admin-web-design",
+      "profile": "teaching",
       "modules": [
         "reading",
         "notifications",
@@ -243,6 +244,7 @@
     },
     {
       "id": "reading-analytics",
+      "profile": "teaching",
       "modules": [
         "reading"
       ],
@@ -252,6 +254,7 @@
     },
     {
       "id": "reading-import-review",
+      "profile": "teaching",
       "modules": [
         "reading"
       ],
@@ -261,6 +264,7 @@
     },
     {
       "id": "reading-import-settings",
+      "profile": "teaching",
       "modules": [
         "reading"
       ],
@@ -270,6 +274,7 @@
     },
     {
       "id": "reading-recipients",
+      "profile": "teaching",
       "modules": [
         "reading",
         "notifications"
@@ -280,6 +285,7 @@
     },
     {
       "id": "reading-scroll",
+      "profile": "teaching",
       "modules": [
         "reading"
       ],
@@ -299,6 +305,7 @@
     },
     {
       "id": "shared-reading-practice",
+      "profile": "teaching",
       "modules": [
         "reading"
       ],
@@ -308,6 +315,7 @@
     },
     {
       "id": "site-ui",
+      "profile": "teaching",
       "modules": [
         "settings",
         "reading",
@@ -358,6 +366,7 @@
     },
     {
       "id": "reading-automatic-review",
+      "profile": "teaching",
       "modules": [
         "reading"
       ],
@@ -367,6 +376,7 @@
     },
     {
       "id": "reading-create-redesign",
+      "profile": "teaching",
       "modules": [
         "reading"
       ],
@@ -462,6 +472,7 @@
     },
     {
       "id": "ielts-listening-real-paper",
+      "profile": "replay",
       "modules": [
         "review"
       ],
@@ -471,6 +482,7 @@
     },
     {
       "id": "reading-word-card",
+      "profile": "teaching",
       "modules": [
         "intensive-reading"
       ],
@@ -489,6 +501,7 @@
     },
     {
       "id": "reading-word-collect",
+      "profile": "teaching",
       "modules": [
         "intensive-reading"
       ],

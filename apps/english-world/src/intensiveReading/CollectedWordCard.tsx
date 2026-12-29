@@ -23,12 +23,20 @@ export default function CollectedWordCard({word, context = '', onClose}: {word: 
       y: Math.max(8, Math.min(p.y, window.innerHeight - (rect?.height || 200) - 8))};
   }
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
+    const { signal } = controller;
     setResult({query, status: 'loading'});
-    lookupCollectedWord(word, context).then(value => {
-      if (active) setResult({query, status: 'ready', value});
-    }).catch((error: unknown) => { if (active) setResult({query, status: 'error', message: typeof (error as Error)?.message === 'string' ? (error as Error).message.slice(0, 300) : undefined}); });
-    return () => { active = false; };
+    // A StrictMode setup that is immediately cleaned up must not start a second AI lookup.
+    queueMicrotask(async () => {
+      if (signal.aborted) return;
+      try {
+        const value = await lookupCollectedWord(word, context, signal);
+        if (!signal.aborted) setResult({query, status: 'ready', value});
+      } catch (error) {
+        if (!signal.aborted) setResult({query, status: 'error', message: typeof (error as Error)?.message === 'string' ? (error as Error).message.slice(0, 300) : undefined});
+      }
+    });
+    return () => controller.abort();
   }, [word, context, attempt]);
   useEffect(() => {
     const fit = () => setPosition(p => constrain(p));

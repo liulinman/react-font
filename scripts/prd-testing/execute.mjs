@@ -4,17 +4,45 @@ import { resolve } from 'node:path';
 import net from 'node:net';
 import { redact } from './model.mjs';
 
+// A profile owns the loopback services and guarded DB for the duration of its run.
+// Keep the historical classroom UI and the long real-audio replay out of MVP batches.
+export function profileBatches(suites) {
+  const profiles = ['teaching', 'personal', 'replay'];
+  const selected = s => s.profile ?? 'personal';
+  if (suites.some(s => !profiles.includes(selected(s)))) throw Error('未知 PRD 测试配置');
+  return profiles.map(profile => ({profile, suites: suites.filter(s => selected(s) === profile)}))
+    .filter(batch => batch.suites.length);
+}
+
 export async function execute(root, dir, plan, onProgress) {
+  const batches = profileBatches(plan.suites);
+  const results = [], errors = [];
+  for (const { profile, suites } of batches) {
+    const suffix = batches.length > 1 && profile !== 'personal' ? '-' + profile : '';
+    const batch = await executeBatch(root, dir, { ...plan, suites }, onProgress, profile, suffix);
+    results.push(...batch.results);
+    errors.push(...batch.errors.map(e => profile + ': ' + e));
+    if (batch.stopped) break;
+  }
+  return {results, errors};
+}
+
+async function executeBatch(root, dir, plan, onProgress, profile, suffix) {
   const backend = resolve(process.env.E2E_BACKEND_DIR || resolve(root, '../nestjs'));
   const children = [], handles = [], results = [], errors = [];
   const startedAt = Date.now();
-  let stopped = false;
+  let stopped = false, interrupted = false;
   const stop = () => { stopped = true; for (const c of children) { if (c.exitCode !== null || c.signalCode !== null) continue; try { process.kill(c.backend ? c.pid : -c.pid, 'SIGTERM'); } catch {} } };
-  process.once('SIGINT', stop); process.once('SIGTERM', stop);
+  const interrupt = () => { interrupted = true; stop(); };
+  process.once('SIGINT', interrupt); process.once('SIGTERM', interrupt);
   const start = async (command, args, cwd, name, extra = {}) => {
     if (stopped) throw new Error('用户中断测试');
-    const handle = await open(resolve(dir, `${name}.log`), 'w'); handles.push(handle);
+    const handle = await open(resolve(dir, `${name}${suffix}.log`), 'w'); handles.push(handle);
     const env = { ...process.env, E2E_BACKEND_DIR: backend, ADMIN_USERNAME: 'automation_admin', ADMIN_PASSWORD: 'AutomationAdmin123!' };
+    const teaching = profile === 'teaching';
+    env.E2E_TEACHING = String(teaching);
+    env.TEACHING_ENABLED = String(teaching);
+    env.PRD_TEST_PROFILE = profile;
     if (extra.backend && !plan.all) {
       const specs = ['core'];
       if (plan.modules.some(m => m.id === 'writing')) specs.push('writing');
@@ -63,7 +91,7 @@ export async function execute(root, dir, plan, onProgress) {
     const frontend = await start('pnpm', ['exec', 'vite', '--config', 'vite.prd.config.ts'], resolve(root, 'apps/english-world'), 'frontend');
     await wait('http://127.0.0.1:13318', frontend);
       onProgress(plan.suites.map(s => s.id).join(', '));
-      // One Cloud group holds all specs; before:spec performs guarded seed resets.
+      // Each profile gets its own Cloud receipt. before:spec resets the guarded database.
       const worker = await start('node', [resolve(root, 'scripts/prd-testing/cypress-worker.mjs'), root, dir], root, 'cypress-batch', { cloud: true });
       let workerTimer;
       const code = await Promise.race([worker.done, new Promise(accept => {
@@ -92,9 +120,9 @@ export async function execute(root, dir, plan, onProgress) {
     await Promise.all(handles.map(h => h.close()));
     try {
       const path = resolve(backend, 'test/reports/integration.json');
-      if ((await stat(path)).mtimeMs >= startedAt) await writeFile(resolve(dir, 'backend-integration.json'), redact(await readFile(path, 'utf8')));
+      if ((await stat(path)).mtimeMs >= startedAt) await writeFile(resolve(dir, 'backend-integration'+suffix+'.json'), redact(await readFile(path, 'utf8')));
     } catch { /* The service may have failed before Jest generated a result. */ }
-    process.removeListener('SIGINT', stop); process.removeListener('SIGTERM', stop);
+    process.removeListener('SIGINT', interrupt); process.removeListener('SIGTERM', interrupt);
   }
-  return { results, errors };
+  return { results, errors, stopped: interrupted };
 }

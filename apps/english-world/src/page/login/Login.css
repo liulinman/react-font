@@ -723,6 +723,8 @@
 .mobile-login, .account-access-mobile { background: var(--mobile-surface-base); color: var(--mobile-ink-primary); font-family: var(--mobile-font-family); }
 .mobile-login__surface { background: transparent; }
 .account-access-mobile .field label, .account-access-mobile h1, .account-access-mobile .brand { color: var(--mobile-ink-primary); }
-.account-access-mobile .field input { background: var(--mobile-surface-raised); color: var(--mobile-ink-primary); border-color: var(--mobile-separator); }
+.account-access-mobile .field input { min-width: 0; font-size: 16px; background: var(--mobile-surface-raised); color: var(--mobile-ink-primary); border-color: var(--mobile-separator); }
+.account-access-mobile button { min-width: 44px; min-height: 44px; }
+.account-access-mobile .captcha-row { grid-template-columns: minmax(0, 1fr) 108px 44px; }
 .account-access-mobile .subtitle, .account-access-mobile .field-note { color: var(--mobile-ink-secondary); }
 .account-access-mobile .primary { background: var(--mobile-accent); color: var(--mobile-on-accent); }

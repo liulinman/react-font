@@ -1,9 +1,10 @@
+// The retained reader is mounted only by the isolated PRD teaching profile.
 import {loginTestAccount} from '../integration/login-test-account';
 const root='/api/intensive-reading/materials';
 const text='The town sprawls across the valley.';
 const uid=()=>crypto.randomUUID();
 function create(){return cy.request('POST',root,{requestId:uid(),sourceType:'text',title:'Contextual vocabulary',text}).then(r=>cy.request('POST',`${root}/${r.body.data.id}/versions`,{requestId:uid(),expectedVersion:r.body.data.version,title:r.body.data.title,paragraphs:r.body.data.paragraphs})).then(r=>r.body.data);}
-function open(){return create().then(m=>{cy.visit(`/englishWorld/intensive-reading/${m.id}`);cy.get('[aria-label="查看词库：sprawls"]').click();cy.get('.ir-word-card').should('contain','还没有收集这个词');return cy.wrap(m,{log:false});});}
+function open(){return create().then(m=>{cy.visit(`/__automation/intensive-reading/${m.id}`);cy.get('[aria-label="查看词库：sprawls"]').click();cy.get('.ir-word-card').should('contain','还没有收集这个词');return cy.wrap(m,{log:false});});}
 function preview(){cy.get('.ir-word-card').should('contain','这里指城镇向山谷四周扩展。');}
 describe('Reading missing word collection',()=>{
  beforeEach(()=>{cy.task('resetDatabase');loginTestAccount({username:'automation_learner',password:'Automation123!'});cy.request('POST','/api/admin/login',{username:'automation_admin',password:'AutomationAdmin123!'});cy.request('PUT','/api/admin/ai-services/deepseek',{enabled:true,apiKey:'fixture-secret'});cy.request('PUT','/api/admin/ai-services/doubao',{enabled:true,apiKey:'fixture-tts-key'});});

@@ -1,3 +1,4 @@
+import {StrictMode} from 'react';
 import {afterEach,expect,it,vi} from 'vitest';
 import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
 import {playBritishPronunciation} from '@/page/englishWorld/utils/pronunciation';
@@ -26,6 +27,25 @@ it('keeps the draft after an add failure and supports retry',async()=>{
 });
 it('ignores an old meaning when switching to a different word',async()=>{
  let finish!:(v:any)=>void;vi.mocked(lookupCollectedWord).mockResolvedValueOnce(missing).mockResolvedValueOnce({sourceWord:'new',lemma:'new',resolution:'ai',word:null});vi.mocked(explainReadingWord).mockImplementation(()=>new Promise(resolve=>{finish=resolve;}));
- const {rerender}=mount();rerender(<CollectedWordCard word="new" context="A <target>new</target> place" onClose={vi.fn()}/>);
+ const {rerender}=mount();
+ await waitFor(()=>expect(explainReadingWord).toHaveBeenCalledTimes(1));
+ const oldSignal=vi.mocked(explainReadingWord).mock.calls[0][2];
+ rerender(<CollectedWordCard word="new" context="A <target>new</target> place" onClose={vi.fn()}/>);
+ expect(oldSignal?.aborted).toBe(true);
  await screen.findByRole('heading',{name:'new'});finish({...missing,draft});await waitFor(()=>expect(screen.queryByText('表示城镇向周围延伸。')).toBeNull());expect(collectReadingWord).not.toHaveBeenCalled();
+});
+
+it('uses one lookup and one initial meaning request under StrictMode, retrying only on click', async () => {
+  vi.mocked(lookupCollectedWord).mockResolvedValue(missing);
+  vi.mocked(explainReadingWord)
+    .mockRejectedValueOnce(new Error('释义服务暂不可用'))
+    .mockResolvedValue({...missing, draft});
+  render(<StrictMode><CollectedWordCard word="sprawls" context={draft.context} onClose={vi.fn()} /></StrictMode>);
+
+  fireEvent.click(await screen.findByRole('button', {name: '重试查询含义'}));
+  expect(await screen.findByText(draft.explanation)).toBeTruthy();
+  expect(lookupCollectedWord).toHaveBeenCalledTimes(1);
+  expect(explainReadingWord).toHaveBeenCalledTimes(2);
+  expect(screen.queryByText('释义服务暂不可用')).toBeNull();
+  expect(collectReadingWord).not.toHaveBeenCalled();
 });

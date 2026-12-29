@@ -39,7 +39,7 @@ describe('Knowledge notes and long word notes', () => {
     cy.get('#knowledge-title').type('形式宾语的正确理解');
     cy.get('#knowledge-body').type(longBody,{delay:0});
     cy.get('#knowledge-category').select('句型');
-    cy.get('.english-world-main').scrollTo('top');
+    cy.get('#knowledge-title').scrollIntoView().should('be.visible').and('have.value','形式宾语的正确理解');
     cy.screenshot('knowledge-desktop-editor',{capture:'viewport'});
     cy.contains('button','保存').click();
     cy.contains('h1','形式宾语的正确理解').should('be.visible');

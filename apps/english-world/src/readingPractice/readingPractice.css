@@ -557,3 +557,9 @@
 
 .rp-classroom-label { display: block; font: 500 12px/1.5 system-ui, sans-serif; color: var(--ew-text-secondary, #52627a); margin-top: 4px; }
 .rp-classroom-link { margin: 12px 0; }
+
+/* Keep each absolute screen-reader legend in the scrolling assignment pane.
+   Otherwise the final question increases the scroll height of the fixed exam. */
+.ielts-exam-questions:has(.rp-feedback) {
+  position: relative;
+}

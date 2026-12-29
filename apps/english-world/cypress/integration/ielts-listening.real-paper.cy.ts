@@ -1,6 +1,13 @@
 import { assertZoomPreservesMarkers, checkFullPaperNavigation } from './ielts-listening-controls';
 import { loginTestAccount } from './login-test-account';
 
+type PartSource = {
+  part: number;
+  originalRun: string;
+  derivedFromWav: boolean;
+  materialSha256: string;
+  audio: {sourceGlobalIndex: number; sha256: string; durationSeconds: number}[];
+};
 type GoldenPaper = {
   id: string;
   alternateId: string;
@@ -11,32 +18,60 @@ type GoldenPaper = {
   audioSegments: number;
   parts: 4;
   total: 40;
+  source: string;
+  mainProvenance: PartSource[];
+  textMapProvenance: PartSource;
 };
 type AudioEvent = { kind: string; src: string; at: number; time: number; rate: number };
 
-// The seed assembles previously generated real DeepSeek/Doubao originals.
-// It never calls generation/TTS and does not certify a currently failing supplier
-// request. Audio is played in real time: no clock, seeking, rate changes or ended
-// injection. All HTTP observers below pass responses through unchanged.
+// The PRD runner sets screenshotsFolder to <run>/screenshots. Never replace
+// the archived recordings' original reports, even when the seed is replayed.
+function recordPlayback(paper: GoldenPaper, kind: 'training' | 'text-map' | 'playback', data: object) {
+  const screenshots = Cypress.config('screenshotsFolder');
+  const run = screenshots ? screenshots.replace(/[\\/]screenshots[\\/]?$/, '') : `cypress/reports/replay-${paper.id}`;
+  const sources = kind === 'text-map' ? [paper.textMapProvenance] : paper.mainProvenance;
+  const derived = sources.some(part => part.derivedFromWav);
+  // Keep verification data, not the seed's absolute filesystem paths.
+  const provenance = sources.map(({part, originalRun, derivedFromWav, materialSha256, audio}) => ({
+    part, originalRun, derivedFromWav, materialSha256,
+    audio: audio.map(({sourceGlobalIndex, sha256, durationSeconds}) => ({sourceGlobalIndex, sha256, durationSeconds})),
+  }));
+  return cy.writeFile(`${run}/ielts-real-paper/${kind}.json`, {
+    ...data, source: paper.source, provenance, supplierRequestsInThisBrowserTest: 0,
+    questionSource: kind === 'text-map'
+      ? 'Derived text labels and geometry for the archived spoken directions.'
+      : derived ? 'Reconstructed prompts and distractors with archived answer keys and real WAV recordings.'
+        : 'Archived original questions and recordings.',
+  }, {log: false});
+}
+
+// Real-time playback of archived recordings. The seed reports whether the
+// question text was reconstructed. This never tests live generation or TTS.
 describe('IELTS listening real golden paper playback', () => {
   let paper: GoldenPaper;
   let account: { username: string; password: string };
-  beforeEach(() => {
+  // A failed fixture setup must not suppress all remaining independent cases.
+  function preparePaper() {
     cy.task('resetDatabase', null, { timeout: 60000 }).then(value => {
       account = (value as { account: { username: string; password: string } }).account;
     });
     cy.task('seedIeltsRealPaper', null, { timeout: 120000 }).then(value => {
       paper = value as GoldenPaper;
       expect(paper.parts).to.eq(4); expect(paper.total).to.eq(40);
+      expect(paper.source).to.be.a('string').and.not.be.empty;
+      expect(paper.mainProvenance.map(p => p.part)).to.deep.eq([1, 2, 3, 4]);
+      expect(paper.mainProvenance.flatMap(p => p.audio)).to.have.length(paper.audioSegments);
+      expect(paper.textMapProvenance.audio).to.have.length(2);
       expect(Object.keys(paper.expectedAnswers)).to.have.length(40);
       expect(paper.durationSeconds).to.be.greaterThan(300);
       expect(paper.audioSegments).to.be.greaterThan(3);
       cy.then(() => loginTestAccount(account));
     });
     cy.viewport(1440, 900);
-  });
+  }
 
   it('trains with real pause resume slow replay and stops the old audio when changing material', {requestTimeout: 120000, responseTimeout: 120000, defaultCommandTimeout: 15000}, () => {
+    preparePaper();
     const events: AudioEvent[] = [];
     let originalSrc: string, pausedAt: number, originalAttempt: string, switchAt: number;
     cy.then(() => cy.request('/api/ielts-listening/materials')).then(({body}) => {
@@ -46,8 +81,10 @@ describe('IELTS listening real golden paper playback', () => {
       cy.get('.ielts-mode select').select('training');
       cy.contains('.ielts-records li', first.title).contains('button', '开始作答').click();
     });
-    cy.location('search').then(search => {originalAttempt = new URLSearchParams(search).get('attempt')!;});
     cy.contains('button', '开始听力', {timeout: 120000}).should('be.enabled');
+    cy.location('search').should('match', /[?&]attempt=[^&]+/).then(search => {
+      originalAttempt = new URLSearchParams(search).get('attempt')!;
+    });
     cy.get('audio').then(elements => {
       const media = elements[0] as HTMLAudioElement;
       ['play', 'pause', 'ratechange'].forEach(kind => media.addEventListener(kind, () => events.push({kind, src: media.currentSrc || media.src, at: Date.now(), time: media.currentTime, rate: media.playbackRate})));
@@ -85,10 +122,11 @@ describe('IELTS listening real golden paper playback', () => {
     cy.document().then(doc => expect([...doc.querySelectorAll('audio')].filter(media => !media.paused && !media.ended), 'at most one active audio element').to.have.length(1));
     cy.then(() => expect(events.filter(event => event.kind === 'play' && event.at >= switchAt && event.src === originalSrc), 'old recording never restarts after switching').to.have.length(0));
     cy.contains('button', /^暂停$/).click();
-    cy.then(() => cy.writeFile('cypress/reports/ielts-real-paper-training.json', {materialId: paper.id, alternateId: paper.alternateId, originalAttempt, events, source: 'previously generated real audio; no new generation or TTS'}));
+    cy.then(() => recordPlayback(paper, 'training', {materialId: paper.id, alternateId: paper.alternateId, originalAttempt, events}));
   });
 
   it('AC06 restores saved simulation answers after a real media error and refresh while keeping the result non-strict', {requestTimeout: 120000, responseTimeout: 120000, defaultCommandTimeout: 15000}, () => {
+    preparePaper();
     let id: string, firstSrc: string;
     const mediaEvents: string[] = [];
     cy.then(() => cy.request('/api/ielts-listening/materials')).then(({body}) => {
@@ -100,7 +138,7 @@ describe('IELTS listening real golden paper playback', () => {
     cy.get('audio').then(elements => {const media = elements[0] as HTMLAudioElement;['play','error'].forEach(kind => media.addEventListener(kind, () => mediaEvents.push(kind)));});
     cy.contains('button', '开始听力').click();cy.contains('音频正在播放').should('be.visible');
     cy.then(() => cy.get('#ielts-answer-1').type(paper.expectedAnswers['1'], {parseSpecialCharSequences: false}));
-    cy.contains('已保存', {timeout: 15000}).should('exist');
+    cy.get('.ielts-session-status [aria-live="polite"]', {timeout: 15000}).should('have.text', '已保存');
     cy.get('audio').then(elements => {const media = elements[0] as HTMLAudioElement;firstSrc = media.currentSrc; media.src = '/__acceptance_missing_recording__.mp3'; media.load();});
     cy.contains('音频播放中断，答案保留。可恢复播放，本次标记为中断。').should('be.visible');
     cy.contains('button', '继续播放（标记中断）').click();cy.contains('音频正在播放').should('be.visible');
@@ -117,6 +155,7 @@ describe('IELTS listening real golden paper playback', () => {
   });
 
   it('AC03 completes a real spoken text-map paper with ten keyboard-entered labels and stable positions', {requestTimeout: 120000, responseTimeout: 120000, defaultCommandTimeout: 15000}, () => {
+    preparePaper();
     let count: number, duration: number;
     const plays: string[] = [], ends: string[] = [];
     cy.then(() => cy.request('/api/ielts-listening/materials')).then(({body}) => {
@@ -124,6 +163,7 @@ describe('IELTS listening real golden paper playback', () => {
       expect(material, 'real spoken map rendered as text-label positions').to.exist;
       expect(Object.keys(paper.expectedTextMapAnswers)).to.have.length(10);
       count = material.sections.reduce((n: number, section: {audioCount: number}) => n + section.audioCount, 0);
+      expect(count).to.eq(paper.textMapProvenance.audio.length);
       duration = material.sections.reduce((n: number, section: {audioSeconds: number}) => n + section.audioSeconds, 0);
       cy.visit('/englishWorld/ielts-listening');cy.get('.ielts-mode select').select('training');cy.contains('.ielts-records li', material.title).contains('button', '开始作答').click();
     });
@@ -132,20 +172,22 @@ describe('IELTS listening real golden paper playback', () => {
     cy.contains('button', '开始听力').click();cy.contains('音频正在播放').should('be.visible');
     assertZoomPreservesMarkers();
     cy.then(() => Object.entries(paper.expectedTextMapAnswers).forEach(([id, value]) => {
-      cy.get(`#ielts-answer-${id}`).should('have.prop', 'tagName', 'INPUT').focus().type(value, {parseSpecialCharSequences:false}).should('have.value',value);
+      cy.get(`input#ielts-answer-${id}`).focus().type(value, {parseSpecialCharSequences:false}).should('have.value',value);
     }));
     cy.then(() => {
       cy.get('audio', {timeout: Math.ceil(duration * 1000) + 90000}).should(() => expect(ends, 'each real map segment naturally ends').to.have.length(count));
     });
     cy.then(() => {expect(plays).to.deep.eq(ends);expect(new Set(plays).size).to.eq(count);});
+    cy.get('.ielts-session-status').should('contain', '录音已结束');
     cy.contains('button','检查并交卷').click();cy.contains('还有 0 题未答').should('be.visible');cy.contains('button','确认交卷').click();cy.contains('h2','本次结果 10 / 10').should('be.visible');
     cy.location('search').then(search => cy.request(`/api/ielts-listening/attempts/${new URLSearchParams(search).get('attempt')}`)).then(({body}) => {expect(body.data.answers).to.deep.eq(paper.expectedTextMapAnswers);expect(body.data.result.score).to.eq(10);});
     cy.contains('button', /^回听$/).click();
     cy.contains('当前提供整段回听；尚无经核实的逐题时间定位。').scrollIntoView().should('be.visible');
-    cy.then(() => cy.writeFile('cypress/reports/ielts-real-text-map.json', {materialId: paper.textMapId, count, duration, plays, ends, source: 'real previously generated map recording with verified text-label view; no new supplier synthesis'}));
+    cy.then(() => recordPlayback(paper, 'text-map', {materialId: paper.textMapId, count, duration, plays, ends}));
   });
 
   it('AC06 independently marks a saved simulation interrupted only after leaving for words and reopening it', {requestTimeout: 120000, responseTimeout: 120000, defaultCommandTimeout: 15000}, () => {
+    preparePaper();
     let id: string;
     cy.then(() => cy.request('/api/ielts-listening/materials')).then(({body}) => {
       const material = body.data.find((m: {id: string}) => m.id === paper.id);
@@ -153,7 +195,7 @@ describe('IELTS listening real golden paper playback', () => {
     });
     cy.contains('button', '开始听力', {timeout: 120000}).should('be.enabled').click();cy.contains('音频正在播放').should('be.visible');
     cy.then(() => cy.get('#ielts-answer-1').type(paper.expectedAnswers['1'], {parseSpecialCharSequences: false}));
-    cy.contains('已保存', {timeout: 15000}).should('exist');
+    cy.get('.ielts-session-status [aria-live="polite"]', {timeout: 15000}).should('have.text', '已保存');
     cy.location('search').then(search => {id = new URLSearchParams(search).get('attempt')!;return cy.request(`/api/ielts-listening/attempts/${id}`);}).then(({body}) => {
       expect(body.data.interrupted, 'this independent attempt was uninterrupted before leaving').to.eq(false);
       expect(body.data.answers['1']).to.eq(paper.expectedAnswers['1']);
@@ -168,6 +210,7 @@ describe('IELTS listening real golden paper playback', () => {
   });
 
   it('plays every real segment once, checks for two real minutes and preserves the first /40 result', {requestTimeout: 120000, responseTimeout: 120000, defaultCommandTimeout: 15000}, () => {
+    preparePaper();
     const events: AudioEvent[] = [];
     const audioRequests: number[] = [];
     let attemptId: string;
@@ -176,6 +219,7 @@ describe('IELTS listening real golden paper playback', () => {
     let observer: MutationObserver;
     let startedAt = 0;
     let checkingAt = 0;
+    let deadline: number;
     let savedResult: unknown;
     const assertQuestionsOnly = (sections: any[]) => sections.forEach(section => {
       expect(section, 'pre-submit section has no transcript').not.to.have.property('transcript');
@@ -184,6 +228,16 @@ describe('IELTS listening real golden paper playback', () => {
         expect(q, 'pre-submit question has no answer evidence').not.to.have.property('evidence');
         expect(q, 'pre-submit question has no explanation').not.to.have.property('explanation');
       }));
+    });
+    // The first attempt now renders from the POST receipt, without another GET.
+    cy.intercept('POST', '**/ielts-listening/attempts', request => {
+      if (!monitoring) return;
+      request.continue(response => {
+        const attempt = response.body.data;
+        expect(attempt).to.include({mode: 'simulation', status: 'ready', result: null});
+        expect(attempt.material.id).to.eq(paper.id);
+        assertQuestionsOnly(attempt.material.sections);
+      });
     });
     cy.intercept({ method: 'GET', url: '**/ielts-listening/**' }, request => {
       const audioMatch = request.url.match(/\/attempts\/[^/]+\/audio\/(\d+)(?:\?|$)/);
@@ -243,7 +297,7 @@ describe('IELTS listening real golden paper playback', () => {
     });
     cy.then(() => {
       const playbackTimeout = Math.ceil(paper.durationSeconds * 1000) + 180000;
-      cy.get('.ielts-session-status', {timeout: playbackTimeout}).should('contain', '检查时间').then(() => {checkingAt = Date.now();});
+      cy.get('.ielts-session-status [role="timer"]', {timeout: playbackTimeout}).should('contain', '检查时间').then(() => {checkingAt = Date.now();});
     });
     cy.then(() => {
       const plays = events.filter(event => event.kind === 'play');
@@ -266,6 +320,11 @@ describe('IELTS listening real golden paper playback', () => {
         const seconds = Number(timer[1]) * 60 + Number(timer[2]); expect(seconds).to.be.within(115, 120);
       });
     });
+    cy.then(() => cy.request(`/api/ielts-listening/attempts/${attemptId}`)).then(({body}) => {
+      expect(body.data).to.include({status: 'checking', played: paper.audioSegments, result: null, interrupted: false});
+      deadline = body.data.deadline;
+      expect(deadline - body.data.segmentStartedAt, 'two minutes after the last segment').to.be.within(120000, 120100);
+    });
     // No cy.clock/cy.tick: allow the complete two-minute checking period to pass.
     cy.contains('h2', '本次结果 40 / 40', {timeout: 150000}).should('be.visible').then(() => {
       expect(Date.now() - checkingAt, 'real two-minute check window').to.be.at.least(115000);
@@ -280,6 +339,8 @@ describe('IELTS listening real golden paper playback', () => {
     cy.get('.ielts-transcript').should('have.length', 4).each(element => expect(element.text().trim().length).to.be.greaterThan(100));
     cy.then(() => cy.request(`/api/ielts-listening/attempts/${attemptId}`)).then(({body}) => {
       expect(body.data.answers).to.deep.eq(paper.expectedAnswers);
+      expect(body.data).to.include({status: 'submitted', deadline});
+      expect(body.data.submittedAt).to.be.at.least(deadline);
       expect(body.data.interrupted).to.eq(false);
       expect(body.data.assists).to.deep.eq({replays: 0, slow: false});
       savedResult = body.data.result;
@@ -296,10 +357,9 @@ describe('IELTS listening real golden paper playback', () => {
     cy.location('search').then(search => expect(new URLSearchParams(search).get('attempt')).not.to.eq(attemptId));
     cy.then(() => cy.request(`/api/ielts-listening/attempts/${attemptId}`)).then(({body}) => expect(body.data.result).to.deep.eq(savedResult));
     cy.then(() => {
-      cy.writeFile('cypress/reports/ielts-real-paper-playback.json', {
-        source: 'cached replay of one freshly generated real DeepSeek/Doubao four-part paper',
-        supplierRequestsInThisBrowserTest: 0, supplierGenerationEvidence: 'test-results/ielts-real/2026-10-29T02-28-49-346Z/result.json', durationSeconds: paper.durationSeconds, audioSegments: paper.audioSegments,
-        materialId: paper.id, attemptId, startedAt, checkingAt, freezeObserved, audioRequests, events,
+      recordPlayback(paper, 'playback', {
+        durationSeconds: paper.durationSeconds, audioSegments: paper.audioSegments,
+        materialId: paper.id, attemptId, startedAt, checkingAt, deadline, freezeObserved, audioRequests, events,
       });
     });
   });

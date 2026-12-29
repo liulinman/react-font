@@ -4,7 +4,7 @@ const paper = {
   ieltsBand: 6,
   status: "published",
   submitted: false,
-  started: true,
+  started: false,
   paragraphs: Array.from({ length: 12 }, () =>
     "Waiting in queues is a universal experience. Our perception of waiting time is shaped by psychological factors. ".repeat(
       5,
@@ -26,18 +26,18 @@ function checkPanes() {
       d.documentElement.clientHeight + 1,
     );
   });
-  cy.get(".rp-questions").scrollTo("top");
-  cy.get(".rp-article").then(($a) =>
+  cy.get(".ielts-exam-questions").scrollTo("top");
+  cy.get(".ielts-exam-passage").then(($a) =>
     expect($a[0].scrollHeight).to.be.greaterThan($a[0].clientHeight),
   );
-  cy.get(".rp-questions").then(($q) =>
+  cy.get(".ielts-exam-questions").then(($q) =>
     expect($q[0].scrollHeight).to.be.greaterThan($q[0].clientHeight),
   );
-  cy.get(".rp-article").scrollTo(0, 200);
-  cy.get(".rp-questions").should(($q) => expect($q[0].scrollTop).to.eq(0));
-  cy.get(".rp-questions").scrollTo("bottom");
-  cy.get(".rp-article").should(($a) => expect($a[0].scrollTop).to.eq(200));
-  cy.get(".english-world-main").should(($m) =>
+  cy.get(".ielts-exam-passage").scrollTo(0, 200);
+  cy.get(".ielts-exam-questions").should(($q) => expect($q[0].scrollTop).to.eq(0));
+  cy.get(".ielts-exam-questions").scrollTo("bottom");
+  cy.get(".ielts-exam-passage").should(($a) => expect($a[0].scrollTop).to.eq(200));
+  cy.get(".ielts-exam").should(($m) =>
     expect($m[0].scrollHeight).to.be.at.most($m[0].clientHeight + 1),
   );
 }
@@ -51,6 +51,12 @@ describe("Reading pane scrolling", () => {
       code: 200,
       data: { id: 999, username: "layout_test", status: "active" },
     });
+    cy.intercept("GET", "/api/reading-practices/999/feedback", {
+      code: 200, data: { list: [] },
+    });
+    cy.intercept("POST", "/api/reading-practices/999/start", {
+      code: 200, data: { started: true },
+    }).as("start");
     cy.intercept("GET", "/api/reading-practices/999", {
       code: 200,
       data: paper,
@@ -60,44 +66,62 @@ describe("Reading pane scrolling", () => {
     cy.viewport(1200, 680);
     cy.visit("/englishWorld/reading-practices/999");
     cy.contains("h1", paper.title).should("be.visible");
+    cy.contains("button", "开始考试").click();
+    cy.wait("@start");
+    cy.contains(".ielts-exam-passage h2", paper.title).should("be.visible");
     checkPanes();
-    cy.get(".english-world-header").should("not.exist");
-    cy.get(".english-world-context-bar").should("not.exist");
-    cy.get(".rp-columns").should(($c) => {
+    // The exam portal must occupy the viewport, above the underlying site chrome.
+    cy.get(".ielts-exam").should(($exam) => {
+      const box = $exam[0].getBoundingClientRect();
+      expect([box.left, box.top, box.width, box.height]).to.deep.equal([0, 0, 1200, 680]);
+      const atTop = $exam[0].ownerDocument.elementFromPoint(20, 20);
+      expect(atTop?.closest(".ielts-exam-header")).to.exist;
+    });
+    cy.get(".ielts-exam-panes").should(($c) => {
       const r = $c[0].getBoundingClientRect();
       expect(r.width).to.be.greaterThan(1150);
-      expect(r.height).to.be.greaterThan(490);
+      // The timer and controls use their own rows. Both panes fill all remaining height.
+      const doc = $c[0].ownerDocument;
+      const top = doc.querySelector(".ielts-exam-status")!.getBoundingClientRect().bottom;
+      const bottom = doc.querySelector(".ielts-exam-footer")!.getBoundingClientRect().top;
+      expect(r.top).to.be.closeTo(top, 1);
+      expect(r.height).to.be.closeTo(bottom - top, 1);
+      expect(r.height).to.be.greaterThan(680 * 2 / 3);
     });
-    cy.get(".rp-submit").should(($f) => {
+    cy.get(".ielts-exam-footer").should(($f) => {
       const r = $f[0].getBoundingClientRect();
       expect(r.bottom).to.be.at.most(680);
     });
-    cy.get(".rp-questions").then(($q) =>
+    cy.get(".ielts-exam-questions").then(($q) =>
       cy
-        .get(".rp-submit")
+        .get(".ielts-exam-footer")
         .should(($f) =>
           expect($q[0].getBoundingClientRect().bottom).to.be.at.most(
             $f[0].getBoundingClientRect().top,
           ),
         ),
     );
-    cy.get(".rp-questions").scrollTo("top");
-    cy.get(".rp-article").scrollTo("top");
+    cy.get(".ielts-exam-questions").scrollTo("top");
+    cy.get(".ielts-exam-passage").scrollTo("top");
     cy.screenshot("independent-reading-panes", { capture: "viewport" });
     cy.viewport(1024, 600);
     checkPanes();
-    cy.contains("button", "提交答案").click();
-    cy.focused().should("have.id", "question-0");
+    cy.contains("button", "交卷").click();
+    cy.contains("8 道题未作答").should("be.visible");
+    cy.contains("button", "继续检查").click();
+    cy.get('[aria-label="第 1 题，未答"]').click().should("have.attr", "aria-current", "step");
     cy.viewport(800, 600);
     checkPanes();
-    cy.get(".rp-submit").should(($f) =>
+    cy.get(".ielts-exam-footer").should(($f) =>
       expect($f[0].getBoundingClientRect().bottom).to.be.at.most(600),
     );
-    cy.contains("button", "显示导航").click();
-    cy.get(".english-world-header").should("be.visible");
-    cy.contains("button", "专注阅读").click();
-    cy.get(".english-world-header").should("not.exist");
-    cy.contains("a", "返回练习列表").click();
+    cy.contains("button", "退出考试界面").click();
+    cy.contains("button", "继续检查").click();
+    cy.get(".ielts-exam").should("be.visible");
+    cy.contains("button", "退出考试界面").click();
+    cy.contains("button", "保存并退出").click();
+    cy.location("pathname").should("eq", "/englishWorld/reading-practices");
+    cy.get(".ielts-exam").should("not.exist");
     cy.get(".english-world-header").should("be.visible");
   });
   it("scrolls result explanations independently of the original passage", () => {
@@ -124,16 +148,21 @@ describe("Reading pane scrolling", () => {
     });
     cy.viewport(1200, 680);
     cy.visit("/englishWorld/reading-practices/999/result");
-    cy.contains("h2", "答案与解析").should("be.visible");
+    cy.contains("考试已完成").should("be.visible");
+    cy.get(".ielts-exam-feedback").should("have.length", 8)
+      .first().should("contain", "根据原文可判断这个陈述与文章一致。");
     checkPanes();
   });
   it("keeps mobile article and question tabs", () => {
     cy.viewport(390, 844);
     cy.visit("/mobile/reading-practices/999");
     cy.contains("h1", paper.title).should("be.visible");
-    cy.get(".rp-article").should("be.visible");
-    cy.get(".rp-questions").should("not.be.visible");
-    cy.contains("button", "答题").click();
-    cy.get(".rp-questions").should("be.visible");
+    cy.contains("button", "开始考试").click();
+    cy.wait("@start");
+    cy.contains(".ielts-exam-passage h2", paper.title).should("be.visible");
+    cy.get(".ielts-exam-passage").should("be.visible");
+    cy.get(".ielts-exam-questions").should("not.be.visible");
+    cy.contains("button", "作答题目").click();
+    cy.get(".ielts-exam-questions").should("be.visible");
   });
 });

@@ -19,29 +19,39 @@ describe("Import original reading materials", () => {
     });
     cy.intercept("POST", "**/api/admin/reading-practices/imports", (req) => {
       expect(req.body.mode).to.equal("format");
+      expect(req.body.autoProcess).to.equal(false);
+      expect(req.body.text).to.equal("Original passage and its original questions.");
       expect(req.body.config).to.deep.equal({ targetType: "all" });
       req.reply({ code: 200, data: { id: 7, status: "queued" } });
     }).as("import");
-    cy.visit("http://127.0.0.1:5176/admin/");
+    cy.visit("/admin/");
     cy.contains("nav button", "阅读练习").click();
     cy.contains("button", "新建练习").click();
-    cy.get(".ant-drawer-body").within(() => {
+    cy.intercept("GET", "**/api/admin/reading-practices/7", {
+      code: 200, data: { id: 7, title:"Original passage", status: "queued", config: {targetType:"all"}, workflow:{revision:1,sources:[]} },
+    }).as("loadDraft");
+    cy.intercept("GET", "**/api/admin/reading-practices/7/feedback",{code:200,data:{list:[]}});
+    cy.get(".reading-create .ant-drawer-body").within(() => {
+      cy.contains(".ant-segmented-item", "粘贴文本").click();
+      cy.get(".reading-create-more summary").click();
       cy.get("#config_topic").should("not.exist");
       cy.get("#config_wordCount").should("not.exist");
       cy.get("#config_questionCount").should("not.exist");
-      cy.contains("label", "保留文章并生成题目").click();
-      cy.get("#config_questionCount").should("be.visible");
+      cy.contains("label", "根据文章重新出题").click();
+      cy.get("#config_questionCount").scrollIntoView().should("be.visible");
       cy.get("#config_wordCount").should("not.exist");
-      cy.contains("label", "仅识别并整理格式").click();
+      cy.contains("label", "仅转录，不补答案").click();
       cy.get("#config_questionCount").should("not.exist");
       cy.get("#text").type("Original passage and its original questions.");
     });
     cy.document().should(doc => expect(doc.documentElement.scrollWidth).to.be.at.most(doc.documentElement.clientWidth));
     cy.screenshot("import-materials-simple-form", { capture: "viewport" });
-    cy.get('.ant-drawer-body').scrollTo('bottom');
+    cy.get('.reading-create-more summary').click();
     cy.screenshot("import-materials-submit", { capture: "viewport" });
-    cy.contains("button", "识别并创建草稿").click();
+    cy.contains("button", "开始整理").click();
     cy.wait("@import");
-    cy.get(".ant-drawer-body").should("not.exist");
+    cy.wait("@loadDraft");
+    cy.get(".reading-create .ant-drawer-body").should("not.exist");
+    cy.get(".reading-workbench").should("be.visible");
   });
 });

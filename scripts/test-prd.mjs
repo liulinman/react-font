@@ -13,7 +13,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const { values } = parseArgs({ options: { module: { type: 'string' }, all: { type: 'boolean' }, list: { type: 'boolean' }, plan: { type: 'boolean' }, cloud: { type: 'boolean' }, finalize: { type: 'string' }, help: { type: 'boolean' } } });
 const revision = cwd => {
   try {
-    const git = args => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+    const git = args => execFileSync('git', args, { cwd, maxBuffer: 64 * 1024 * 1024, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
     const status = git(['status', '--porcelain']);
     return { commit: git(['rev-parse', 'HEAD']), branch: git(['branch', '--show-current']), dirty: Boolean(status), changedFiles: status.split('\n').filter(Boolean), diffHash: hash(git(['diff', 'HEAD', '--binary'])) };
   } catch { return { unavailable: true }; }
