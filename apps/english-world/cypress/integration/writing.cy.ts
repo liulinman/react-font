@@ -16,9 +16,9 @@ const paragraphs = (body: string) =>
   });
 // Use the native selection, including nested marks, rather than accessing editor internals.
 // Synthetic Shift+Arrow keyboard events do not extend the DOM selection in Electron.
-function selectJournalWord(selector: string, word: string) {
+function selectJournalWord(selector: string, word: string, index = 0) {
   cy.get(entry).then((el) => el[0].focus());
-  cy.get(entry + " " + selector).then(([block]) => {
+  cy.get(entry + " " + selector).eq(index).then(([block]) => {
     const doc = block.ownerDocument;
     const walker = doc.createTreeWalker(block, NodeFilter.SHOW_TEXT);
     let current = walker.nextNode();
@@ -157,6 +157,48 @@ describe("Web writing", () => {
     cy.visit("/mobile/tools");
     cy.contains("a", "英文日记").click();
     cy.location("pathname").should("eq", "/mobile/tools/journal");
+  };
+  const proofread = journalApi + "/proofread";
+  const panel = "[data-journal-proofread]";
+  const walk = "Yesterday,I go for a walk.";
+  const bridge = "We stoped on the bridge.";
+  const home = "We returned back home.";
+  const clean = "No issues here.";
+  const openCheck = () => cy.contains("button", "AI 检查").click();
+  const checkButton = (text: string) => cy.contains(panel + " button", text);
+  const preview = (text: string, scope: "sentence" | "body" = "sentence") => {
+    checkButton(scope === "sentence" ? "当前句" : "整篇正文").should("have.attr", "aria-pressed", "true");
+    cy.get(panel + " blockquote").should("have.text", text);
+    cy.get(panel).should("contain", "服务商可能保留").and("contain", "图注").and("contain", "附件");
+  };
+  const observeChecks = () => {
+    enableLocalWritingProvider();
+    cy.intercept("POST", proofread).as("proofread");
+    cy.intercept("POST", suggest).as("wordHint");
+  };
+  const checkCount = (count: number) => {
+    cy.get("@wordHint.all").should("have.length", 0);
+    cy.get("@proofread.all").should("have.length", count);
+    aiCalls(count);
+  };
+  const sendCheck = (scope: "sentence" | "body", text: string, changes: string[][], isPartial = false) => {
+    preview(text, scope);
+    checkButton(scope === "sentence" ? "发送本句并检查" : "发送正文并检查").click();
+    cy.wait("@proofread").then(({ request, response }) => {
+      expect(request.headers["x-requested-with"]).to.match(/^journal\/\d+$/);
+      expect(request.body).to.deep.equal({ scope, text });
+      expect(response?.statusCode).to.equal(200);
+      expect(response?.headers["cache-control"]).to.contain("no-store");
+      const { issues, partial } = response?.body.data;
+      expect(partial).to.equal(isPartial);
+      expect(issues).to.have.length(changes.length);
+      changes.forEach(([kind, original, replacement], i) => {
+        const issue = issues[i];
+        expect(issue).to.include({ kind, original, replacement });
+        expect(text.slice(issue.start, issue.end)).to.equal(original);
+        expect(issue.reason).to.match(/\p{Script=Han}/u);
+      });
+    });
   };
 
   beforeEach(() => {
@@ -731,7 +773,7 @@ describe("Web writing", () => {
     editorReady();
     paragraphs(body);
     selectJournalWord("p:last-child", "very tired");
-    cy.get(".jr-hint-open").click();
+    cy.contains("button", "AI 用词").click();
     cy.get(hint + " mark").should("have.text", "very tired");
     cy.contains(hint + " button", "取消").click();
     openHint(0, road);
@@ -768,7 +810,7 @@ describe("Web writing", () => {
     cy.get(entry).type("I felt very tired.", { delay: 0 });
     written();
     selectJournalWord("p:first-child", "very tired");
-    cy.get(".jr-hint-open").click();
+    cy.contains("button", "AI 用词").click();
     cy.get(hint + " .jr-hint-warning").should("contain", "全部正文");
     cy.contains(hint + " button", "获取建议").click();
     cy.wait("@suggestion").then(({ request, response }) => {
@@ -868,7 +910,8 @@ describe("Web writing", () => {
     openOnPhone();
     cy.contains(".jr-readonly", "请在电脑或 iPad 上编辑").should("be.visible");
     cy.get(entry).should("have.attr", "contenteditable", "false");
-    cy.get(".jr-hint-open").should("be.disabled");
+    cy.contains("button", "AI 用词").should("be.disabled");
+    cy.contains("button", "AI 检查").should("be.disabled");
     cy.get(".jr-delete").should("not.exist");
     cy.get('[aria-label="返回工具"]').click();
     cy.location("pathname").should("eq", "/mobile/tools");
@@ -881,5 +924,325 @@ describe("Web writing", () => {
     editorReady();
     cy.get(entry + " strong").should("contain", "followed");
     cy.get(entry).should("contain", textFixture.fileName);
+  });
+
+  it("checks only the confirmed duplicate sentence and preserves its marks and image", () => {
+    observeChecks();
+    cy.visit(journal);
+    editorReady();
+    tool("添加标题");
+    cy.get('[aria-label="日记标题（可选）"]').type("Private title{enter}");
+    cy.get(entry).type([bridge, bridge, clean].join("{enter}"), { delay: 0 });
+    written();
+    addFile(pngFixture(), "选择图片");
+    cy.get('[aria-label="图片说明"]').type("Private caption");
+    written();
+    // Uploading a photo can insert an asset and an empty text block before
+    // the first sentence. Count only the two direct text paragraphs.
+    const pair = '> p:contains("on the bridge.")';
+    const selectSecond = () => {
+      cy.get(entry + " " + pair).should("have.length", 2);
+      selectJournalWord(pair, "stoped", 1);
+    };
+    selectSecond();
+    tool("加粗");
+    cy.get(entry + " strong").should("have.text", "stoped");
+    written();
+    cy.reload();
+    editorReady();
+    selectSecond();
+    openCheck();
+    preview(bridge);
+    checkButton("整篇正文").click();
+    cy.get(panel + " blockquote").should("contain", clean).and("not.contain", "Private").and("not.contain", "walk.png");
+    checkButton("取消").click();
+    cy.get(panel).should("not.exist");
+    selectSecond();
+    openCheck();
+    preview(bridge);
+    checkCount(0);
+    sendCheck("sentence", bridge, [["spelling", "stoped", "stopped"]]);
+    cy.get(panel).should("contain", "拼写").and("contain", bridge.replace("stoped", "stopped"));
+    checkButton("采纳").click();
+    cy.get(entry + " strong").should("have.text", "stopped");
+    written();
+    checkButton("预览下一句").click();
+    preview(clean);
+    checkButton("取消").click();
+    cy.reload();
+    editorReady();
+    cy.get(entry + " " + pair).first().should("have.text", bridge);
+    cy.get(entry + " " + pair).eq(1).should("have.text", bridge.replace("stoped", "stopped"));
+    cy.get(entry + " > p").should("contain", clean);
+    cy.get(entry + " strong").should("have.text", "stopped");
+    cy.get('[aria-label="图片说明"]').should("have.value", "Private caption");
+    cy.get(entry + " img").should("be.visible");
+    cy.get('[aria-label="日记标题（可选）"]').should("have.value", "Private title");
+    checkCount(1);
+  });
+
+  it("checks an explicitly previewed body once and remaps each correction after undo", () => {
+    observeChecks();
+    cy.visit(journal);
+    editorReady();
+    const body = [walk, "", bridge, home].join("\n");
+    tool("添加标题");
+    cy.get('[aria-label="日记标题（可选）"]').type("Private title{enter}");
+    cy.get(entry).type("Private heading{enter}" + body.replaceAll("\n", "{enter}"), { delay: 0 });
+    selectJournalWord("p:first-child", "heading");
+    cy.get('select[aria-label="段落样式"]').select("小标题");
+    cy.get(entry + " h2").should("have.text", "Private heading");
+    written();
+    selectJournalWord("p:last-child", "returned");
+    openCheck();
+    preview(home);
+    checkButton("整篇正文").click();
+    preview(body, "body");
+    cy.screenshot("journal-check-body-preview");
+    checkCount(0);
+    sendCheck("body", body, [
+      ["format", ",", ", "],
+      ["grammar", "go", "went"],
+      ["spelling", "stoped", "stopped"],
+      ["style", "returned back", "returned"],
+    ]);
+    cy.get(panel).should("contain", "格式").and("contain", "Yesterday, I go for a walk.");
+    cy.get(panel + ' [aria-label="下一处"]').click();
+    cy.get(panel).should("contain", "语法").and("contain", "过去").and("contain", "Yesterday,I went for a walk.");
+    cy.get(entry + " .jp-active").should("have.text", "go");
+    cy.get(panel + " del").should("have.text", "go");
+    cy.get(panel + " ins").first().should("have.text", "went");
+    cy.get(panel + ' [aria-label="上一处"]').click();
+    paragraphs(body);
+    checkButton("采纳").click();
+    const spaced = body.replace(",", ", ");
+    paragraphs(spaced);
+    cy.get(panel).should("contain", "Yesterday, I went for a walk.");
+    cy.screenshot("journal-check-correction");
+    checkButton("采纳").click();
+    const past = spaced.replace("go", "went");
+    paragraphs(past);
+    checkButton("撤销").click();
+    paragraphs(spaced);
+    cy.get(panel + " del").should("have.text", "go");
+    checkButton("采纳").click();
+    paragraphs(past);
+    cy.get(panel + " del").should("have.text", "stoped");
+    checkButton("采纳").click();
+    const changed = past.replace("stoped", "stopped");
+    paragraphs(changed);
+    cy.get(panel).should("contain", "可以保留").and("contain", "We returned home.");
+    checkButton("忽略").click();
+    checkButton("返回日记").click();
+    written();
+    cy.reload();
+    editorReady();
+    paragraphs(changed);
+    cy.get(entry + " h2").should("have.text", "Private heading");
+    selectJournalWord("p:last-child", "returned");
+    openCheck();
+    preview(home);
+    checkButton("取消").click();
+    checkCount(1);
+  });
+
+  it("reviews a full entry from mobile tools and syncs just the accepted change", () => {
+    observeChecks();
+    const body = bridge + "\n" + home;
+    cy.request("PUT", todayUrl(), { title: "Private title", body, version: 0 });
+    openOnPhone();
+    editorReady();
+    paragraphs(body);
+    selectJournalWord("p:first-child", "stoped");
+    openCheck();
+    preview(bridge);
+    checkButton("整篇正文").click();
+    cy.viewport(320, 568);
+    preview(body, "body");
+    fit();
+    cy.get(panel).should("have.length", 1);
+    cy.contains(panel + " .jp-consent", "服务商可能保留").should("be.visible");
+    checkButton("发送正文并检查").should("be.visible");
+    // A fixed bottom sheet must not be stitched into a long page twice.
+    cy.screenshot("journal-check-small-consent", { capture: "viewport" });
+    checkCount(0);
+    cy.viewport(390, 844);
+    sendCheck("body", body, [
+      ["spelling", "stoped", "stopped"],
+      ["style", "returned back", "returned"],
+    ]);
+    cy.get(panel).should("contain", "拼写").and("contain", "stopped");
+    cy.contains(panel + " p", "双写").should("be.visible");
+    fit();
+    cy.screenshot("journal-check-phone", { capture: "viewport" });
+    checkButton("采纳").click();
+    checkButton("忽略").click();
+    checkButton("返回日记").click();
+    const changed = body.replace("stoped", "stopped");
+    paragraphs(changed);
+    cy.get('[aria-label="返回工具"]').click();
+    cy.location("pathname").should("eq", "/mobile/tools");
+    cy.viewport(1440, 900);
+    cy.visit(journal);
+    editorReady();
+    paragraphs(changed);
+    cy.request(todayUrl()).its("body.data").should("include", { title: "Private title", body: changed });
+    checkCount(1);
+  });
+
+  it("distinguishes failed and empty checks and requires new consent on tablet", () => {
+    observeChecks();
+    cy.viewport(820, 1180);
+    cy.visit(journal);
+    editorReady();
+    const fail = "Provider unavailable.";
+    cy.get(entry).type(fail, { delay: 0 });
+    written();
+    selectJournalWord("p", "unavailable");
+    openCheck();
+    preview(fail);
+    cy.get(panel).should("contain", "全部正文");
+    checkButton("发送本句并检查").click();
+    cy.wait("@proofread").then(({ request, response }) => {
+      expect(request.body).to.deep.equal({ scope: "sentence", text: fail });
+      expect(response?.statusCode).to.equal(503);
+      expect(JSON.stringify(response?.body)).not.to.contain(fail);
+    });
+    checkButton("重新预览").click();
+    preview(fail);
+    checkButton("取消").click();
+    paragraphs(fail);
+    checkCount(1);
+    const pair = fail + "\n" + clean;
+    cy.get(entry + " p").last().click().type("{moveToEnd}{enter}" + clean, { delay: 0 });
+    paragraphs(pair);
+    written();
+    selectJournalWord("p:first-child", "unavailable");
+    openCheck();
+    checkButton("整篇正文").click();
+    preview(pair, "body");
+    checkButton("发送正文并检查").click();
+    cy.wait("@proofread").then(({ request, response }) => {
+      expect(request.body).to.deep.equal({ scope: "body", text: pair });
+      expect(response?.statusCode).to.equal(503);
+      expect(JSON.stringify(response?.body)).not.to.contain(fail).and.not.to.contain(clean);
+    });
+    checkButton("重新预览").click();
+    preview(fail);
+    checkButton("取消").click();
+    checkCount(2);
+    selectJournalWord("p:last-child", "issues");
+    openCheck();
+    sendCheck("sentence", clean, []);
+    cy.get(panel).should("contain", "没有发现明显问题");
+    checkButton("采纳").should("not.exist");
+    fit();
+    checkButton("返回日记").click();
+    cy.request(todayUrl()).its("body.data.body").should("equal", pair);
+    checkCount(3);
+  });
+
+  it("labels partial checks and discards a real response cancelled before delivery", () => {
+    enableLocalWritingProvider();
+    cy.intercept("POST", suggest).as("wordHint");
+    // Hold the second real API response until cancellation. No timer race and no fabricated result.
+    let release: (() => void) | undefined;
+    cy.intercept("POST", proofread, (req) => {
+      if (req.body.text === bridge) {
+        req.continue(() => new Cypress.Promise<void>((resolve) => { release = resolve; }));
+      }
+    }).as("proofread");
+    const partial = "We stoped here.";
+    const body = partial + "\n" + bridge;
+    cy.request("PUT", todayUrl(), { title: "", body, version: 0 });
+    cy.visit(journal);
+    editorReady();
+    selectJournalWord("p:first-child", "stoped");
+    openCheck();
+    sendCheck("sentence", partial, [["spelling", "stoped", "stopped"]], true);
+    cy.get(panel).should("contain", "部分").and("contain", "stopped");
+    checkButton("忽略").click();
+    checkButton("返回日记").click();
+    selectJournalWord("p:last-child", "stoped");
+    openCheck();
+    preview(bridge);
+    checkButton("发送本句并检查").click();
+    cy.wrap(null).should(() => expect(release).to.be.a("function"));
+    checkButton("取消检查").click();
+    cy.get(panel).should("not.exist");
+    cy.then(() => release!());
+    tool("前一天");
+    paragraphs("");
+    cy.get(panel).should("not.exist");
+    cy.contains("button", "回到今天").click();
+    paragraphs(body);
+    cy.get(panel).should("not.exist");
+    cy.request(todayUrl()).its("body.data.body").should("equal", body);
+    checkCount(2);
+  });
+
+  it("rejects unconfirmed scope, metadata, oversized input and wrong owners before proofreading", () => {
+    enableLocalWritingProvider();
+    cy.intercept("GET", todayUrl()).as("loadDay");
+    cy.visit(journal);
+    editorReady();
+    cy.wait("@loadDay").then(({ request }) => {
+      const owner = String(request.headers["x-requested-with"]);
+      expect(owner).to.match(/^journal\/\d+$/);
+      const base = { scope: "body", text: bridge };
+      const deny = (body: object, status = 400, account = owner) => {
+        cy.request({
+          url: proofread,
+          method: "POST",
+          headers: { "X-Requested-With": account },
+          body,
+          failOnStatusCode: false,
+        }).then((res) => {
+          expect(res.status).to.equal(status);
+          expect(JSON.stringify(res.body)).not.to.contain(bridge).and.not.to.contain("PRIVATE");
+        });
+      };
+      deny({ text: bridge });
+      deny({ ...base, scope: "auto" });
+      deny({ ...base, title: "PRIVATE" });
+      deny({ ...base, date: "2024-01-01" });
+      deny({ ...base, assets: [{ caption: "PRIVATE" }] });
+      deny({ ...base, text: " \n " });
+      deny({ scope: "sentence", text: bridge + " " + home });
+      deny({ scope: "sentence", text: "a".repeat(401) });
+      deny({ ...base, text: "a".repeat(20001) });
+      deny(base, 401, "journal/0");
+      deny(base, 401, "XMLHttpRequest");
+    });
+    aiCalls(0);
+    cy.request(journalApi).its("body.data.entries").should("be.empty");
+  });
+
+  it("blocks oversized previews without trimming or splitting the journal into requests", () => {
+    observeChecks();
+    const text = "a".repeat(401) + "\n" + "b".repeat(19598);
+    cy.request({ method: "PUT", url: todayUrl(), body: { title: "", body: text, version: 0 }, log: false });
+    cy.visit(journal);
+    editorReady();
+    selectJournalWord("p:first-child", "aaa");
+    openCheck();
+    cy.get(panel).should("contain", "超过 400");
+    checkButton("发送本句并检查").should("be.disabled");
+    checkButton("整篇正文").click();
+    cy.get(panel + " blockquote").should((el) => {
+      expect(el.text().length).to.equal(20000);
+      expect(el.text() === text).to.equal(true);
+    });
+    checkButton("取消").click();
+    cy.get(entry + " p").first().click().type("x");
+    cy.get(entry + " p").first().should((el) => expect(el.text().length).to.equal(402));
+    openCheck();
+    checkButton("整篇正文").click();
+    cy.get(panel).should("contain", "超过 20,000");
+    checkButton("发送正文并检查").should("be.disabled");
+    cy.get(panel + " blockquote").should("not.exist");
+    checkButton("取消").click();
+    tool("撤销");
+    checkCount(0);
   });
 });

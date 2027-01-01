@@ -16,8 +16,9 @@ import type {
 import type { Command } from "prosemirror-state";
 import type { ReactNode, RefObject } from "react";
 import "prosemirror-view/style/prosemirror.css";
-import { useLayoutEffect, useState, useRef } from "react";
+import { useCallback, useLayoutEffect, useState, useRef } from "react";
 import {
+  FileDoneOutlined,
   BoldOutlined,
   EditOutlined,
   PictureOutlined,
@@ -33,6 +34,7 @@ import {
   RedoOutlined,
 } from "@ant-design/icons";
 import { Fragment, Schema, Slice } from "prosemirror-model";
+import JournalProofread from "./JournalProofread";
 import JournalSuggestions, { type HintSession } from "./JournalSuggestions";
 import {
   matchesSnapshot,
@@ -183,6 +185,7 @@ const mod = /Mac|iPad|iPhone/.test(navigator.platform) ? "⌘" : "Ctrl+";
 
 type Props = {
   mobile?: boolean;
+  conflict?: boolean;
   draft: Draft;
   saved: Draft;
   date: string;
@@ -207,6 +210,12 @@ export default function JournalEditor(props: Props) {
   const mount = useRef<HTMLDivElement>(null),
     view = useRef<EditorView | null>(null);
   const [state, update] = useState<EditorState | null>(null);
+  const [checking, setChecking] = useState(false);
+  const closeCheck = useCallback(() => setChecking(false), []);
+  const checkDisabled = readOnly || props.conflict || !state;
+  useLayoutEffect(() => {
+    if (checkDisabled) closeCheck();
+  }, [checkDisabled, closeCheck]);
   const [hint, setHint] = useState<HintSession | null>(null);
   const [replaced, setReplaced] = useState<DocNode | null>(null);
   const mobile = !!props.mobile;
@@ -239,6 +248,7 @@ export default function JournalEditor(props: Props) {
   }, [props.saved, ctx]);
   function openHint(v: EditorView, pos?: number) {
     if (v.composing || !v.editable || latest.current.readOnly) return;
+    closeCheck();
     setReplaced(null);
     if (
       pos == null &&
@@ -594,40 +604,71 @@ export default function JournalEditor(props: Props) {
             <i className="rule" />
           </>
         )}
-        <button
-          type="button"
-          aria-haspopup="dialog"
-          className="tool jr-hint-open"
-          title="点带虚线的中文，或选中一个词后获取用词建议"
-          disabled={readOnly || !state}
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => {
-            if (view.current) openHint(view.current);
-          }}
-        >
-          <EditOutlined aria-hidden />
-          AI 用词
-        </button>
+        <span className="jr-ai-tools">
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            className="tool jr-hint-open"
+            title="点带虚线的中文，或选中一个词后获取用词建议"
+            disabled={readOnly || !state}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => {
+              if (view.current) openHint(view.current);
+            }}
+          >
+            <EditOutlined aria-hidden />
+            AI 用词
+          </button>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded={checking}
+            className="tool jr-check-open"
+            title="检查语法、拼写和格式，先预览发送范围"
+            disabled={checkDisabled}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => {
+              if (!view.current || view.current.composing) return;
+              setHint(null);
+              setReplaced(null);
+              setChecking(!checking);
+            }}
+          >
+            <FileDoneOutlined aria-hidden />
+            AI 检查
+          </button>
+        </span>
         <div className="grow" />
-        {btn(
-          UndoOutlined,
-          "撤销",
-          undo,
-          undefined,
-          "Z",
-          "",
-          !state || !undo(state),
-        )}
-        {btn(
-          RedoOutlined,
-          "重做",
-          redo,
-          undefined,
-          "Shift+Z",
-          "",
-          !state || !redo(state),
-        )}
+        <span className="jr-edit-history">
+          {btn(
+            UndoOutlined,
+            "撤销",
+            undo,
+            undefined,
+            "Z",
+            "",
+            !state || !undo(state),
+          )}
+          {btn(
+            RedoOutlined,
+            "重做",
+            redo,
+            undefined,
+            "Shift+Z",
+            "",
+            !state || !redo(state),
+          )}
+        </span>
       </div>
+      {checking && !checkDisabled && state && view.current && (
+        <JournalProofread
+          view={view.current}
+          state={state}
+          api={api}
+          close={closeCheck}
+          onLock={onLock}
+        />
+      )}
       {hint &&
         !readOnly &&
         view.current &&

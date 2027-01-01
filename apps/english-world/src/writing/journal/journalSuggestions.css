@@ -1,4 +1,4 @@
-.jr-root .jr-paper .tool.jr-hint-open {
+.jr-root .jr-paper .tool:is(.jr-hint-open, .jr-check-open) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -12,7 +12,7 @@
   padding: 0 8px;
   white-space: nowrap;
 }
-.jr-root .jr-hint-open .anticon {
+.jr-root :is(.jr-hint-open, .jr-check-open) .anticon {
   font-size: 17px;
 }
 .jr-root .jr-paper .format-bar {

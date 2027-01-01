@@ -3,6 +3,53 @@ import { getApiBaseUrl } from "@font/api";
 export type HintInput = { sentence: string; start: number; end: number };
 export type Suggestion = { word: string; meaning: string; reason: string };
 
+export type ProofInput = { scope: "sentence" | "body"; text: string };
+export type ProofIssue = {
+  start: number;
+  end: number;
+  original: string;
+  replacement: string;
+  kind: "grammar" | "spelling" | "format" | "style";
+  reason: string;
+};
+type ProofResult = { issues: ProofIssue[]; partial: boolean };
+
+function checkProof(text: string, result: ProofResult) {
+  if (
+    !Array.isArray(result.issues) ||
+    result.issues.length > 24 ||
+    typeof result.partial !== "boolean"
+  )
+    throw new JournalError(502);
+  const valid = (s: unknown) =>
+    typeof s === "string" &&
+    s.length <= 180 &&
+    !/[\p{Cc}\p{Cs}\p{Zl}\p{Zp}\uFFFC]/u.test(s);
+  const plain = (s: string) =>
+    valid(s) && !/[<>\u202A-\u202E\u2066-\u2069]|https?:\/\//i.test(s);
+  let last = 0;
+  for (const issue of [...result.issues].sort((a, b) => a?.start - b?.start)) {
+    if (
+      !issue ||
+      !Number.isInteger(issue.start) ||
+      !Number.isInteger(issue.end) ||
+      issue.start < last ||
+      issue.end <= issue.start ||
+      issue.end > text.length ||
+      !valid(issue.original) ||
+      text.slice(issue.start, issue.end) !== issue.original ||
+      !plain(issue.replacement) ||
+      issue.replacement === issue.original ||
+      !plain(issue.reason) ||
+      !issue.reason.trim() ||
+      !["grammar", "spelling", "format", "style"].includes(issue.kind)
+    )
+      throw new JournalError(502);
+    last = issue.end;
+  }
+  return result;
+}
+
 export type JournalAsset = {
   id: string;
   name: string;
@@ -45,7 +92,7 @@ export function journalApi(userId: number) {
   async function request<T>(
     suffix: string,
     method = "GET",
-    data?: (Draft & { version: number }) | FormData | HintInput,
+    data?: (Draft & { version: number }) | FormData | HintInput | ProofInput,
     signal?: AbortSignal,
     binary = false,
   ) {
@@ -55,7 +102,11 @@ export function journalApi(userId: number) {
     signal?.addEventListener("abort", cancel, { once: true });
     const timer = setTimeout(
       cancel,
-      signal && suffix !== "/suggestions" ? 90000 : 15000,
+      suffix === "/proofread"
+        ? 65000
+        : signal && suffix !== "/suggestions"
+          ? 90000
+          : 15000,
     );
     try {
       const response = await fetch(
@@ -92,6 +143,17 @@ export function journalApi(userId: number) {
     }
   }
   return {
+    async proofread({ scope, text }: ProofInput, signal: AbortSignal) {
+      return checkProof(
+        text,
+        await request<ProofResult>(
+          "/proofread",
+          "POST",
+          { scope, text },
+          signal,
+        ),
+      );
+    },
     async suggest(
       { sentence, start, end }: HintInput,
       signal: AbortSignal,

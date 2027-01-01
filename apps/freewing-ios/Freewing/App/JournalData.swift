@@ -64,7 +64,7 @@ struct JournalTarget: Identifiable {
 
     static let han = try! NSRegularExpression(pattern: #"\p{script=Han}+"#)
     private static let tokens = try! NSRegularExpression(pattern: #"\p{script=Han}+|[A-Za-z]+(?:['’-][A-Za-z]+)*"#)
-    private static let stops = try! NSRegularExpression(pattern: #"(?<![0-9])\.|\.(?![0-9])|[!?。！？…．｡﹒﹖﹗\r\n\u2028\u2029]"#)
+    static let stops = try! NSRegularExpression(pattern: #"(?<![0-9])\.|\.(?![0-9])|[!?。！？…．｡﹒﹖﹗\r\n\u2028\u2029]"#)
 
     init?(_ text: String, at selected: NSRange) {
         let raw = text as NSString
@@ -135,6 +135,7 @@ struct JournalSuggestion {
     @Published private(set) var saving = false
     @Published private(set) var problem: String?
     @Published private(set) var conflict: JournalEntry?
+    @Published private(set) var versionConflict = false
     private var debounce: Task<Void, Never>?
     private var pending: Task<Bool, Never>?
     private let api: API
@@ -166,6 +167,7 @@ struct JournalSuggestion {
         loading = true
         problem = nil
         conflict = nil
+        versionConflict = false
         entry = nil
         text = ""
         defer { loading = false }
@@ -213,6 +215,7 @@ struct JournalSuggestion {
                 return true
             } catch {
                 if let error = error as? FWError, error.status == 409 || error.code == 409 {
+                    versionConflict = true
                     conflict = try? await read(current.date)
                     problem = "其他设备已更新，当前文字尚未同步"
                 } else { problem = "尚未确认保存，请重试" }
@@ -227,6 +230,20 @@ struct JournalSuggestion {
         let data = try await api.journal("POST", path: "/writing/journal/suggestions",
                                          owner: owner, body: target.payload)
         return data["suggestions"].array.prefix(3).compactMap(JournalSuggestion.init)
+    }
+
+    func canCheck(date: String, draft: String) -> Bool {
+        !versionConflict && api.signedIn && api.user.id == owner && entry?.date == date
+            && entry?.readOnly == false && text.utf16.elementsEqual(draft.utf16)
+    }
+
+    func check(_ query: JournalProofQuery, date: String, draft: String) async throws -> JournalProofReview {
+        guard canCheck(date: date, draft: draft), let match = Range(query.range, in: text),
+              text[match].utf16.elementsEqual(query.text.utf16) else { throw CancellationError() }
+        let result = try await api.journal("POST", path: "/writing/journal/proofread",
+                                           owner: owner, body: query.payload)
+        guard canCheck(date: date, draft: draft) else { throw CancellationError() }
+        return try JournalProofReview(result, query: query)
     }
 
     func stop() {

@@ -170,7 +170,7 @@ private final class NoRedirect: NSObject, URLSessionTaskDelegate {
         var r = try request(method, path, body)
         r.setValue("journal/" + owner, forHTTPHeaderField: "X-Requested-With")
         r.setValue("no-store", forHTTPHeaderField: "Cache-Control")
-        r.timeoutInterval = 15
+        r.timeoutInterval = path == "/writing/journal/proofread" ? 65 : 15
         let (data, response) = try await perform(r)
         do {
             return try unwrap(data, response)

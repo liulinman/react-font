@@ -438,6 +438,7 @@ function Journal({ userId, mobile }: { userId: number; mobile: boolean }) {
               saved={saved}
               date={day}
               api={journal.api}
+              conflict={error === "conflict" || !!confirm || compactOpen}
               area={area}
               onEdit={edit}
               onLock={journal.lock}

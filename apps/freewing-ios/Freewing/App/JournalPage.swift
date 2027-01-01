@@ -111,6 +111,13 @@ private struct JournalScreen: View {
             JournalSuggestions(query: query, store: store, input: input)
                 .modifier(JournalPrivacy())
         }
+        .sheet(item: $input.checking, onDismiss: input.closedCheck) { opening in
+            JournalProofSheet(opening: opening, store: store, input: input)
+                .modifier(JournalPrivacy())
+        }
+        .onChange(of: store.versionConflict) { _, conflicted in
+            if conflicted { input.invalidate() }
+        }
         .sheet(isPresented: $comparing) {
             NavigationStack {
                 ScrollView {
@@ -139,10 +146,14 @@ private struct JournalScreen: View {
 
     @ViewBuilder private func editor(_ entry: JournalEntry) -> some View {
         HStack(spacing: 4) {
-            Button { input.preview() } label: { Label("AI 用词", systemImage: "pencil.line") }
+            Button { input.preview() } label: { Label("AI 用词", systemImage: "pencil.line").frame(minHeight: 44) }
                 .disabled(input.composing || store.text.isEmpty)
-                .frame(minHeight: 44).accessibilityIdentifier("journal.preview")
-            Spacer()
+                .accessibilityIdentifier("journal.preview")
+            Button { input.openCheck() } label: { Label("AI 检查", systemImage: "text.badge.checkmark").frame(minHeight: 44) }
+                .padding(.leading, 8)
+                .disabled(input.composing || store.versionConflict || leaving)
+                .accessibilityIdentifier("journal.check")
+            Spacer(minLength: 0)
             Button { input.history() } label: { Image(systemName: "arrow.uturn.backward").frame(width: 44, height: 44) }
                 .disabled(!input.canUndo || input.composing).accessibilityLabel("撤销").accessibilityIdentifier("journal.undo")
             Button { input.history(redo: true) } label: { Image(systemName: "arrow.uturn.forward").frame(width: 44, height: 44) }

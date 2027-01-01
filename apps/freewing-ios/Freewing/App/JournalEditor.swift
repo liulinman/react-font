@@ -1,9 +1,16 @@
 import SwiftUI
 import UIKit
 
+struct JournalProofOpening: Identifiable {
+    let id = UUID()
+    let date: String
+    let selection: NSRange
+}
+
 // The diary remains plain text. The dashed marks are confined to the UIKit view.
 @MainActor final class JournalInput: NSObject, ObservableObject, UITextViewDelegate, UIGestureRecognizerDelegate {
     @Published var target: JournalTarget?
+    @Published var checking: JournalProofOpening?
     @Published var message: String?
     @Published private(set) var canUndo = false
     @Published private(set) var canRedo = false
@@ -15,6 +22,7 @@ import UIKit
     private var queryAtPresentation: JournalTarget?
     private var replacement: String?
     private var restoreFocus = false
+    private var applyingCheck = false
 
     func attach(_ view: UITextView, store: JournalStore) {
         self.view = view
@@ -41,6 +49,7 @@ import UIKit
         storage.beginEditing()
         storage.removeAttribute(.underlineStyle, range: all)
         storage.removeAttribute(.underlineColor, range: all)
+        storage.removeAttribute(.backgroundColor, range: all)
         storage.addAttribute(.foregroundColor, value: UIColor.label, range: all)
         for mark in JournalTarget.han.matches(in: storage.string, range: all) {
             storage.addAttributes([.underlineStyle: style, .underlineColor: blue, .foregroundColor: blue], range: mark.range)
@@ -74,7 +83,7 @@ import UIKit
     }
 
     func preview(_ tappedRange: NSRange? = nil) {
-        guard let view, let store, view.markedTextRange == nil, target == nil,
+        guard let view, let store, view.markedTextRange == nil, target == nil, checking == nil,
               store.entry?.readOnly == false, store.text == view.text else { return }
         var selection = tappedRange ?? view.selectedRange
         if tappedRange == nil, !view.isFirstResponder, selection.length == 0,
@@ -97,6 +106,61 @@ import UIKit
     func choose(_ word: String, for query: JournalTarget) {
         guard query.id == target?.id, valid else { invalidate(); return }
         replacement = word
+    }
+
+    func openCheck() {
+        guard let view, let store, let date = store.entry?.date, view.markedTextRange == nil,
+              checking == nil, target == nil, store.canCheck(date: date, draft: view.text) else { return }
+        let selection = view.selectedRange
+        restoreFocus = view.isFirstResponder
+        view.resignFirstResponder()
+        checking = JournalProofOpening(date: date, selection: selection)
+    }
+
+    func closedCheck() {
+        clearCheckMarks()
+        view?.contentInset.bottom = 0
+        if restoreFocus { view?.becomeFirstResponder() }
+        restoreFocus = false
+    }
+
+    private func clearCheckMarks() {
+        guard let view else { return }
+        decorate(view)
+    }
+
+    func mark(_ ranges: [NSRange], active: NSRange?) {
+        guard let view, checking != nil else { return }
+        clearCheckMarks()
+        for range in ranges where Range(range, in: view.text) != nil {
+            view.textStorage.addAttributes([
+                .underlineStyle: NSUnderlineStyle.single.union(.patternDash).rawValue,
+                .underlineColor: UIColor.systemOrange
+            ], range: range)
+        }
+        if let active, Range(active, in: view.text) != nil {
+            // Even a short document must scroll above the bottom sheet.
+            view.contentInset.bottom = view.bounds.height
+            view.textStorage.addAttribute(.backgroundColor, value: UIColor.systemYellow.withAlphaComponent(0.32), range: active)
+            let glyphs = view.layoutManager.glyphRange(forCharacterRange: active, actualCharacterRange: nil)
+            let rect = view.layoutManager.boundingRect(forGlyphRange: glyphs, in: view.textContainer)
+            view.setContentOffset(CGPoint(x: 0, y: max(0, rect.minY)), animated: false)
+        }
+    }
+
+    func changeForCheck(_ edit: JournalProofEdit, draft: String, undo: Bool) -> String? {
+        guard let view, let checking, store?.canCheck(date: checking.date, draft: draft) == true,
+              view.text.utf16.elementsEqual(draft.utf16), view.markedTextRange == nil else { return nil }
+        let action = undo ? JournalProofEdit(kind: edit.kind,
+            range: NSRange(location: edit.range.location, length: edit.replacement.utf16.count),
+            original: edit.replacement, replacement: edit.original, reason: edit.reason) : edit
+        guard let changed = action.applying(to: draft) else { return nil }
+        applyingCheck = true
+        defer { applyingCheck = false }
+        clearCheckMarks()
+        if undo { history() } else { replace(action.range, with: action.replacement) }
+        guard view.text.utf16.elementsEqual(changed.utf16) else { return nil }
+        return changed
     }
 
     private var valid: Bool {
@@ -126,6 +190,7 @@ import UIKit
     }
 
     func invalidate() {
+        if checking != nil { checking = nil; clearCheckMarks() }
         target = nil
         queryAtPresentation = nil
         replacement = nil
@@ -163,7 +228,7 @@ import UIKit
     func textViewDidChange(_ textView: UITextView) {
         composing = textView.markedTextRange != nil
         guard !composing else { return }
-        if target != nil { invalidate() }
+        if target != nil || (checking != nil && !applyingCheck) { invalidate() }
         message = nil
         decorate(textView)
         store?.edit(textView.text)

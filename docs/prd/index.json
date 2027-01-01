@@ -129,7 +129,8 @@
       ],
       "relatedFeatures": [],
       "designReferences": [
-        "docs/design/writing/daily-journal/context-hints/design.md"
+        "docs/design/writing/daily-journal/context-hints/design.md",
+        "docs/design/writing/daily-journal/proofreading/design.md"
       ]
     },
     {

@@ -35,12 +35,131 @@ final class FreewingUITests: XCTestCase {
         }
         XCTAssertTrue(element("home.messages").waitForExistence(timeout:7))
     }
-    private func journalStatus(reset: Bool = false, readOnly: Bool = false, leadingWord: Bool = false) async throws -> [String: Int] {
-        var request = URLRequest(url: URL(string: "http://127.0.0.1:48197/__test/journal" + (readOnly ? "?readonly" : leadingWord ? "?leadingWord" : ""))!)
+    private func journalStatus(reset: Bool = false, readOnly: Bool = false, leadingWord: Bool = false, proof: String = "") async throws -> [String: Int] {
+        let query = proof.isEmpty ? (readOnly ? "?readonly" : leadingWord ? "?leadingWord" : "") : "?proof=" + proof
+        var request = URLRequest(url: URL(string: "http://127.0.0.1:48197/__test/journal" + query)!)
         if reset { request.httpMethod = "POST" }
         let (data, _) = try await URLSession.shared.data(for: request)
         let response = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
         return try XCTUnwrap(response["data"] as? [String: Int])
+    }
+
+    private func openProof(_ scenario: String) async throws {
+        _ = try await journalStatus(reset: true, proof: scenario)
+        launch()
+        press(app.tabBars.buttons["工具"])
+        press(element("tools.journal"))
+        let editor = element("journal.body")
+        XCTAssertTrue(editor.waitForExistence(timeout: 6))
+        editor.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 46, dy: 23)).tap()
+        press(element("journal.check"))
+        XCTAssertTrue(element("proof.send").waitForExistence(timeout: 5))
+        XCTAssertEqual(element("proof.preview").label, "Yesterday I go home.")
+        XCTAssertTrue(element("proof.notice").label.contains("只发当前句"))
+    }
+
+    func testJournalProofWholePreviewDecisionsAndPersistence() async throws {
+        try await openProof("review")
+        capture("proof-current")
+        let whole = "Yesterday I go home. We stoped,too.\n\nYesterday I go home. We returned back late."
+        press(app.buttons["整篇正文"])
+        XCTAssertEqual(element("proof.preview").label, whole)
+        XCTAssertTrue(element("proof.notice").label.contains("将发送整篇正文"))
+        capture("proof-whole")
+        press(element("proof.close"))
+        press(element("journal.check"))
+        XCTAssertTrue(element("proof.send").waitForExistence(timeout: 5))
+        XCTAssertEqual(element("proof.preview").label, "Yesterday I go home.")
+        press(app.buttons["整篇正文"])
+        let before = try await journalStatus()
+        XCTAssertEqual(before["requests"], 0)
+        press(element("proof.send"))
+        XCTAssertTrue(element("proof.partial").waitForExistence(timeout: 5))
+        XCTAssertTrue(element("proof.reason").label.contains("过去式"))
+        XCTAssertEqual(element("proof.change").label, "Yesterday I went home.")
+        capture("proof-result")
+        press(element("proof.next"))
+        XCTAssertTrue(element("proof.reason").label.contains("双写"))
+        press(element("proof.prev"))
+        press(element("proof.take"))
+        press(element("proof.take"))
+        XCTAssertTrue(element("proof.reason").label.contains("空格"))
+        press(element("proof.undo"))
+        XCTAssertTrue(element("proof.reason").label.contains("双写"))
+        press(element("proof.skip"))
+        press(element("proof.take"))
+        XCTAssertTrue(app.staticTexts["表达 · 可以保留"].exists)
+        capture("proof-style")
+        press(element("proof.skip"))
+        XCTAssertTrue(element("proof.done").exists)
+        press(element("proof.back"))
+        let after = "Yesterday I go home. We stoped, too.\n\nYesterday I went home. We returned back late."
+        XCTAssertEqual(element("journal.body").value as? String, after)
+        press(element("journal.undo"))
+        XCTAssertEqual(element("journal.body").value as? String, after.replacingOccurrences(of: ", too", with: ",too"))
+        press(element("journal.redo"))
+        XCTAssertEqual(element("journal.body").value as? String, after)
+        press(element("journal.back"))
+        press(element("tools.journal"))
+        XCTAssertTrue(element("journal.body").waitForExistence(timeout: 6))
+        XCTAssertEqual(element("journal.body").value as? String, after)
+        let status = try await journalStatus()
+        XCTAssertEqual(status["requests"], 1)
+        XCTAssertEqual(status["bodyChecks"], 1)
+        XCTAssertGreaterThan(status["version"] ?? 0, 1)
+    }
+
+    func testJournalProofRetryOnlyOnConfirmAndAdvance() async throws {
+        try await openProof("failure")
+        press(element("proof.send"))
+        XCTAssertTrue(element("proof.failure").waitForExistence(timeout: 4))
+        capture("proof-error")
+        press(element("proof.retry"))
+        XCTAssertTrue(element("proof.send").exists)
+        let first = try await journalStatus()
+        XCTAssertEqual(first["requests"], 1)
+        press(element("proof.send"))
+        XCTAssertTrue(element("proof.done").waitForExistence(timeout: 4))
+        XCTAssertEqual(element("proof.done").label, "没有发现明显问题")
+        press(element("proof.advance"))
+        XCTAssertEqual(element("proof.preview").label, "We stoped,too.")
+        press(element("proof.close"))
+        let status = try await journalStatus()
+        XCTAssertEqual(status["requests"], 2)
+        XCTAssertEqual(status["bodyChecks"], 0)
+        XCTAssertEqual(status["version"], 1)
+    }
+
+    func testJournalProofCancelIgnoresLateResult() async throws {
+        try await openProof("late")
+        press(element("proof.send"))
+        press(element("proof.cancel"))
+        press(element("journal.check"))
+        XCTAssertTrue(element("proof.send").waitForExistence(timeout: 4))
+        XCTAssertFalse(element("proof.take").waitForExistence(timeout: 3.2))
+        XCTAssertEqual(element("proof.preview").label, "Yesterday I go home.")
+        let status = try await journalStatus()
+        XCTAssertEqual(status["requests"], 1)
+        XCTAssertEqual(status["version"], 1)
+    }
+
+    func testJournalProofConflictDismissesResults() async throws {
+        try await openProof("conflict")
+        press(element("proof.send"))
+        press(element("proof.take"))
+        XCTAssertTrue(element("proof.done").exists)
+        XCTAssertTrue(element("proof.done").waitForNonExistence(timeout: 7))
+        XCTAssertFalse(element("journal.check").isEnabled)
+        XCTAssertTrue(app.staticTexts["其他设备已更新，当前文字尚未同步"].exists)
+    }
+
+    func testJournalProofSessionExpiry() async throws {
+        try await openProof("expired")
+        press(element("proof.send"))
+        XCTAssertTrue(element("access.user").waitForExistence(timeout: 5))
+        XCTAssertFalse(element("proof.preview").exists)
+        XCTAssertFalse(element("journal.body").exists)
+        XCTAssertFalse(element("proof.take").exists)
     }
 
     func testJournalConsentReplaceUndoAndReopen() async throws {
@@ -122,6 +241,7 @@ final class FreewingUITests: XCTestCase {
         XCTAssertFalse(element("journal.body").exists)
         XCTAssertFalse(element("journal.save").exists)
         XCTAssertFalse(element("journal.preview").exists)
+        XCTAssertFalse(element("journal.check").exists)
         press(element("journal.back"))
         let status = try await journalStatus()
         XCTAssertEqual(status["requests"], 0)

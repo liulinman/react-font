@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- 读者　写完当天日记的英语学习者。
+任务　核对发送范围，读懂问题，自己决定如何改。
+界面　沿用 Freewing 原稿、蓝色主操作与深色衬线正文。
+位置　电脑在正文旁逐处核对，窄屏用底部面板。
+边界　固定例句的离线交互，无网络和本地存储。 -->
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>英文日记 · 写完检查 | Freewing</title><link rel="icon" href="@brand"><style>@style</style></head>
+<body>
+<svg hidden xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="check" viewBox="0 0 24 24"><path d="M5 3h10l4 4v5M14 3v6h5M9 12h4m-4 4h2m-1 5H5V3M14 18l2.8 2.8L22 15"/></symbol>
+<symbol id="pencil" viewBox="0 0 24 24"><path d="m4 20 12-12M5 19l1-8 7-7a4.95 4.95 0 0 1 7 7l-7 7-8 1ZM16 15h-6"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+<symbol id="undo-icon" viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+<symbol id="desktop" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="13" rx="1"/><path d="M7 21h10m-5-5v5"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+</defs></svg>
+<header><div class="bar"><div class="logo"><img src="@brand" width="31" height="31" alt="">Freewing</div><span class="demo">离线示例</span>
+<button id="reset">恢复示例</button><button id="device"></button></div></header>
+<main id="app">
+<div class="title"><h1>英文日记</h1><span><svg aria-hidden="true"><use href="#lock"/></svg>仅自己可见</span></div>
+<div id="work"><article>
+<div class="date"><time datetime="2027-01-01">2027 年 1 月 1 日</time><span>星期五</span><span id="count"></span></div>
+<div class="tools">
+<button id="vocab"><svg aria-hidden="true"><use href="#pencil"/></svg>AI 用词</button><span class="sep"></span>
+<button id="review" aria-expanded="false" aria-controls="inspector"><svg aria-hidden="true"><use href="#check"/></svg>AI 检查</button>
+<button id="undo" disabled><svg aria-hidden="true"><use href="#undo-icon"/></svg>撤销</button></div>
+<div id="scroll">
+<div class="paper"><h2 lang="en">An afternoon by the river</h2><div id="body" lang="en" role="group" aria-label="例句，点击可选中"></div></div>
+</div>
+<div class="hint" id="hint" role="status"></div>
+</article>
+<aside id="inspector" aria-labelledby="heading" hidden>
+<div class="head"><svg aria-hidden="true"><use href="#check"/></svg><h2 tabindex="-1" id="heading">AI 检查</h2><button id="close" aria-label="关闭检查"><svg aria-hidden="true"><use href="#x"/></svg></button></div>
+<div id="panel" aria-live="polite"></div>
+</aside></div>
+</main>
+<script>@code</script></body></html>

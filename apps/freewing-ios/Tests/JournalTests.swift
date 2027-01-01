@@ -82,3 +82,85 @@ final class JournalTests: XCTestCase {
         }
     }
 }
+
+final class JournalProofTests: XCTestCase {
+    func testPreviewOnlyUsesSelectedSentenceAndExactBody() throws {
+        let text = "  Private.\n\n🌊 It cost 3.50,again.  \nPrivate!"
+        let selection = (text as NSString).range(of: "again")
+        let sentence = try JournalProofQuery(text, selection: selection, scope: .sentence)
+        XCTAssertEqual(sentence.text, "🌊 It cost 3.50,again.")
+        XCTAssertFalse(sentence.onlySentence)
+        XCTAssertEqual(sentence.payload, ["scope": "sentence", "text": sentence.text])
+        let all = try JournalProofQuery(text, selection: selection, scope: .body)
+        XCTAssertEqual(all.payload, ["scope": "body", "text": text])
+        XCTAssertFalse(all.onlySentence)
+        let next = try XCTUnwrap(sentence.next(in: text))
+        XCTAssertEqual(try JournalProofQuery(text, selection: next, scope: .sentence).text, "Private!")
+        let single = "  Yesterday I go home. "
+        for scope in [JournalProofQuery.Scope.sentence, .body] {
+            XCTAssertTrue(try JournalProofQuery(single, selection: NSRange(location: single.utf16.count, length: 0), scope: scope).onlySentence)
+        }
+    }
+
+    func testNoGuessingTruncationOrBrokenGraphemes() throws {
+        for body in ["", " ", "a\tb", "a\u{FFFC}b", String(repeating: "🌎", count: 10_001)] {
+            XCTAssertThrowsError(try JournalProofQuery(body, selection: NSRange(), scope: .body))
+        }
+        let full = String(repeating: "🌎", count: 10_000)
+        XCTAssertEqual(try JournalProofQuery(full, selection: NSRange(), scope: .body).text, full)
+        let long = String(repeating: "a", count: 400)
+        XCTAssertEqual(try JournalProofQuery(long, selection: NSRange(), scope: .sentence).text, long)
+        for (text, selection) in [("a. b", NSRange(location: 0, length: 4)),
+                                  ("🙂 hi", NSRange(location: 1, length: 1)),
+                                  ("a.\n\nb.", NSRange(location: 3, length: 0)),
+                                  (long + "a", NSRange()), ("", NSRange())] {
+            XCTAssertThrowsError(try JournalProofQuery(text, selection: selection, scope: .sentence))
+        }
+    }
+
+    private func issue(_ offset: Int, _ from: String, _ to: String, kind: String = "grammar") -> [String: Any] {
+        ["start": offset, "end": offset + from.utf16.count, "original": from,
+         "replacement": to, "kind": kind, "reason": "此处应用过去时。"]
+    }
+
+    func testPreciseOffsetsNavigationRebaseUndoAndSkip() throws {
+        let body = "I go,I go.\n\n🙂 I go,I go."
+        let query = try JournalProofQuery(body, selection: (body as NSString).range(of: "🙂"), scope: .sentence)
+        let issues = [issue(10, "go", "went"), issue(7, ",", ", ", kind: "format"), issue(5, "go", "went")]
+        var review = try JournalProofReview(J(["partial": true, "issues": issues]), query: query)
+        XCTAssertTrue(review.partial)
+        XCTAssertEqual(review.current?.range.location, (body as NSString).range(of: "go", options: .backwards).location)
+        review.move(1)
+        XCTAssertEqual(review.current?.replacement, ", ")
+        let changed = try XCTUnwrap(review.current?.applying(to: body))
+        XCTAssertEqual(changed, "I go,I go.\n\n🙂 I go, I go.")
+        review.resolve(accept: true)
+        review.resolve(accept: false)
+        XCTAssertEqual(review.current?.applying(to: changed), "I go,I go.\n\n🙂 I go, I went.")
+        review.resolve(accept: true)
+        XCTAssertNil(review.current)
+        XCTAssertEqual(review.skipped, 1)
+        review.undo()
+        XCTAssertEqual(review.current?.replacement, "went")
+        XCTAssertEqual(review.accepted, 1)
+        XCTAssertNil(review.current?.applying(to: body))
+        XCTAssertEqual(review.next(in: changed), nil)
+    }
+
+    func testRejectInvalidRangesAndMalformedModelOutput() throws {
+        let query = try JournalProofQuery("🌊go\ngo.", selection: NSRange(), scope: .body)
+        let good = issue(2, "go", "went")
+        for invalid in [[issue(1, "go", "went")], [issue(2, "Go", "went")],
+                        [issue(2, "go\ng", "went")], [good, issue(3, "o", "x")],
+                        [issue(2, "go", "go")], [issue(2, "go", "\n")], [issue(2, "go", "went", kind: "other")],
+                        [issue(2, "go", "https://example.org")], [issue(2, "go", "\u{202E}went")],
+                        [good.merging(["end": Int.max]) { _, value in value }],
+                        [good.merging(["reason": "not Chinese"]) { _, value in value }]] {
+            XCTAssertThrowsError(try JournalProofReview(J(["partial": false, "issues": invalid]), query: query))
+        }
+        XCTAssertThrowsError(try JournalProofReview(J(["issues": [good]]), query: query))
+        let deletion = issue(5, "go", "", kind: "style")
+        let check = try JournalProofReview(J(["partial": false, "issues": [deletion]]), query: query)
+        XCTAssertEqual(check.current?.applying(to: query.text), "🌊go\n.")
+    }
+}

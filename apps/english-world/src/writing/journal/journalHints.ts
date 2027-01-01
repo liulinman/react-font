@@ -11,7 +11,7 @@ export type WordTarget = {
   entireBody: boolean;
 };
 const words = /[\p{Script=Han}]+|[A-Za-z]+(?:[’'-][A-Za-z]+)*/gu;
-const sentenceEnd = (text: string, i: number) =>
+export const sentenceEnd = (text: string, i: number) =>
   /[!?。！？…．｡﹒﹖﹗\r\n\u2028\u2029]/.test(text[i]) ||
   (text[i] === "." &&
     !(/[0-9]/.test(text[i - 1]) && /[0-9]/.test(text[i + 1])));

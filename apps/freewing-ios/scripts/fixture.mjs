@@ -1,5 +1,6 @@
 // Local-only native integration fixture. Never connects to production.
 import http from 'node:http';
+import {isDeepStrictEqual} from 'node:util';
 
 // Fixed ABCDE challenge for the offline login test. PNG at 2x the 112 × 46 pt display size.
 const captchaPNG =
@@ -276,14 +277,18 @@ function setInbox(scene) {
 }
 const inboxCount = () => inbox.filter(entry => !entry.readAt).length;
 
-let journal, journalRequests = 0;
-function resetJournal(readOnly, leadingWord = false) {
+let journal, journalRequests = 0, proofScene, bodyChecks = 0;
+const proofExample = 'Yesterday I go home. We stoped,too.\n\nYesterday I go home. We returned back late.';
+const plainDocument = text => ({type:'doc', content:text.split('\n').map(line => line
+  ? {type:'paragraph',content:[{type:'text',text:line}]} : {type:'paragraph'})});
+
+function resetJournal(readOnly, leadingWord = false, proof) {
   journalRequests = 0;
-  const body = leadingWord ? '曲折 roads.' : 'We followed a 曲折 road. We arrived at noon.';
-  const text = {type: 'text', text: body};
-  if (readOnly) text.marks = [{type:'strong'}];
-  journal = {version: 1, exists: true, title: 'Day by the lake', body,
-    format: {type:'doc',content:[{type:'paragraph',content:[text]}]}};
+  proofScene = proof;
+  bodyChecks = 0;
+  const body = proof ? proofExample : leadingWord ? '曲折 roads.' : 'We followed a 曲折 road. We arrived at noon.';
+  journal = {version: 1, exists: true, title: 'Day by the lake', body, format: plainDocument(body)};
+  if (readOnly) journal.format.content[0].content[0].marks = [{type:'strong'}];
 }
 
 const server = http.createServer(async (request, response) => {
@@ -303,8 +308,8 @@ const server = http.createServer(async (request, response) => {
   }
   if (pathname === '/__test/journal') {
     const params = new URL(request.url,'http://localhost').searchParams;
-    if (request.method === 'POST') resetJournal(params.has('readonly'), params.has('leadingWord'));
-    return send(200,{requests:journalRequests,version:journal?.version});
+    if (request.method === 'POST') resetJournal(params.has('readonly'), params.has('leadingWord'), params.get('proof'));
+    return send(200,{requests:journalRequests,version:journal?.version,bodyChecks});
   }
   if (pathname === '/__test/status') return send(200, counters);
   if (pathname === '/api/user/captcha') {
@@ -332,12 +337,37 @@ const server = http.createServer(async (request, response) => {
           input.sentence !== 'We followed a 曲折 road.' || input.start !== 14 || input.end !== 16) return send(400, null);
       return send(200,{suggestions:[{word:'winding',meaning:'蜿蜒的',reason:'形容道路弯弯曲曲。'}]});
     }
+    if (pathname === '/api/writing/journal/proofread') {
+      journalRequests++;
+      const input = JSON.parse(body);
+      const whole = input.scope === 'body';
+      if (!proofScene || request.method !== 'POST' || request.headers['cache-control'] !== 'no-store' ||
+          Object.keys(input).sort().join() !== 'scope,text' || (!whole && input.scope !== 'sentence') ||
+          input.text !== (whole ? proofExample : 'Yesterday I go home.')) return send(400, null);
+      if (whole) bodyChecks++;
+      if (proofScene === 'failure' && journalRequests === 1) return send(503, null);
+      if (proofScene === 'failure') return send(200, {partial:false,issues:[]});
+      if (proofScene === 'late') await new Promise(resolve => setTimeout(resolve, 3000));
+      if (proofScene === 'expired') return send(401, null);
+      const issue = (original, replacement, kind, reason) => {
+        const start = input.text.lastIndexOf(original);
+        return {start, end:start + original.length, original, replacement, kind, reason};
+      };
+      const issues = [issue('go','went','grammar','Yesterday 表示昨天，go 的过去式是 went。')];
+      if (whole) issues.push(
+        issue('stoped','stopped','spelling','stop 变过去式时需要双写 p。'),
+        issue(',',', ','format','英文逗号后要加一个空格。'),
+        issue('returned back','returned','style','return 已有返回的意思。')
+      );
+      return send(200, {partial:whole,issues});
+    }
     const date = pathname.split('/').at(-1);
     if (!journal) resetJournal(false);
     if (request.method === 'PUT') {
       const input = JSON.parse(body);
       if (input.version !== journal.version) return send(409,null);
-      if (input.title !== journal.title || input.format?.content?.[0]?.content?.[0]?.text !== input.body) return send(400,null);
+      if (proofScene === 'conflict') return send(409,null);
+      if (input.title !== journal.title || !isDeepStrictEqual(input.format, plainDocument(input.body))) return send(400,null);
       journal = {...input,version: input.version + 1,exists:true};
     }
     return send(200,{date,...journal});

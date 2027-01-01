@@ -329,3 +329,20 @@ it("uses only the approved sentence and preserves the other lines, including the
   });
   expect(writes()).toHaveLength(2);
 });
+
+it("dismisses an unconfirmed whole-diary check on phone Back and account lock", async () => {
+  const { router, lock } = mount();
+  await screen.findByText("已保存");
+  fireEvent.click(screen.getByRole("button", { name: "AI 检查" }));
+  fireEvent.click(screen.getByRole("button", { name: "整篇正文" }));
+  await act(async () => {
+    await router.navigate(-1);
+  });
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(router.state.location.pathname).toBe("/mobile/tools/journal");
+  fireEvent.click(screen.getByRole("button", { name: "AI 检查" }));
+  expect(screen.getByRole("button", { name: "当前句" })).toHaveAttribute("aria-pressed", "true");
+  lock({} as AccountLock);
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(api.mock.calls.some(([path]) => path.endsWith("/proofread"))).toBe(false);
+});

@@ -1,0 +1,540 @@
+{
+  "schemaVersion": 1,
+  "feature": "016-journal-proofreading",
+  "featureId": "writing/daily-journal",
+  "mode": "核对 PRD、用户确认的原型和自动化绑定。baseline 为本地最终源码摘要，Cloud 冻结版本见对应运行记录。",
+  "planId": "2027-01-01T07-36-20-988Z-385764ae",
+  "baseline": {
+    "frontend": {
+      "commit": "61e022328d785e12412e87573b23f29fb6c7883d",
+      "branch": "mvp1.0",
+      "dirty": true,
+      "diffHash": "80f672b3c7cef56416162a16f8c3d9166e14465d05225cf5e7f83e994f64a280",
+      "files": [
+        {
+          "repository": "react-font",
+          "path": "apps/english-world/cypress/integration/writing.cy.ts",
+          "sha256": "b07a35535af10807c3dbdad064175bc2783e5caecd5f3423cece03dfc9ebfaf0"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/english-world/src/page/englishWorldMobile/features/study/MobileJournalPage.test.tsx",
+          "sha256": "32d43ac2f9b0dad11306d0349bfc8a5d3feffd121bf7fa4635c65809a721a807"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/english-world/src/writing/journal/JournalEditor.tsx",
+          "sha256": "e071754e68130a5bb5d9dafcc0544d4122286aea36f804c6c4a9695f6e88a7c3"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/english-world/src/writing/journal/JournalHistoryRecovery.test.tsx",
+          "sha256": "cf2dd956cbdf452556627c2c458bc90ac57e1b8260e5e3e08d6a4895dcc007ad"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/english-world/src/writing/journal/JournalMedia.tsx",
+          "sha256": "343a18fa5bef07885a8c0a16fc7f85af5dabaa50646ac71e14b0c47773d0c057"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/english-world/src/writing/journal/JournalPage.test.tsx",
+          "sha256": "80813512f2891f001e4aeb7864bfb6665e568a4d73f22b05da1393474ce907d9"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/english-world/src/writing/journal/JournalPage.tsx",
+          "sha256": "c245424553516f3879b0710f79d75f8617b497c3e12e8e32bbf24e69070d7166"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/english-world/src/writing/journal/JournalProofread.test.tsx",
+          "sha256": "f45e45625373fb74e2eca9181624e15da27e05ad7c9f88b0212d8b7e9d4cb777"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/english-world/src/writing/journal/JournalProofread.tsx",
+          "sha256": "8b3e61b39be18c96060835ce2e7d26ce9a6ba8261432fbfc6c7e69a696dee967"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/english-world/src/writing/journal/JournalReceipts.test.ts",
+          "sha256": "f76e9f40446a5d4c4d5c3624ba013e89ba3068c96df9f90dfa0d6ee98fefad01"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/english-world/src/writing/journal/JournalSuggestions.test.tsx",
+          "sha256": "7a572473a22314a637e7b69b78c61d27a566236cb95470bf59bb322c18c14fb0"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/english-world/src/writing/journal/JournalSuggestions.tsx",
+          "sha256": "7274ab29e844c9f6c32cf08ed45148b73689f00fae8b6c2354c39b9369f058b3"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/english-world/src/writing/journal/journal.css",
+          "sha256": "1decff08c04d5ceca0a4c97ad30565f30acfe10603c8e483c4a56fe94531b3ca"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/english-world/src/writing/journal/journalApi.ts",
+          "sha256": "8f3f33fd08425b9a3bfa2e412d9c947c76070a92549a15c7adfed4288fe3140c"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/english-world/src/writing/journal/journalEditor.css",
+          "sha256": "96b7c7eecd0270999add61b3a7706e2a061523a8e3002fbb06670fee47e9f756"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/english-world/src/writing/journal/journalHints.ts",
+          "sha256": "5a148023b169c4ce7ac725b717848336ae20e34c2b9262b7c115991a7f9a9459"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/english-world/src/writing/journal/journalProofread.css",
+          "sha256": "81e936f0aab0580cec9da872404185753aa4ce3effe0ae434b1213586c03d9ae"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/english-world/src/writing/journal/journalSuggestions.css",
+          "sha256": "cd0ab38d4e71dd3ef19ab9c2112c9eb7779484cc7d5f28a6c5e00a920aeab019"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/english-world/src/writing/journal/journalVersions.ts",
+          "sha256": "729df5425554276e1cfa19a5319df95136913f5241362ee18c5858677b626e20"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/english-world/src/writing/journal/mobileJournalRoute.ts",
+          "sha256": "dd0f7d8718719d12a12be10809abb49cab5e4bf9589dcfca2fee51d2492ebafb"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/english-world/src/writing/journal/proofreadText.ts",
+          "sha256": "10c740ead1c7140673870abe63d4be17c0560a2070aa9e4116d3576a16aeca9c"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/english-world/src/writing/journal/useJournal.ts",
+          "sha256": "65f17fb4e05fa7b977e300eb15667ec27eb715ec31f80921a24ac4bbbe2e6969"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/freewing-ios/Freewing.xcodeproj/project.pbxproj",
+          "sha256": "afbdf7e0770e246f5d437f5932d43e55c5f9eed922c68fac67080fd9c2978a78"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/freewing-ios/Freewing/App/JournalData.swift",
+          "sha256": "3f632c5023017c698fe02265f20ab60a020cebb562dcb3710ccf3328b4e2b92f"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/freewing-ios/Freewing/App/JournalEditor.swift",
+          "sha256": "b68874fbe0000de1b3de89c3fe99cc734fb20dfafcb6d23d5a18b08e2780e851"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/freewing-ios/Freewing/App/JournalPage.swift",
+          "sha256": "0cc69346343de668f7a1cf52e9db65b0c9fac9f0696f4d5374032b64492be1bf"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/freewing-ios/Freewing/App/JournalProof.swift",
+          "sha256": "ef21c8f4ae3ca0ad2409b8c180c9daa7167aec6c3fb21aa2669f547e4c936253"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/freewing-ios/Freewing/App/JournalProofSheet.swift",
+          "sha256": "485a99bef4407312525526a77e90fd0b49852a0f66ab9e8f5d8d27cae3b0fc54"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/freewing-ios/Freewing/Core/Transport.swift",
+          "sha256": "100503cde94afbc1d3fbe20ee9da08ecfe901c12706859ea1cf47d8453e526ef"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/freewing-ios/Tests/JournalTests.swift",
+          "sha256": "730aefcb4744909d519b74237bbcd5d528230aa9fcdc6121c798799e3d22d97c"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/freewing-ios/UITests/FreewingUITests.swift",
+          "sha256": "7c4e3aa13402c621ae82677fc933386b9cf219271aefe6fcc34c8e5b14b3e71d"
+        },
+        {
+          "repository": "react-font",
+          "path": "apps/freewing-ios/scripts/fixture.mjs",
+          "sha256": "ae48f91d2399a9145973c506f6f72a0abf9e8c18606538dd1d0fd3d51c28c57d"
+        }
+      ]
+    },
+    "backend": {
+      "commit": "75bbd9550ec1daa900e1e7914fe208b89676c9b0",
+      "branch": "mvp1.0",
+      "dirty": true,
+      "diffHash": "93cff316082966ec74e0ad15c1c9b1ef324cf977b0671254612acfdc43758160",
+      "files": [
+        {
+          "repository": "nestjs",
+          "path": "src/common/filters/all-exception.filter.ts",
+          "sha256": "0a3bdf2c0588b8eb8bb312ade526454074c066b38eb3cf30bf2fa4772b93da4f"
+        },
+        {
+          "repository": "nestjs",
+          "path": "src/interface/ai-services/ai-services.service.ts",
+          "sha256": "c57023b338c94321437d9a7824c6ab88423ed3b8ba581d6c4d34a1fef32ed197"
+        },
+        {
+          "repository": "nestjs",
+          "path": "src/interface/writing/journal/journal-suggestions.controller.ts",
+          "sha256": "8a6cab10fb3dc184bd330d652a8c09c4ba25c34ff29b91e23f8d26a94a6db85e"
+        },
+        {
+          "repository": "nestjs",
+          "path": "src/interface/writing/journal/journal.assets.ts",
+          "sha256": "bc9fb7e8b95d8408940db3699917602e0f30c59307b7c4a826e27378aa91dc07"
+        },
+        {
+          "repository": "nestjs",
+          "path": "src/interface/writing/journal/journal.binding.ts",
+          "sha256": "597da375abd1d2f6262a7508781037fa1ab375080002ac255318ac76241447bb"
+        },
+        {
+          "repository": "nestjs",
+          "path": "src/interface/writing/journal/journal.controller.ts",
+          "sha256": "0ccf26e82701da2237c07fcff396cf8774f4cdb67e4ea0a514e6ef323addae83"
+        },
+        {
+          "repository": "nestjs",
+          "path": "src/interface/writing/journal/journal.dto.ts",
+          "sha256": "922e559ff75804d33d74dc2ecdfe6775a77debcb691d5c3c6d818b7083197696"
+        },
+        {
+          "repository": "nestjs",
+          "path": "src/interface/writing/journal/journal.file.ts",
+          "sha256": "a5d23d42eac68955feb8c2ce94407738a8d5c0b15735ea9b354af33ffcbf1063"
+        },
+        {
+          "repository": "nestjs",
+          "path": "src/interface/writing/journal/journal.format.ts",
+          "sha256": "140560039662e840f1144d87c0bfc1252559ab8c88ccbc80781b5127513d3917"
+        },
+        {
+          "repository": "nestjs",
+          "path": "src/interface/writing/journal/journal.module.ts",
+          "sha256": "f974fc881f625f094b9e3933792dfa2e124a260fdebb9ff20183251a0edee824"
+        },
+        {
+          "repository": "nestjs",
+          "path": "src/interface/writing/journal/journal.proofreading.spec.ts",
+          "sha256": "a8a846e46c8efacad95e2a64058e6b8ee037d25a15db7ba56f3f9d6d2153a6fb"
+        },
+        {
+          "repository": "nestjs",
+          "path": "src/interface/writing/journal/journal.proofreading.ts",
+          "sha256": "e3e33f72e7a8232c99962f33a77a5e8f7a1afadc8346f18c280a86f8bd802819"
+        },
+        {
+          "repository": "nestjs",
+          "path": "src/interface/writing/journal/journal.rich.spec.ts",
+          "sha256": "822f3dd7ad7083345f7b92111543f99fd3bbbef06ae06d4224dfdc2ec3cd19eb"
+        },
+        {
+          "repository": "nestjs",
+          "path": "src/interface/writing/journal/journal.service.spec.ts",
+          "sha256": "99d25968815b93af16eae4762071d71534ea5f573f5c0af926824a211b52e0da"
+        },
+        {
+          "repository": "nestjs",
+          "path": "src/interface/writing/journal/journal.service.ts",
+          "sha256": "6a9a95ce0243eb2e9d0d970e036ee549e97c645e077e9f6a016168348e120bfd"
+        },
+        {
+          "repository": "nestjs",
+          "path": "src/interface/writing/journal/journal.suggestions.spec.ts",
+          "sha256": "45dc786a8b939f81767a7b0776830a69b9dba9738694d581ad595c374db2da2e"
+        },
+        {
+          "repository": "nestjs",
+          "path": "src/interface/writing/journal/journal.suggestions.ts",
+          "sha256": "316461166c1d6f7195bda6cebe7f4843b40010d5cd79c2169fede2348fde0e3b"
+        },
+        {
+          "repository": "nestjs",
+          "path": "test/integration/harness.ts",
+          "sha256": "e0e073288de70e4a9df073de1e87296911994735b3606e9749da55eb93f6327d"
+        }
+      ]
+    }
+  },
+  "sources": [
+    {
+      "repository": "react-font",
+      "path": "docs/prd/writing/features/daily-journal/prd.md",
+      "sha256": "fa53d006002526a2a6d1e45ed880de59a619275ce4b5b28aa5481172ad067057"
+    },
+    {
+      "repository": "react-font",
+      "path": "docs/prd/writing/features/daily-journal/.decision-log.md",
+      "sha256": "2d932220270f78dd16c19829b528a9866bfd0698973fd1ecd2d0d3e012d2f9f4"
+    },
+    {
+      "repository": "react-font",
+      "path": "docs/prd/writing/prd.md",
+      "sha256": "0ad9ee535a2b5d99afe838c991e28e4b21bb0451c86c6a486ac175f1ff4529d7"
+    },
+    {
+      "repository": "react-font",
+      "path": "docs/design/writing/daily-journal/proofreading/design.md",
+      "sha256": "f8c1e9ba6c8fa2e72f0581cec3ddd12c37571a50866acc594dc1a8cec7454363"
+    },
+    {
+      "repository": "react-font",
+      "path": "docs/design/writing/daily-journal/proofreading/index.html",
+      "sha256": "1d2773685033f83d9a256632db307d2a0f90c3c80ee20f28f12e39221732e0a3"
+    },
+    {
+      "repository": "react-font",
+      "path": "specs/016-journal-proofreading/spec.md",
+      "sha256": "8cde182f72dfe0532b957fa16749b7bf1ed2ac51569606308394fdc5587e4215"
+    },
+    {
+      "repository": "react-font",
+      "path": "specs/016-journal-proofreading/plan.md",
+      "sha256": "2c958d90d21041aec995a273e60b3b7123705126a2bcb297cd570fcf34bc9f11"
+    },
+    {
+      "repository": "react-font",
+      "path": "specs/016-journal-proofreading/tasks.md",
+      "sha256": "a1067356b7673e5c218610a17eb40718b13f54a18434a47b95a9e41e6b8ead0c"
+    },
+    {
+      "repository": "react-font",
+      "path": "specs/016-journal-proofreading/review.md",
+      "sha256": "f8f2a7101609ad65b206b136d75a269493707ee9ef20306cbc31b65be62c4516"
+    },
+    {
+      "repository": "react-font",
+      "path": "specs/016-journal-proofreading/checklists/requirements.md",
+      "sha256": "08444ac4fd608a04c51757cdfd0f73917dab4abbe49a10279c9790ca77f6928a"
+    },
+    {
+      "repository": "react-font",
+      "path": "docs/testing/cases/writing/daily-journal.json",
+      "sha256": "d48d05cadbaa4f0d2b2a10689e3ec956a050bede5160efa65b57cf3084823913"
+    }
+  ],
+  "mappings": [
+    {
+      "caseId": "writing/daily-journal/CASE-26",
+      "requirementIds": [
+        "writing/daily-journal/FR-06",
+        "writing/daily-journal/FR-10",
+        "writing/daily-journal/FR-18",
+        "writing/daily-journal/FR-19",
+        "writing/daily-journal/AC-15",
+        "writing/daily-journal/AC-16"
+      ],
+      "designState": "重复句只检查第二句，保护标题、图片、图注与加粗",
+      "scenarioIds": [
+        "US1",
+        "US2"
+      ],
+      "status": "ready",
+      "bindings": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > checks only the confirmed duplicate sentence and preserves its marks and image"
+        }
+      ],
+      "verification": "受控环境 Cypress，模型替身"
+    },
+    {
+      "caseId": "writing/daily-journal/CASE-27",
+      "requirementIds": [
+        "writing/daily-journal/FR-06",
+        "writing/daily-journal/FR-17",
+        "writing/daily-journal/FR-18",
+        "writing/daily-journal/FR-19",
+        "writing/daily-journal/AC-14",
+        "writing/daily-journal/AC-15"
+      ],
+      "designState": "整篇预览、逐条采纳、撤销、忽略与重新选择范围",
+      "scenarioIds": [
+        "US1",
+        "US2"
+      ],
+      "status": "ready",
+      "bindings": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > checks an explicitly previewed body once and remaps each correction after undo"
+        }
+      ],
+      "verification": "受控环境 Cypress，模型替身"
+    },
+    {
+      "caseId": "writing/daily-journal/CASE-28",
+      "requirementIds": [
+        "writing/daily-journal/FR-16",
+        "writing/daily-journal/FR-18",
+        "writing/daily-journal/FR-19",
+        "writing/daily-journal/FR-20",
+        "writing/daily-journal/AC-15",
+        "writing/daily-journal/AC-16"
+      ],
+      "designState": "手机工具内检查全文并返回电脑续写",
+      "scenarioIds": [
+        "US1",
+        "US2",
+        "US3"
+      ],
+      "status": "ready",
+      "bindings": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > reviews a full entry from mobile tools and syncs just the accepted change"
+        }
+      ],
+      "verification": "受控环境 Cypress，模型替身"
+    },
+    {
+      "caseId": "writing/daily-journal/CASE-29",
+      "requirementIds": [
+        "writing/daily-journal/FR-18",
+        "writing/daily-journal/FR-20",
+        "writing/daily-journal/AC-16"
+      ],
+      "designState": "平板区分服务失败和无明显问题，重试前再次确认",
+      "scenarioIds": [
+        "US1",
+        "US3"
+      ],
+      "status": "ready",
+      "bindings": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > distinguishes failed and empty checks and requires new consent on tablet"
+        }
+      ],
+      "verification": "受控环境 Cypress，模型替身"
+    },
+    {
+      "caseId": "writing/daily-journal/CASE-30",
+      "requirementIds": [
+        "writing/daily-journal/FR-19",
+        "writing/daily-journal/FR-20",
+        "writing/daily-journal/AC-16"
+      ],
+      "designState": "部分结果提示与在途取消后的迟到响应",
+      "scenarioIds": [
+        "US1",
+        "US3"
+      ],
+      "status": "ready",
+      "bindings": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > labels partial checks and discards a real response cancelled before delivery"
+        }
+      ],
+      "verification": "受控环境 Cypress，模型替身"
+    },
+    {
+      "caseId": "writing/daily-journal/CASE-31",
+      "requirementIds": [
+        "writing/daily-journal/FR-07",
+        "writing/daily-journal/FR-18",
+        "writing/daily-journal/FR-20",
+        "writing/daily-journal/AC-15"
+      ],
+      "designState": "检查接口拒绝多余字段、异常范围、越限与错误账号",
+      "scenarioIds": [
+        "US1",
+        "US3"
+      ],
+      "status": "ready",
+      "bindings": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > rejects unconfirmed scope, metadata, oversized input and wrong owners before proofreading"
+        }
+      ],
+      "verification": "受控环境 Cypress，模型替身"
+    },
+    {
+      "caseId": "writing/daily-journal/CASE-32",
+      "requirementIds": [
+        "writing/daily-journal/FR-17",
+        "writing/daily-journal/AC-14"
+      ],
+      "designState": "真实语法和表达判断质量",
+      "scenarioIds": [
+        "US2"
+      ],
+      "status": "draft",
+      "bindings": [],
+      "verification": "待验，未计入已自动化覆盖"
+    },
+    {
+      "caseId": "writing/daily-journal/CASE-33",
+      "requirementIds": [
+        "writing/daily-journal/FR-18",
+        "writing/daily-journal/FR-19",
+        "writing/daily-journal/FR-20",
+        "writing/daily-journal/AC-16"
+      ],
+      "designState": "越限、无损替换、身份变化与完整隐私复核",
+      "scenarioIds": [
+        "US1",
+        "US2",
+        "US3"
+      ],
+      "status": "draft",
+      "bindings": [],
+      "verification": "待验，未计入已自动化覆盖"
+    },
+    {
+      "caseId": "writing/daily-journal/CASE-34",
+      "requirementIds": [
+        "writing/daily-journal/FR-16",
+        "writing/daily-journal/FR-20",
+        "writing/daily-journal/AC-16"
+      ],
+      "designState": "原生和实机小屏检查",
+      "scenarioIds": [
+        "US1",
+        "US2",
+        "US3"
+      ],
+      "status": "draft",
+      "bindings": [],
+      "verification": "待验，未计入已自动化覆盖"
+    },
+    {
+      "caseId": "writing/daily-journal/CASE-35",
+      "requirementIds": [
+        "writing/daily-journal/FR-18",
+        "writing/daily-journal/AC-15"
+      ],
+      "designState": "超限本句与全文在预览时拦截",
+      "scenarioIds": [
+        "US1"
+      ],
+      "status": "ready",
+      "bindings": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > blocks oversized previews without trimming or splitting the journal into requests"
+        }
+      ],
+      "verification": "受控环境 Cypress，模型替身"
+    }
+  ],
+  "deliveryRef": "docs/delivery/2027-01-01-journal-proofreading/delivery.json"
+}

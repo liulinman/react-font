@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "featureId": "writing/daily-journal",
-  "sourceHash": "91c50a18cdfa05e12b04212b050f30b8b6b40c5df8047a126856a66d4ef8f5cd",
+  "sourceHash": "7e69851ce9bbf77a11b3df26ca77273ffe9861bf63803f25fa1569363d815787",
   "cases": [
     {
       "id": "writing/daily-journal/CASE-01",
@@ -335,7 +335,9 @@
       "status": "ready",
       "requirementIds": [
         "writing/daily-journal/FR-16",
-        "writing/daily-journal/AC-13"
+        "writing/daily-journal/AC-13",
+        "writing/daily-journal/FR-20",
+        "writing/daily-journal/AC-16"
       ],
       "preconditions": [
         "每例重建隔离测试库，登录个人合成账号。使用实际前端、NestJS、受保护的临时数据库和回环供应商替身。"
@@ -345,7 +347,7 @@
         "从 390×844 工具页打开日记，检查只读、建议和删除状态，返回工具，比较快照并在电脑重开。"
       ],
       "expectedResults": [
-        "出现仅供查看提示，正文不可编辑、建议禁用、无删除入口。手机没有 PUT，版本、格式、正文、附件均未改变，回到电脑仍可见强调和文件。"
+        "出现仅供查看提示，正文不可编辑，AI 用词与 AI 检查禁用，无删除入口。手机没有 PUT，版本、格式、正文、附件均未改变，回到电脑仍可见强调和文件。"
       ],
       "cleanup": "重置隔离数据库，结束时销毁临时库，示例不得包含真实日记。",
       "bindings": [
@@ -421,6 +423,284 @@
       "cleanup": "重置隔离数据库，结束时销毁临时库，示例不得包含真实日记。",
       "bindings": [],
       "reviewNote": "单元和网络边界另有验证，浏览器端全链路延迟、日志和落库审计仍缺。"
+    },
+    {
+      "id": "writing/daily-journal/CASE-26",
+      "title": "重复句只检查第二句，保护标题、图片、图注与加粗",
+      "status": "ready",
+      "requirementIds": [
+        "writing/daily-journal/FR-06",
+        "writing/daily-journal/FR-10",
+        "writing/daily-journal/FR-18",
+        "writing/daily-journal/FR-19",
+        "writing/daily-journal/AC-15",
+        "writing/daily-journal/AC-16"
+      ],
+      "preconditions": [
+        "每例重建隔离测试库，登录个人合成账号。使用实际前端、NestJS、受保护的临时数据库和回环供应商替身。"
+      ],
+      "steps": [
+        "电脑写 Private title 和两段 We stoped on the bridge.，再加 No issues here.。插入合成图片 walk.png 并填写 Private caption，加粗第二段的 stoped，保存刷新。",
+        "选第二处 stoped 打开检查，切到整篇后取消。再次从第二处打开，只发送本句。采纳拼写建议，预览下一句后取消并重开日记。"
+      ],
+      "expectedResults": [
+        "首次只预览光标所在句并说明保留风险。整篇预览不含标题、图注和文件名。写入、读取、取消后浏览器两条 AI 接口和服务端调用均为零。",
+        "唯一 POST 带当前账号校验，请求体只有 sentence 范围及单句文字，响应禁止缓存。下一句预览不发请求，服务端累计一次。",
+        "第一段仍为 stoped，第二段为加粗的 stopped，标题、图注及图片保存后仍可见。"
+      ],
+      "cleanup": "重置隔离数据库，结束时销毁临时库，示例不得包含真实日记。",
+      "bindings": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > checks only the confirmed duplicate sentence and preserves its marks and image"
+        }
+      ],
+      "reviewNote": "检查实际日记与图片存储。合成供应商仅接收纯文本。"
+    },
+    {
+      "id": "writing/daily-journal/CASE-27",
+      "title": "整篇预览、逐条采纳、撤销、忽略与重新选择范围",
+      "status": "ready",
+      "requirementIds": [
+        "writing/daily-journal/FR-06",
+        "writing/daily-journal/FR-17",
+        "writing/daily-journal/FR-18",
+        "writing/daily-journal/FR-19",
+        "writing/daily-journal/AC-14",
+        "writing/daily-journal/AC-15"
+      ],
+      "preconditions": [
+        "每例重建隔离测试库，登录个人合成账号。使用实际前端、NestJS、受保护的临时数据库和回环供应商替身。"
+      ],
+      "steps": [
+        "电脑新增标题与小标题，正文依次为 Yesterday,I go for a walk.、空段、We stoped on the bridge.、We returned back home.。在末段打开检查，再主动选择整篇。",
+        "确认整篇后核对四条偏移、类型和中文理由。前后切换，先采纳逗号空格，再采纳过去时，撤销该次并重新采纳，采纳拼写，忽略表达建议。保存重开后再次预览末句。"
+      ],
+      "expectedResults": [
+        "默认仅预览末句，切范围不发请求。整篇预览与确认 POST 严格一致，范围为 body，段间保留换行和空段，无标题及小标题。用词请求为零，AI 供应商累计一次。",
+        "导航不修改原文，单条预览只显示当前修改。加空格后仍能定位 go，撤销 went 不回退空格，重做该修改后 stoped 能单独更正。可选表达标出可以保留，忽略后仍为 returned back。",
+        "重开后正文、空段和小标题保留，再次检查恢复当前句。"
+      ],
+      "cleanup": "重置隔离数据库，结束时销毁临时库，示例不得包含真实日记。",
+      "bindings": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > checks an explicitly previewed body once and remaps each correction after undo"
+        }
+      ],
+      "reviewNote": "供应商替身固定返回四种建议，检查前端重定位与实际保存，不评判真实模型。"
+    },
+    {
+      "id": "writing/daily-journal/CASE-28",
+      "title": "手机工具内检查全文并返回电脑续写",
+      "status": "ready",
+      "requirementIds": [
+        "writing/daily-journal/FR-16",
+        "writing/daily-journal/FR-18",
+        "writing/daily-journal/FR-19",
+        "writing/daily-journal/FR-20",
+        "writing/daily-journal/AC-15",
+        "writing/daily-journal/AC-16"
+      ],
+      "preconditions": [
+        "每例重建隔离测试库，登录个人合成账号。使用实际前端、NestJS、受保护的临时数据库和回环供应商替身。"
+      ],
+      "steps": [
+        "预置当天两段 We stoped on the bridge. 和 We returned back home. 及标题。390×844 手机网页从工具进入，点第一句后打开检查并选择全文，在 320×568 核对提示，再回 390×844 发送。",
+        "仅采纳拼写，忽略表达建议。关闭面板后返回工具，在电脑重新打开并读取实际日记接口。"
+      ],
+      "expectedResults": [
+        "手机预览说明可能保留内容，发送按钮可见，无整页横向溢出。确认前零次调用，确认后一个 body 纯文字请求和一次模型调用，无用词请求。",
+        "手机能查看拼写修改，电脑和接口看到 stopped、原有 returned back 和标题。"
+      ],
+      "cleanup": "重置隔离数据库，结束时销毁临时库，示例不得包含真实日记。",
+      "bindings": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > reviews a full entry from mobile tools and syncs just the accepted change"
+        }
+      ],
+      "reviewNote": "手机网页浏览器视口验证，未涵盖真机键盘和系统返回。"
+    },
+    {
+      "id": "writing/daily-journal/CASE-29",
+      "title": "平板区分服务失败和无明显问题，重试前再次确认",
+      "status": "ready",
+      "requirementIds": [
+        "writing/daily-journal/FR-18",
+        "writing/daily-journal/FR-20",
+        "writing/daily-journal/AC-16"
+      ],
+      "preconditions": [
+        "每例重建隔离测试库，登录个人合成账号。使用实际前端、NestJS、受保护的临时数据库和回环供应商替身。"
+      ],
+      "steps": [
+        "820×1180 输入 Provider unavailable.，选择单句，发送后检查错误回执，点重新预览并取消。",
+        "另起一段追加 No issues here.，从第一句选择整篇正文并确认。失败时点重新预览，核对默认范围，取消后只检查第二句。"
+      ],
+      "expectedResults": [
+        "单句含全部正文时给出额外提醒。首个请求收到 503，响应不回显输入。重试先预览，取消后原文完整且只有一次模型调用。",
+        "整篇失败时不回显两段，重新预览恢复第一句，不自动重发。第二句单独检查返回 200 和空结果，无采纳入口，两段原文不变。合计三次主动确认和三次模型调用，无用词调用。"
+      ],
+      "cleanup": "重置隔离数据库，结束时销毁临时库，示例不得包含真实日记。",
+      "bindings": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > distinguishes failed and empty checks and requires new consent on tablet"
+        }
+      ],
+      "reviewNote": "使用本机供应商的真实错误和空结果路径，无 Cypress 假响应。"
+    },
+    {
+      "id": "writing/daily-journal/CASE-30",
+      "title": "部分结果提示与在途取消后的迟到响应",
+      "status": "ready",
+      "requirementIds": [
+        "writing/daily-journal/FR-19",
+        "writing/daily-journal/FR-20",
+        "writing/daily-journal/AC-16"
+      ],
+      "preconditions": [
+        "每例重建隔离测试库，登录个人合成账号。使用实际前端、NestJS、受保护的临时数据库和回环供应商替身。"
+      ],
+      "steps": [
+        "预置 We stoped here. 与 We stoped on the bridge.。确认第一句，看到部分结果后忽略。对第二句确认，暂缓实际服务响应，等待用户取消后再放行，切到前一天并回到今天。"
+      ],
+      "expectedResults": [
+        "第一句标明仅有部分结果并给出拼写建议。取消后面板关闭，前一天无旧内容。今天仍为两句原文，接口与页面一致。两次确认共两次模型调用。"
+      ],
+      "cleanup": "重置隔离数据库，结束时销毁临时库，示例不得包含真实日记。",
+      "bindings": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > labels partial checks and discards a real response cancelled before delivery"
+        }
+      ],
+      "reviewNote": "仅用网络拦截控制回执交付时点。此例取消后才换日，未涵盖直接换号。"
+    },
+    {
+      "id": "writing/daily-journal/CASE-31",
+      "title": "检查接口拒绝多余字段、异常范围、越限与错误账号",
+      "status": "ready",
+      "requirementIds": [
+        "writing/daily-journal/FR-07",
+        "writing/daily-journal/FR-18",
+        "writing/daily-journal/FR-20",
+        "writing/daily-journal/AC-15"
+      ],
+      "preconditions": [
+        "每例重建隔离测试库，登录个人合成账号。使用实际前端、NestJS、受保护的临时数据库和回环供应商替身。"
+      ],
+      "steps": [
+        "从本人日记 GET 请求取得账号校验头。对检查接口分别提交缺失范围、未知范围、附标题或日期或图注附件、纯空白、本句含两句、401 字符本句与 20001 字符全文。再改用 journal/0 或 XMLHttpRequest 头提交合法正文。"
+      ],
+      "expectedResults": [
+        "前九种请求返回 400，两种错误身份头均返回 401。响应不含合成正文和额外私密字段的值，无模型调用，无新增日记。"
+      ],
+      "cleanup": "重置隔离数据库，结束时销毁临时库，示例不得包含真实日记。",
+      "bindings": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > rejects unconfirmed scope, metadata, oversized input and wrong owners before proofreading"
+        }
+      ],
+      "reviewNote": "直连隔离 NestJS 并读取服务端计数。"
+    },
+    {
+      "id": "writing/daily-journal/CASE-32",
+      "title": "真实语法和表达判断质量",
+      "status": "draft",
+      "requirementIds": [
+        "writing/daily-journal/FR-17",
+        "writing/daily-journal/AC-14"
+      ],
+      "preconditions": [
+        "仅使用隔离环境合成日记和授权设备。外部模型单独评估，不调用个人日记。"
+      ],
+      "steps": [
+        "另获测试授权后，仅用合成的 Yesterday I go to the park.、主谓不一致、拼写、大小写、中英文混写和刻意保留的口语逐项比对。"
+      ],
+      "expectedResults": [
+        "能区分明确错误和可选修改。中文理由与时态和上下文一致，内容和语气保持，无评分和整篇重写。"
+      ],
+      "cleanup": "重置隔离数据库，结束时销毁临时库，示例不得包含真实日记。",
+      "bindings": [],
+      "reviewNote": "此项需要真实供应商和人工判断。集成替身不能作为语义质量证据。"
+    },
+    {
+      "id": "writing/daily-journal/CASE-33",
+      "title": "越限、无损替换、身份变化与完整隐私复核",
+      "status": "draft",
+      "requirementIds": [
+        "writing/daily-journal/FR-18",
+        "writing/daily-journal/FR-19",
+        "writing/daily-journal/FR-20",
+        "writing/daily-journal/AC-16"
+      ],
+      "preconditions": [
+        "仅使用隔离环境合成日记和授权设备。外部模型单独评估，不调用个人日记。"
+      ],
+      "steps": [
+        "在空白、跨段、过长和混合标记的日记上检查范围。重复词、重叠区间和超长响应均验证能否无损替换。",
+        "延迟回执，分别在正文手动编辑、切日、换号、失效、冲突、离开时释放。核对实际日志、存储、分析和学习历史。"
+      ],
+      "expectedResults": [
+        "不能判断或越限时先说明原因，不猜测、不截断、不拆分发送。不能无损替换时不套用。每种失效操作均阻止旧内容泄露、重现或写回。",
+        "未采纳建议和检查内容不额外落库或进入日志及分析。"
+      ],
+      "cleanup": "重置隔离数据库，结束时销毁临时库，示例不得包含真实日记。",
+      "bindings": [],
+      "reviewNote": "单元及接口行为另验。仍需浏览器完整竞态与服务侧日志、存储审计。"
+    },
+    {
+      "id": "writing/daily-journal/CASE-34",
+      "title": "原生和实机小屏检查",
+      "status": "draft",
+      "requirementIds": [
+        "writing/daily-journal/FR-16",
+        "writing/daily-journal/FR-20",
+        "writing/daily-journal/AC-16"
+      ],
+      "preconditions": [
+        "仅使用隔离环境合成日记和授权设备。外部模型单独评估，不调用个人日记。"
+      ],
+      "steps": [
+        "使用隔离账号，在 iPhone App、移动 Safari 和 iPad 上打开普通段落与图文稿，开合键盘，选本句或全文并检查，逐处处理与撤销，再系统返回。"
+      ],
+      "expectedResults": [
+        "小屏可读发送范围及每条理由，先关面板再离开。纯文本可正常同步，手机图文稿无法降级保存，iPad 可继续编辑。"
+      ],
+      "cleanup": "重置隔离数据库，结束时销毁临时库，示例不得包含真实日记。",
+      "bindings": [],
+      "reviewNote": "Cypress 的视口测试不代表系统键盘和实际设备验收。"
+    },
+    {
+      "id": "writing/daily-journal/CASE-35",
+      "title": "超限本句与全文在预览时拦截",
+      "status": "ready",
+      "requirementIds": [
+        "writing/daily-journal/FR-18",
+        "writing/daily-journal/AC-15"
+      ],
+      "preconditions": [
+        "每例重建隔离测试库，登录个人合成账号。使用实际前端、NestJS、受保护的临时数据库和回环供应商替身。"
+      ],
+      "steps": [
+        "电脑打开含 401 个 a、一个换行、19598 个 b 的正文。光标放到第一段，打开本句检查，再切换至整篇正文。",
+        "取消后向首段加一个字符，重看整篇预览，取消后撤销录入。"
+      ],
+      "expectedResults": [
+        "401 字符本句提示超限，发送本句禁用。20000 字符整篇逐字符预览一致。20001 字符整篇提示超限，正文发送按钮禁用，未显示被截断的预览。",
+        "输入、切换及取消期间检查和用词请求数均为零，实际供应商调用计数为零。"
+      ],
+      "cleanup": "重置隔离数据库，结束时销毁临时库，示例不得包含真实日记。",
+      "bindings": [
+        {
+          "suite": "web-writing",
+          "title": "Web writing > blocks oversized previews without trimming or splitting the journal into requests"
+        }
+      ],
+      "reviewNote": "使用真实接口准备边界长度的合成旧文，仅检查是否可以预览，未经确认不提交模型。"
     }
   ]
 }

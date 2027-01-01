@@ -488,7 +488,7 @@ export function useJournal(
   // Use the existing blocker; React Router allows only one per router.
   const suggestion = useCallback(
     () => mobile && document.querySelector<HTMLDialogElement>(
-      "dialog[data-journal-suggestion][open]",
+      "dialog[data-journal-suggestion][open], dialog[data-journal-proofread][open]",
     ),
     [mobile],
   );
