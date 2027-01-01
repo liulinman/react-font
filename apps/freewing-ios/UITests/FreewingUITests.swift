@@ -35,6 +35,99 @@ final class FreewingUITests: XCTestCase {
         }
         XCTAssertTrue(element("home.messages").waitForExistence(timeout:7))
     }
+    private func journalStatus(reset: Bool = false, readOnly: Bool = false, leadingWord: Bool = false) async throws -> [String: Int] {
+        var request = URLRequest(url: URL(string: "http://127.0.0.1:48197/__test/journal" + (readOnly ? "?readonly" : leadingWord ? "?leadingWord" : ""))!)
+        if reset { request.httpMethod = "POST" }
+        let (data, _) = try await URLSession.shared.data(for: request)
+        let response = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        return try XCTUnwrap(response["data"] as? [String: Int])
+    }
+
+    func testJournalConsentReplaceUndoAndReopen() async throws {
+        _ = try await journalStatus(reset: true)
+        launch()
+        press(app.tabBars.buttons["工具"])
+        press(element("tools.journal"))
+        let editor = element("journal.body")
+        XCTAssertTrue(editor.waitForExistence(timeout: 6))
+        let before = "We followed a 曲折 road. We arrived at noon."
+        let after = "We followed a winding road. We arrived at noon."
+        XCTAssertEqual(editor.value as? String, before)
+        press(element("journal.preview"))
+        XCTAssertTrue(element("journal.request").waitForExistence(timeout: 4))
+        capture("journal-preview")
+        press(element("journal.close"))
+        let status = try await journalStatus()
+        XCTAssertEqual(status["requests"], 0)
+        XCTAssertEqual(status["version"], 1)
+        press(element("journal.preview"))
+        press(element("journal.request"))
+        XCTAssertTrue(element("journal.choice.0").waitForExistence(timeout: 6))
+        capture("journal-suggestions")
+        press(element("journal.choice.0"))
+        let applied = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", after), object: editor)
+        await fulfillment(of: [applied], timeout: 5)
+        press(element("journal.undo"))
+        XCTAssertEqual(editor.value as? String, before)
+        press(element("journal.redo"))
+        XCTAssertEqual(editor.value as? String, after)
+        press(element("journal.back"))
+        press(element("tools.journal"))
+        XCTAssertTrue(editor.waitForExistence(timeout: 6))
+        XCTAssertEqual(editor.value as? String, after)
+        let end = try await journalStatus()
+        XCTAssertEqual(end["requests"], 1)
+        XCTAssertGreaterThan(end["version"] ?? 0, 1)
+        capture("journal-reopened")
+    }
+
+    func testJournalTapChineseAndTypingNeverAutoSend() async throws {
+        _ = try await journalStatus(reset: true, leadingWord: true)
+        launch()
+        press(app.tabBars.buttons["工具"])
+        press(element("tools.journal"))
+        let editor = element("journal.body")
+        XCTAssertTrue(editor.waitForExistence(timeout: 6))
+        // The first letter in this fixture sits inside a 20 pt text inset.
+        editor.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 28, dy: 22)).tap()
+        guard element("journal.request").waitForExistence(timeout: 4) else {
+            XCTFail("点按中文标记后未打开句子预览")
+            return
+        }
+        XCTAssertTrue(app.staticTexts["这篇日记只有一句，发送范围包括全部正文。"].exists)
+        press(element("journal.close"))
+        press(editor)
+        editor.typeText(" I arrived at dusk.")
+        let edited = try XCTUnwrap(editor.value as? String)
+        XCTAssertTrue(edited.contains("arrived at dusk"))
+        var status = try await journalStatus()
+        for _ in 0..<10 where status["version"] == 1 {
+            try await Task.sleep(for: .milliseconds(400))
+            status = try await journalStatus()
+        }
+        XCTAssertEqual(status["requests"], 0)
+        XCTAssertGreaterThan(status["version"] ?? 0, 1)
+        press(element("journal.back"))
+        press(element("tools.journal"))
+        XCTAssertTrue(editor.waitForExistence(timeout: 6))
+        XCTAssertEqual(editor.value as? String, edited)
+    }
+
+    func testJournalPreservesDesktopFormatting() async throws {
+        _ = try await journalStatus(reset: true, readOnly: true)
+        launch()
+        press(app.tabBars.buttons["工具"])
+        press(element("tools.journal"))
+        XCTAssertTrue(element("journal.readonly").waitForExistence(timeout: 6))
+        XCTAssertFalse(element("journal.body").exists)
+        XCTAssertFalse(element("journal.save").exists)
+        XCTAssertFalse(element("journal.preview").exists)
+        press(element("journal.back"))
+        let status = try await journalStatus()
+        XCTAssertEqual(status["requests"], 0)
+        XCTAssertEqual(status["version"], 1)
+    }
+
     private func setUpInbox(_ scene: String) async throws {
         let url = URL(string: "http://127.0.0.1:48197/__test/inbox?scene=" + scene)!
         var request = URLRequest(url: url)
@@ -300,7 +393,7 @@ final class FreewingUITests: XCTestCase {
         XCTAssertTrue(element("tools.listening").waitForExistence(timeout: 6))
         capture("tools")
         let ids = ["listening", "reading", "jobs", "lookup", "bulkImport", "review", "map",
-                   "scenes", "intensive", "notes", "books", "history", "overwrites"]
+                   "journal", "scenes", "intensive", "notes", "books", "history", "overwrites"]
         for id in ids {
             let button = element("tools." + id)
             if !button.exists { app.swipeUp() }

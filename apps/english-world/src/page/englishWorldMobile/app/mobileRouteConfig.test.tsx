@@ -1,3 +1,4 @@
+import "antd-mobile/es/global";
 import { matchRoutes, type RouteObject } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import {
@@ -21,6 +22,7 @@ const routeContracts: Record<MobileCapabilityId, RouteContract> = {
   "reading-practice": { url: "/mobile/reading-practices/42", path: "reading-practices/:id", params: { id: "42" } },
   "reading-practice-result": { url: "/mobile/reading-practices/42/result", path: "reading-practices/:id/result", params: { id: "42" } },
   "knowledge-notes": { url: "/mobile/tools/knowledge-notes/new", path: "tools/knowledge-notes/*", params: { "*": "new" } },
+  "daily-journal": { url: "/mobile/tools/journal", path: "tools/journal" },
   home: { url: "/mobile", index: true },
   review: { url: "/mobile/review", path: "review" },
   "learning-setup": { url: "/mobile/learn", path: "learn" },

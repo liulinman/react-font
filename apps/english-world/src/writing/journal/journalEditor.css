@@ -319,7 +319,7 @@
   opacity: 0.85;
 }
 .jr-root .jr-grid button[aria-pressed="true"]:enabled {
-  background: var(--ew-accent);
+  background: var(--jr-action);
   color: #fff;
   box-shadow: none;
 }

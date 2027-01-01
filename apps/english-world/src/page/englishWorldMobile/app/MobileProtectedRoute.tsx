@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
+import { isMobileJournal } from "@/writing/journal/mobileJournalRoute";
+import { SessionNotice } from "@/contexts/SessionNotice";
 import { useAuth } from "@/contexts/AuthContext";
 
 interface MobileProtectedRouteProps {
@@ -7,7 +9,7 @@ interface MobileProtectedRouteProps {
 }
 
 export function MobileProtectedRoute({ children }: MobileProtectedRouteProps) {
-  const { isAuthenticated, loading } = useAuth();
+  const { isAuthenticated, loading, accountLock, user } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -18,9 +20,17 @@ export function MobileProtectedRoute({ children }: MobileProtectedRouteProps) {
     );
   }
 
-  if (!isAuthenticated) {
+  // Keep an unsaved journal in memory while the owner reauthenticates.
+  // The journal itself unmounts its editor and suspends saving while locked.
+  const lockedJournal = !!accountLock && !!user && isMobileJournal(location.pathname);
+  if (!isAuthenticated && !lockedJournal) {
     return <Navigate replace state={{ from: location }} to="/login" />;
   }
 
-  return <>{children}</>;
+  return (
+    <>
+      {children}
+      {lockedJournal && <SessionNotice writing />}
+    </>
+  );
 }

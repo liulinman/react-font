@@ -19,6 +19,7 @@ import "prosemirror-view/style/prosemirror.css";
 import { useLayoutEffect, useState, useRef } from "react";
 import {
   BoldOutlined,
+  EditOutlined,
   PictureOutlined,
   PaperClipOutlined,
   CloseOutlined,
@@ -31,11 +32,18 @@ import {
   UndoOutlined,
   RedoOutlined,
 } from "@ant-design/icons";
-import { Schema } from "prosemirror-model";
+import { Fragment, Schema, Slice } from "prosemirror-model";
+import JournalSuggestions, { type HintSession } from "./JournalSuggestions";
+import {
+  matchesSnapshot,
+  replacePhrase,
+  targetAt,
+  wordHints,
+} from "./journalHints";
 import { schema as basic } from "prosemirror-schema-basic";
-import { EditorState, TextSelection } from "prosemirror-state";
+import { EditorState, Plugin, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
-import { history, undo, redo } from "prosemirror-history";
+import { closeHistory, history, undo, redo } from "prosemirror-history";
 import { keymap } from "prosemirror-keymap";
 import { toggleMark, setBlockType, baseKeymap } from "prosemirror-commands";
 import {
@@ -99,6 +107,32 @@ export function restore({ body, format }: Draft) {
       ),
   );
 }
+// Block native editing-menu formatting as well as keyboard shortcuts. A
+// phone must never turn a simple entry into a document it cannot reopen.
+const plainEditing = new Plugin({
+  props: {
+    handleDOMEvents: {
+      beforeinput(_view, event) {
+        if (
+          !/^(format|insert(?:OrderedList|UnorderedList))/.test(event.inputType)
+        )
+          return false;
+        event.preventDefault();
+        return true;
+      },
+    },
+  },
+  filterTransaction(tr) {
+    if (!tr.docChanged) return true;
+    let safe = true;
+    tr.doc.descendants((node) => {
+      if ((node.type !== nodes.paragraph && !node.isText) || node.marks.length)
+        safe = false;
+      return safe;
+    });
+    return safe;
+  },
+});
 const activeMark = (state: EditorState, type: MarkType) => {
   const { empty, $from, from, to } = state.selection;
   return empty
@@ -148,6 +182,7 @@ const tools = [
 const mod = /Mac|iPad|iPhone/.test(navigator.platform) ? "⌘" : "Ctrl+";
 
 type Props = {
+  mobile?: boolean;
   draft: Draft;
   saved: Draft;
   date: string;
@@ -172,6 +207,9 @@ export default function JournalEditor(props: Props) {
   const mount = useRef<HTMLDivElement>(null),
     view = useRef<EditorView | null>(null);
   const [state, update] = useState<EditorState | null>(null);
+  const [hint, setHint] = useState<HintSession | null>(null);
+  const [replaced, setReplaced] = useState<DocNode | null>(null);
+  const mobile = !!props.mobile;
   const latest = useRef(props);
   latest.current = props;
   const picture = useRef<HTMLInputElement>(null),
@@ -199,6 +237,34 @@ export default function JournalEditor(props: Props) {
     bound.current = next;
     for (const listener of ctx.listeners) listener();
   }, [props.saved, ctx]);
+  function openHint(v: EditorView, pos?: number) {
+    if (v.composing || !v.editable || latest.current.readOnly) return;
+    setReplaced(null);
+    if (
+      pos == null &&
+      !v.hasFocus() &&
+      v.state.selection.empty &&
+      v.state.selection.from === 1
+    ) {
+      const first = v.dom.querySelector<HTMLElement>("[data-jr-word]");
+      if (first) pos = Number(first.dataset.jrWord);
+    }
+    setHint({ snapshot: v.state, target: targetAt(v.state, pos) });
+  }
+  useLayoutEffect(() => {
+    if (
+      hint &&
+      (readOnly ||
+        !view.current ||
+        !matchesSnapshot(view.current, hint.snapshot))
+    )
+      setHint(null);
+  }, [hint, state, readOnly]);
+  useLayoutEffect(() => {
+    if (!replaced) return;
+    const timeout = setTimeout(() => setReplaced(null), 5000);
+    return () => clearTimeout(timeout);
+  }, [replaced]);
   function cancelUpload() {
     active.current?.controller.abort();
     active.current = null;
@@ -284,17 +350,52 @@ export default function JournalEditor(props: Props) {
     const instance = new EditorView(mount.current!, {
       state: EditorState.create({
         doc: restore(draft)!,
-        plugins: [history(), keymap(keys), keymap(baseKeymap)],
+        plugins: [
+          history(),
+          ...(mobile ? [plainEditing] : []),
+          wordHints(openHint),
+          keymap(
+            mobile
+              ? {
+                  "Mod-z": undo,
+                  "Shift-Mod-z": redo,
+                  "Mod-y": redo,
+                  "Mod-b": () => true,
+                  "Mod-i": () => true,
+                  "Mod-u": () => true,
+                  "Shift-Enter": baseKeymap.Enter,
+                }
+              : keys,
+          ),
+          keymap(baseKeymap),
+        ],
       }),
       nodeViews: { asset: mediaView(ctx) },
       editable: () => !ctx.readOnly(),
-      handlePaste(_, event) {
+      handlePaste(v, event) {
+        if (mobile) {
+          const text = event.clipboardData?.getData("text/plain");
+          if (text) {
+            const blocks = text
+              .split(/\r\n?|\n/)
+              .map((line) =>
+                nodes.paragraph.create(null, line ? schema.text(line) : null),
+              );
+            v.dispatch(
+              v.state.tr
+                .replaceSelection(new Slice(Fragment.fromArray(blocks), 1, 1))
+                .scrollIntoView(),
+            );
+          }
+          return true;
+        }
         const files = event.clipboardData?.files;
         if (!files?.length) return false;
         insert(files);
         return true;
       },
       handleDrop(v, event) {
+        if (mobile) return true;
         if (!event.dataTransfer?.files.length) return false;
         const position = v.posAtCoords({
           left: event.clientX,
@@ -315,6 +416,7 @@ export default function JournalEditor(props: Props) {
       dispatchTransaction(this: EditorView, tr) {
         if (tr.docChanged && ctx.readOnly()) return;
         const next = this.state.apply(tr);
+        if (tr.docChanged) setReplaced(null);
         if (active.current)
           active.current.pos = tr.mapping.map(active.current.pos, -1);
         this.updateState(next);
@@ -400,92 +502,111 @@ export default function JournalEditor(props: Props) {
   return (
     <>
       <div className="format-bar" role="group" aria-label="正文格式">
-        <label className="type-pick">
-          <select
-            aria-label="段落样式"
-            value={block}
-            disabled={readOnly || (!!state && !!listAt(state))}
-            onChange={(e) => run(setBlockType(nodes[e.target.value]))}
-          >
-            <option value="paragraph">正文</option>
-            <option value="heading">小标题</option>
-          </select>
-          <DownOutlined />
-        </label>
-        <i className="rule" />
-        {tools.map(([icon, label, name, shortcut]) =>
-          btn(
-            icon,
-            label,
-            toggleMark(marks[name]),
-            !!state && activeMark(state, marks[name]),
-            shortcut,
-            name,
-          ),
+        {!mobile && (
+          <>
+            <label className="type-pick">
+              <select
+                aria-label="段落样式"
+                value={block}
+                disabled={readOnly || (!!state && !!listAt(state))}
+                onChange={(e) => run(setBlockType(nodes[e.target.value]))}
+              >
+                <option value="paragraph">正文</option>
+                <option value="heading">小标题</option>
+              </select>
+              <DownOutlined />
+            </label>
+            <i className="rule" />
+            {tools.map(([icon, label, name, shortcut]) =>
+              btn(
+                icon,
+                label,
+                toggleMark(marks[name]),
+                !!state && activeMark(state, marks[name]),
+                shortcut,
+                name,
+              ),
+            )}
+            <i className="rule" />
+            {btn(
+              UnorderedListOutlined,
+              "项目列表",
+              listCommand(nodes.bullet_list),
+              state && listAt(state)?.type === nodes.bullet_list,
+              null,
+              "",
+              block === "heading",
+            )}
+            {btn(
+              OrderedListOutlined,
+              "编号列表",
+              listCommand(nodes.ordered_list),
+              state && listAt(state)?.type === nodes.ordered_list,
+              null,
+              "",
+              block === "heading",
+            )}
+            <i className="rule" />
+            <input
+              ref={picture}
+              type="file"
+              hidden
+              aria-label="选择图片"
+              accept={images}
+              onChange={(e) => {
+                insert(e.target.files);
+                e.target.value = "";
+              }}
+            />
+            <input
+              ref={fileButton}
+              type="file"
+              hidden
+              aria-label="选择附件"
+              accept={documents}
+              onChange={(e) => {
+                insert(e.target.files);
+                e.target.value = "";
+              }}
+            />
+            <button
+              type="button"
+              title="插入图片 · JPG / PNG / WebP，最多 10 MB"
+              aria-label="插入图片"
+              className="tool"
+              disabled={readOnly || !!upload?.name}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => picture.current?.click()}
+            >
+              <PictureOutlined />
+            </button>
+            <button
+              type="button"
+              title="添加附件 · PDF / TXT / MD / DOCX / XLSX / PPTX，最多 20 MB"
+              aria-label="添加附件"
+              className="tool"
+              disabled={readOnly || !!upload?.name}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => fileButton.current?.click()}
+            >
+              <PaperClipOutlined />
+            </button>
+            <i className="rule" />
+          </>
         )}
-        <i className="rule" />
-        {btn(
-          UnorderedListOutlined,
-          "项目列表",
-          listCommand(nodes.bullet_list),
-          state && listAt(state)?.type === nodes.bullet_list,
-          null,
-          "",
-          block === "heading",
-        )}
-        {btn(
-          OrderedListOutlined,
-          "编号列表",
-          listCommand(nodes.ordered_list),
-          state && listAt(state)?.type === nodes.ordered_list,
-          null,
-          "",
-          block === "heading",
-        )}
-        <i className="rule" />
-        <input
-          ref={picture}
-          type="file"
-          hidden
-          aria-label="选择图片"
-          accept={images}
-          onChange={(e) => {
-            insert(e.target.files);
-            e.target.value = "";
-          }}
-        />
-        <input
-          ref={fileButton}
-          type="file"
-          hidden
-          aria-label="选择附件"
-          accept={documents}
-          onChange={(e) => {
-            insert(e.target.files);
-            e.target.value = "";
-          }}
-        />
         <button
           type="button"
-          title="插入图片 · JPG / PNG / WebP，最多 10 MB"
-          aria-label="插入图片"
-          className="tool"
-          disabled={readOnly || !!upload?.name}
+          aria-haspopup="dialog"
+          className="tool jr-hint-open"
+          title="点带虚线的中文，或选中一个词后获取用词建议"
+          disabled={readOnly || !state}
           onMouseDown={(e) => e.preventDefault()}
-          onClick={() => picture.current?.click()}
+          onClick={() => {
+            if (view.current) openHint(view.current);
+          }}
         >
-          <PictureOutlined />
-        </button>
-        <button
-          type="button"
-          title="添加附件 · PDF / TXT / MD / DOCX / XLSX / PPTX，最多 20 MB"
-          aria-label="添加附件"
-          className="tool"
-          disabled={readOnly || !!upload?.name}
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => fileButton.current?.click()}
-        >
-          <PaperClipOutlined />
+          <EditOutlined aria-hidden />
+          AI 用词
         </button>
         <div className="grow" />
         {btn(
@@ -507,6 +628,52 @@ export default function JournalEditor(props: Props) {
           !state || !redo(state),
         )}
       </div>
+      {hint &&
+        !readOnly &&
+        view.current &&
+        matchesSnapshot(view.current, hint.snapshot) && (
+          <JournalSuggestions
+            view={view.current}
+            session={hint}
+            api={api}
+            mobile={mobile}
+            close={(focus) => {
+              setHint(null);
+              if (focus) view.current?.focus();
+            }}
+            onLock={onLock}
+            apply={(target, word) => {
+              const v = view.current;
+              setHint(null);
+              if (
+                !v ||
+                !matchesSnapshot(v, hint.snapshot) ||
+                latest.current.readOnly
+              )
+                return;
+              const tr = replacePhrase(v.state, target, word);
+              if (!tr) return;
+              v.dispatch(tr);
+              v.dispatch(closeHistory(v.state.tr));
+              v.focus();
+              setReplaced(v.state.doc);
+            }}
+          />
+        )}
+      {replaced && replaced === state?.doc && !readOnly && (
+        <div className="file-status" role="status">
+          <span>已替换用词</span>
+          <button
+            type="button"
+            className="jump"
+            aria-label="撤销替换"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => run(undo)}
+          >
+            撤销
+          </button>
+        </div>
+      )}
       {upload && (
         <div className="file-status" role={upload.message ? "alert" : "status"}>
           {upload.message ? (

@@ -1,9 +1,12 @@
+import { mobileJournalPath } from "@/writing/journal/mobileJournalRoute";
+
 export const MOBILE_CAPABILITIES = [
   { id: "ai-listening", desktopPath: "/englishWorld/ai-listening", mobilePath: "/mobile/ai-listening" },
   { id: "reading-practices", desktopPath: "/englishWorld/reading-practices", mobilePath: "/mobile/reading-practices" },
   { id: "reading-practice", desktopPath: "/englishWorld/reading-practices/:id", mobilePath: "/mobile/reading-practices/:id" },
   { id: "reading-practice-result", desktopPath: "/englishWorld/reading-practices/:id/result", mobilePath: "/mobile/reading-practices/:id/result" },
   { id: "knowledge-notes", desktopPath: "/englishWorld/knowledge-notes/*", mobilePath: "/mobile/tools/knowledge-notes/*" },
+  { id: "daily-journal", desktopPath: "/englishWorld/journal", mobilePath: mobileJournalPath },
   { id: "home", desktopPath: "/englishWorld", mobilePath: "/mobile" },
   { id: "review", desktopPath: "/englishWorld/recite", mobilePath: "/mobile/review" },
   { id: "learning-setup", desktopPath: "/englishWorld/words", mobilePath: "/mobile/learn" },

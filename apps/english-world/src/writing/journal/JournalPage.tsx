@@ -15,6 +15,8 @@ import {
   SaveOutlined,
 } from "@ant-design/icons";
 
+import { Link } from "react-router-dom";
+import { sameDraft } from "./journalVersions";
 import { useAuth } from "@/contexts/AuthContext";
 import { useJournal } from "./useJournal";
 import JournalEditor, { restore } from "./JournalEditor";
@@ -44,6 +46,8 @@ function Calendar({
   setMonth,
   today,
   entries,
+  historyStatus,
+  readHistory,
   open,
 }: {
   day: string;
@@ -51,6 +55,8 @@ function Calendar({
   setMonth: (month: string) => void;
   today: string;
   entries: Record<string, Summary>;
+  historyStatus: ReturnType<typeof useJournal>["historyStatus"];
+  readHistory: () => void;
   open: (date: string) => void;
 }) {
   const [year, m] = month.split("-").map(Number);
@@ -70,7 +76,7 @@ function Calendar({
           aria-label="上个月"
           onClick={() => change(-1)}
         >
-          <LeftOutlined />
+          <LeftOutlined aria-hidden />
         </button>
         <button
           className="jr-icon-btn"
@@ -78,7 +84,7 @@ function Calendar({
           disabled={month >= today.slice(0, 7)}
           onClick={() => change(1)}
         >
-          <RightOutlined />
+          <RightOutlined aria-hidden />
         </button>
       </div>
       <div className="jr-grid">
@@ -109,9 +115,16 @@ function Calendar({
       </div>
       <div className="jr-history">
         <strong>
-          <HistoryOutlined /> 日记历史
+          <HistoryOutlined aria-hidden /> 日记历史
         </strong>
-        {history.length === 0 && <p>写下第一篇日记后，可以在这里回看。</p>}
+        {historyStatus === "loading" && <p role="status">正在读取历史…</p>}
+        {historyStatus === "failed" && (
+          <div className="jr-history-retry">
+            <p role="alert">暂时无法更新历史。{history.length > 0 && "下方记录可能不完整。"}</p>
+            <button className="jr-btn" onClick={readHistory}>重新读取历史</button>
+          </div>
+        )}
+        {historyStatus === "loaded" && history.length === 0 && <p>写下第一篇日记后，可以在这里回看。</p>}
         <div className="jr-history-list">
           {history.map((key) => {
             const title = entries[key].title.trim();
@@ -134,7 +147,7 @@ function Calendar({
                       weekday: "long",
                     }) + "的日记"}
                 </span>
-                <RightOutlined />
+                <RightOutlined aria-hidden />
               </button>
             );
           })}
@@ -144,12 +157,25 @@ function Calendar({
   );
 }
 
-export default function JournalPage() {
-  const { user } = useAuth();
-  return user ? <Journal key={user.id} userId={user.id} /> : null;
+export function MobileJournalPage() {
+  return <JournalPage mobile />;
 }
 
-function Journal({ userId }: { userId: number }) {
+export default function JournalPage({ mobile = false }: { mobile?: boolean }) {
+  const { user } = useAuth();
+  return user ? <Journal key={user.id} userId={user.id} mobile={mobile} /> : null;
+}
+
+// Compare the stored format with exactly what a plain-text edit could
+// reconstruct. Parsing alone can silently drop unknown properties.
+function mobileCanEdit(saved: Draft) {
+  if (saved.assets?.length) return false;
+  if (saved.format == null) return true;
+  const plainDoc = restore({ title: saved.title, body: saved.body });
+  return !!plainDoc && sameDraft(saved, { ...saved, format: plainDoc.toJSON() });
+}
+
+function Journal({ userId, mobile }: { userId: number; mobile: boolean }) {
   const [initialDay] = useState(() => keyOf(new Date()));
   const [today, setToday] = useState(initialDay);
   const [month, setMonth] = useState(initialDay.slice(0, 7));
@@ -161,13 +187,26 @@ function Journal({ userId }: { userId: number }) {
   const [adding, setAdding] = useState(false);
   const [focus, setFocus] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
-  const journal = useJournal(userId, initialDay, !!confirm);
+  const journal = useJournal(userId, initialDay, !!confirm, mobile);
+  const { accountLock } = useAuth();
+  const suspended = !!accountLock;
+  const wasSuspended = useRef(false);
+  const { lock, verify } = journal;
+  useLayoutEffect(() => {
+    if (suspended === wasSuspended.current) return;
+    wasSuspended.current = suspended;
+    if (suspended) lock();
+    else void verify();
+  }, [suspended, lock, verify]);
   const {
     saved,
     uploading,
     draft,
     comparison,
     entries,
+    historyStatus,
+    readHistory,
+    failedDay,
     error,
     dirty,
     moving,
@@ -178,7 +217,11 @@ function Journal({ userId }: { userId: number }) {
   } = journal;
   const day = saved.date;
   const supported = useMemo(() => !!restore(saved), [saved]);
-  const readOnly = moving || error === "load" || !supported;
+  const mobileReadOnly = useMemo(
+    () => mobile && (!supported || !mobileCanEdit(saved)),
+    [mobile, saved, supported],
+  );
+  const readOnly = moving || error === "load" || !supported || mobileReadOnly;
   useWritingFocus(focus && !locked);
   useEffect(() => {
     if (!focus) return;
@@ -216,6 +259,7 @@ function Journal({ userId }: { userId: number }) {
   const words = draft.body.match(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g)?.length || 0;
 
   function edit(fields: Partial<Draft>) {
+    if (readOnly) return;
     setCopied("");
     journal.edit(fields);
   }
@@ -260,6 +304,7 @@ function Journal({ userId }: { userId: number }) {
   }, []);
 
   if (locked && confirm) setConfirm("");
+  if (suspended) return null;
 
   if (locked)
     return (
@@ -293,7 +338,9 @@ function Journal({ userId }: { userId: number }) {
     storage: "保存失败，修改仍在当前页面。请重试或先复制。",
     length: "正文超过 20,000 个字符，请缩短后保存。",
     invalid: "日记过大或格式无效，请检查附件和排版后重试。",
-    load: "暂时无法读取日记，请检查网络后重试。",
+    load: failedDay && failedDay !== day
+      ? `未能打开${dateText(failedDay)}的日记。当前仍是${dateText(day)}。`
+      : "暂时无法读取日记，请检查网络后重试。",
     delete: "删除失败，日记仍在当前页面。可以重新确认删除。",
     conflict: "其他页面已保存或删除这篇日记。请对照最新版本，当前输入已保留。",
     empty: saved.exists
@@ -301,12 +348,19 @@ function Journal({ userId }: { userId: number }) {
       : "写下正文后才能保存。",
   }[error];
   return (
-    <div className={focus ? "jr-root focusing" : "jr-root"} translate="no">
+    <div className={mobile ? "jr-root jr-mobile" : focus ? "jr-root focusing" : "jr-root"} translate="no">
       <div className="jr-heading">
+        {mobile && (
+          <Link className="jr-back" to="/mobile/tools" replace aria-label="返回工具">
+            <LeftOutlined aria-hidden /> 工具
+          </Link>
+        )}
         <h1>英文日记</h1>
-        <span className="jr-private">
-          <LockOutlined /> 仅自己可见
-        </span>
+        {!mobile && (
+          <span className="jr-private">
+            <LockOutlined aria-hidden /> 仅自己可见
+          </span>
+        )}
         <button
           aria-label={compactOpen ? "收起日历与历史" : "日历与历史"}
           className="jr-btn jr-calendar-trigger"
@@ -314,7 +368,7 @@ function Journal({ userId }: { userId: number }) {
           aria-expanded={compactOpen}
           onClick={() => setCompactOpen(!compactOpen)}
         >
-          <CalendarOutlined /> {compactOpen ? "收起" : "日历与历史"}
+          <CalendarOutlined aria-hidden /> {compactOpen ? "收起" : mobile ? "日历" : "日历与历史"}
         </button>
       </div>
       <div className="jr-layout">
@@ -326,7 +380,7 @@ function Journal({ userId }: { userId: number }) {
               title="前一天"
               onClick={() => open(shift(day, -1))}
             >
-              <LeftOutlined />
+              <LeftOutlined aria-hidden />
             </button>
             <span className="jr-date-label">
               <strong>{dateText(day)}</strong>{" "}
@@ -341,15 +395,15 @@ function Journal({ userId }: { userId: number }) {
               disabled={day >= today}
               onClick={() => open(shift(day, 1))}
             >
-              <RightOutlined />
+              <RightOutlined aria-hidden />
             </button>
             {day !== today && (
-              <button className="jump" onClick={() => open(today)}>
-                回到今天
+              <button className="jump" aria-label="回到今天" onClick={() => open(today)}>
+                {mobile ? "今天" : "回到今天"}
               </button>
             )}
             <div className="grow" />
-            {!draft.title && !adding && (
+            {!mobileReadOnly && !draft.title && !adding && (
               <button
                 type="button"
                 className="add-title"
@@ -357,22 +411,28 @@ function Journal({ userId }: { userId: number }) {
                 disabled={readOnly}
                 onClick={() => setAdding(true)}
               >
-                <PlusOutlined /> 添加标题
+                <PlusOutlined aria-hidden /> {mobile ? "标题" : "添加标题"}
               </button>
             )}
-            <button
+            {!mobile && <button
               type="button"
               className="expand"
               aria-label={focus ? "退出专注" : "专注写作"}
               onClick={() => setFocus((v) => !v)}
               title={focus ? "退出专注 (Esc)" : "专注写作"}
             >
-              {focus ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
+              {focus ? <FullscreenExitOutlined aria-hidden /> : <FullscreenOutlined aria-hidden />}
               <span>{focus ? "退出专注" : "专注写作"}</span>
-            </button>
+            </button>}
           </div>
+          {mobileReadOnly && (
+            <p className="jr-readonly" role="status">
+              这篇日记包含手机暂不支持的格式或附件，仅供查看。请在电脑或 iPad 上编辑。
+            </p>
+          )}
           {supported ? (
             <JournalEditor
+              mobile={mobile}
               key={day + "-" + journal.editorGeneration}
               draft={draft}
               saved={saved}
@@ -422,9 +482,11 @@ function Journal({ userId }: { userId: number }) {
           ) : (
             <div className="writing-scroll">
               <div className="paper-column">
-                <p role="alert">
-                  这篇日记使用了当前版本无法编辑的格式，暂时只读。请更新网站后重试。
-                </p>
+                {!mobile && (
+                  <p role="alert">
+                    这篇日记使用了当前版本无法编辑的格式，暂时只读。请更新网站后重试。
+                  </p>
+                )}
                 <h2>{saved.title}</h2>
                 <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
                   {saved.body}
@@ -438,10 +500,15 @@ function Journal({ userId }: { userId: number }) {
               {error === "load" && (
                 <button
                   className="jr-btn"
-                  onClick={journal.reload}
+                  onClick={() => void open(failedDay ?? day)}
                   disabled={moving}
                 >
-                  重新读取
+                  {failedDay && failedDay !== day ? "重试打开" : "重新读取"}
+                </button>
+              )}
+              {error === "load" && journal.opened && failedDay !== day && (
+                <button className="jr-btn quiet" onClick={journal.continueDay} disabled={moving}>
+                  继续写当前日记
                 </button>
               )}
               {error === "conflict" && !comparison && (
@@ -477,7 +544,7 @@ function Journal({ userId }: { userId: number }) {
               {dirty && (
                 <>
                   <button className="jr-btn" onClick={copyDraft}>
-                    <CopyOutlined />
+                    <CopyOutlined aria-hidden />
                     复制修改
                   </button>
                   <button
@@ -498,7 +565,7 @@ function Journal({ userId }: { userId: number }) {
             </div>
           )}
           <div className="jr-actions">
-            {saved.exists && (
+            {saved.exists && !mobileReadOnly && (
               <button
                 className="jr-icon-btn jr-delete"
                 title="删除日记"
@@ -508,12 +575,14 @@ function Journal({ userId }: { userId: number }) {
                 aria-label="删除日记"
                 onClick={() => setConfirm("delete")}
               >
-                <DeleteOutlined />
+                <DeleteOutlined aria-hidden />
               </button>
             )}
             <span className="jr-count">{words} 词</span>
             <span className="jr-status" role="status">
-              {uploading ? (
+              {mobileReadOnly ? (
+                "仅供查看"
+              ) : uploading ? (
                 saved.exists && !dirty && connected ? (
                   "正文已保存，附件上传中"
                 ) : (
@@ -523,9 +592,11 @@ function Journal({ userId }: { userId: number }) {
                 "同步中…"
               ) : saving ? (
                 <>
-                  <LoadingOutlined />
+                  <LoadingOutlined aria-hidden />
                   保存中
                 </>
+              ) : error === "load" ? (
+                "读取失败"
               ) : error ? (
                 "未保存"
               ) : dirty ? (
@@ -538,31 +609,32 @@ function Journal({ userId }: { userId: number }) {
                 "上次同步的版本"
               ) : saved.exists ? (
                 <>
-                  <CheckCircleOutlined />
+                  <CheckCircleOutlined aria-hidden />
                   已保存
                 </>
               ) : (
                 "输入后自动保存"
               )}
             </span>
-            <button
+            {!mobileReadOnly && <button
               className="jr-btn primary"
               disabled={
                 !dirty || readOnly || !hasBody || saving || error === "conflict"
               }
               onClick={() => save()}
             >
-              <SaveOutlined />
+              <SaveOutlined aria-hidden />
               {error === "storage" ? "重试保存" : "保存"}
-            </button>
+            </button>}
           </div>
         </section>
         <aside
           className={"jr-panel jr-calendar" + (compactOpen ? " jr-open" : "")}
           id="jr-sidebar"
+          hidden={mobile && !compactOpen}
           aria-label="日历与历史"
         >
-          <Calendar {...{ day, month, setMonth, today, entries, open }} />
+          <Calendar {...{ day, month, setMonth, today, entries, open, historyStatus, readHistory }} />
         </aside>
       </div>
       <dialog

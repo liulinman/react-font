@@ -109,6 +109,56 @@ const task = (index: number) => cy.contains('[aria-label="切换作文"] button'
 const submit = (text: string) => cy.get("dialog[open] footer").contains("button", text).click();
 
 describe("Web writing", () => {
+  function enableLocalWritingProvider() {
+    cy.request({
+      method: "POST",
+      url: "/api/admin/login",
+      log: false,
+      body: { username: "automation_admin", password: "AutomationAdmin123!" },
+    });
+    cy.request({
+      method: "PUT",
+      url: "/api/admin/ai-services/deepseek",
+      log: false,
+      body: { enabled: true, apiKey: "fixture-only-ai-key" },
+    });
+  }
+  const suggest = journalApi + "/suggestions";
+  const hint = "dialog.jr-hint[open]";
+  const road = "We followed a 曲折 road.";
+  const year = "The past year was full of 曲折.";
+  const openHint = (index: number, sentence: string) => {
+    cy.get(entry + " [data-jr-word]").eq(index).click();
+    cy.get(hint + " .jr-hint-quote").should("have.text", sentence);
+    cy.get(hint + " mark").should("have.text", "曲折");
+    cy.get(hint).should("contain", "AI 服务商可能保留").and("contain", "标题、其他句子和附件不会发送");
+  };
+  const fetchHint = (sentence: string, expected: string) => {
+    cy.contains(hint + " button", "获取建议").click();
+    cy.wait("@suggestion").then(({ request, response }) => {
+      const start = sentence.indexOf("曲折");
+      expect(request.headers["x-requested-with"]).to.match(/^journal\/\d+$/);
+      expect(request.body).to.deep.equal({ sentence, start, end: start + 2 });
+      expect(response?.statusCode).to.equal(200);
+      expect(response?.headers["cache-control"]).to.contain("no-store");
+    });
+    cy.get(hint + " .jr-hint-reason").should("contain", sentence === road ? "道路" : "经历");
+    cy.get(hint + " .jr-hint-sample").should("have.text", sentence.replace("曲折", expected));
+  };
+  // A real API counter in the disposable database catches background calls
+  // from the server, not just requests made directly by the browser.
+  const aiCalls = (count: number) =>
+    cy.request({ url: "/api/admin/ai-services", log: false }).then(({ body }) => {
+      const row = body.data.usage.find((item: { provider: string }) => item.provider === "deepseek");
+      expect(Number(row?.requests ?? 0)).to.equal(count);
+    });
+  const openOnPhone = () => {
+    cy.viewport(390, 844);
+    cy.visit("/mobile/tools");
+    cy.contains("a", "英文日记").click();
+    cy.location("pathname").should("eq", "/mobile/tools/journal");
+  };
+
   beforeEach(() => {
     cy.viewport(1440, 900);
     cy.task<{ account: { username: string; password: string } }>("resetDatabase", null, {
@@ -170,18 +220,7 @@ describe("Web writing", () => {
   });
 
   it("previews a chart and reads feedback after consent on tablet", () => {
-    cy.request({
-      method: "POST",
-      url: "/api/admin/login",
-      log: false,
-      body: { username: "automation_admin", password: "AutomationAdmin123!" },
-    });
-    cy.request({
-      method: "PUT",
-      url: "/api/admin/ai-services/deepseek",
-      log: false,
-      body: { enabled: true, apiKey: "fixture-only-ai-key" },
-    });
+    enableLocalWritingProvider();
     cy.viewport(820, 1180);
     cy.visit(start);
     fit();
@@ -675,5 +714,172 @@ describe("Web writing", () => {
         .should("eq", 409);
       cy.request(journalApi).its("body.data.entries").should("be.empty");
     });
+  });
+
+  it("previews privately and sends only the confirmed journal sentence", () => {
+    enableLocalWritingProvider();
+    cy.intercept("POST", suggest).as("suggestion");
+    cy.visit(journal);
+    editorReady();
+    const body = road + " " + year + "\nI felt very tired.";
+    tool("添加标题");
+    cy.get('[aria-label="日记标题（可选）"]').type("Synthetic private heading{enter}");
+    cy.get(entry).type(body.replace("\n", "{enter}"), { delay: 0 });
+    written();
+    cy.get(hint).should("not.exist");
+    cy.reload();
+    editorReady();
+    paragraphs(body);
+    selectJournalWord("p:last-child", "very tired");
+    cy.get(".jr-hint-open").click();
+    cy.get(hint + " mark").should("have.text", "very tired");
+    cy.contains(hint + " button", "取消").click();
+    openHint(0, road);
+    cy.contains(hint + " button", "取消").click();
+    cy.get("@suggestion.all").should("have.length", 0);
+    aiCalls(0);
+    openHint(0, road);
+    fetchHint(road, "winding");
+    cy.screenshot("journal-word-suggestion-desktop");
+    cy.get(hint + " .jr-hint-results button").first().click();
+    paragraphs(body.replace("曲折", "winding"));
+    written();
+    tool("撤销");
+    paragraphs(body);
+    written();
+    openHint(1, year);
+    fetchHint(year, "twists and turns");
+    cy.get(hint + " .jr-hint-results button").first().click();
+    const changed = body.replace(year, year.replace("曲折", "twists and turns"));
+    paragraphs(changed);
+    written();
+    cy.request(todayUrl()).its("body.data").should("include", { title: "Synthetic private heading", body: changed });
+    cy.reload();
+    paragraphs(changed);
+    cy.get("@suggestion.all").should("have.length", 2);
+    aiCalls(2);
+  });
+
+  it("requires fresh journal consent after a failed suggestion", () => {
+    enableLocalWritingProvider();
+    cy.intercept("POST", suggest).as("suggestion");
+    cy.visit(journal);
+    editorReady();
+    cy.get(entry).type("I felt very tired.", { delay: 0 });
+    written();
+    selectJournalWord("p:first-child", "very tired");
+    cy.get(".jr-hint-open").click();
+    cy.get(hint + " .jr-hint-warning").should("contain", "全部正文");
+    cy.contains(hint + " button", "获取建议").click();
+    cy.wait("@suggestion").then(({ request, response }) => {
+      expect(request.body).to.deep.equal({ sentence: "I felt very tired.", start: 7, end: 17 });
+      expect(response?.statusCode).to.equal(503);
+      expect(JSON.stringify(response?.body)).not.to.contain("tired");
+    });
+    cy.contains(hint + " button", "重试").click();
+    cy.get(hint + " .jr-hint-warning").should("contain", "全部正文");
+    cy.contains(hint + " button", "取消").click();
+    cy.get("@suggestion.all").should("have.length", 1);
+    aiCalls(1);
+    cy.request(todayUrl()).its("body.data.body").should("equal", "I felt very tired.");
+  });
+
+  it("rejects private fields, crossed sentences and another journal owner before AI dispatch", () => {
+    enableLocalWritingProvider();
+    cy.intercept("GET", todayUrl()).as("loadDay");
+    cy.visit(journal);
+    editorReady();
+    cy.wait("@loadDay").then(({ request }) => {
+      const owner = String(request.headers["x-requested-with"]);
+      expect(owner).to.match(/^journal\/\d+$/);
+      const base = { sentence: road, start: 14, end: 16 };
+      const deny = (body: object, status: number, account = owner) => {
+        cy.request({
+          url: suggest,
+          method: "POST",
+          headers: { "X-Requested-With": account },
+          body,
+          failOnStatusCode: false,
+        }).then((res) => {
+          expect(res.status).to.equal(status);
+          expect(JSON.stringify(res.body)).not.to.contain("曲折").and.not.to.contain("PRIVATE");
+        });
+      };
+      deny({ ...base, title: "PRIVATE" }, 400);
+      deny({ ...base, body: "PRIVATE" }, 400);
+      deny({ ...base, date: "2024-01-01" }, 400);
+      deny({ ...base, assets: [{ caption: "PRIVATE" }] }, 400);
+      deny({ ...base, sentence: road + " " + year }, 400);
+      deny({ ...base, end: 900 }, 400);
+      deny(base, 401, "journal/0");
+      deny(base, 401, "XMLHttpRequest");
+    });
+    aiCalls(0);
+    cy.request(journalApi).its("body.data.entries").should("be.empty");
+  });
+
+  it("continues a desktop journal from mobile tools and saves a confirmed replacement", () => {
+    enableLocalWritingProvider();
+    cy.intercept("POST", suggest).as("suggestion");
+    cy.visit(journal);
+    editorReady();
+    cy.get(entry).type(road + "{enter}{enter}The lake was quiet.", { delay: 0 });
+    written();
+    openOnPhone();
+    editorReady();
+    const body = road + "\n\nThe lake was quiet.";
+    paragraphs(body);
+    openHint(0, road);
+    fetchHint(road, "winding");
+    fit();
+    cy.screenshot("journal-word-suggestion-phone");
+    cy.get(hint + " .jr-hint-results button").first().click();
+    const changed = body.replace("曲折", "winding");
+    paragraphs(changed);
+    tool("撤销");
+    paragraphs(body);
+    tool("重做");
+    paragraphs(changed);
+    cy.get(entry + " p").last().click().type("{moveToEnd} We stayed.", { delay: 0 });
+    cy.get('[aria-label="返回工具"]').click();
+    cy.location("pathname").should("eq", "/mobile/tools");
+    cy.request(todayUrl()).its("body.data.body").should("equal", changed + " We stayed.");
+    cy.viewport(1440, 900);
+    cy.visit(journal);
+    editorReady();
+    paragraphs(changed + " We stayed.");
+    aiCalls(1);
+  });
+
+  it("keeps a formatted journal and attachment read-only on mobile web", () => {
+    cy.visit(journal);
+    editorReady();
+    cy.get(entry).type(road, { delay: 0 });
+    selectJournalWord("p:first-child", "followed");
+    tool("加粗");
+    cy.get(entry + " strong").should("contain", "followed");
+    written();
+    cy.get(entry).type("{moveToEnd}");
+    addFile(textFixture);
+    cy.get(entry).should("contain", textFixture.fileName);
+    written();
+    cy.request(todayUrl()).its("body.data").as("richBefore");
+    cy.intercept("PUT", todayUrl()).as("phoneWrite");
+    openOnPhone();
+    cy.contains(".jr-readonly", "请在电脑或 iPad 上编辑").should("be.visible");
+    cy.get(entry).should("have.attr", "contenteditable", "false");
+    cy.get(".jr-hint-open").should("be.disabled");
+    cy.get(".jr-delete").should("not.exist");
+    cy.get('[aria-label="返回工具"]').click();
+    cy.location("pathname").should("eq", "/mobile/tools");
+    cy.get("@phoneWrite.all").should("have.length", 0);
+    cy.get("@richBefore").then((before) => {
+      cy.request(todayUrl()).its("body.data").should("deep.equal", before);
+    });
+    cy.viewport(1440, 900);
+    cy.visit(journal);
+    editorReady();
+    cy.get(entry + " strong").should("contain", "followed");
+    cy.get(entry).should("contain", textFixture.fileName);
   });
 });

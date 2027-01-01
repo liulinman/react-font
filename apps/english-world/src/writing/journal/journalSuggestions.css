@@ -1,0 +1,189 @@
+.jr-root .jr-paper .tool.jr-hint-open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  flex: none;
+  width: auto;
+  min-width: 84px;
+  color: var(--jr-link);
+  padding: 0 8px;
+  white-space: nowrap;
+}
+.jr-root .jr-hint-open .anticon {
+  font-size: 17px;
+}
+.jr-root .jr-paper .format-bar {
+  flex-wrap: wrap;
+}
+.jr-root .ProseMirror[contenteditable="true"]:not(.jr-composing) .jr-chinese {
+  color: var(--jr-link);
+  cursor: pointer;
+  text-decoration: underline dashed;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.26em;
+}
+.jr-root .jr-paper .jr-hint {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  z-index: 1;
+  max-width: 100vw;
+  box-sizing: border-box;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--ew-border);
+  border-radius: 14px;
+  padding: 0 20px 18px;
+  box-shadow:
+    0 8px 30px #132e521f,
+    0 1px 5px #17376011;
+  background: var(--ew-surface);
+  color: var(--ew-text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.jr-root .jr-hint::backdrop {
+  background: #132c4810;
+}
+.jr-root .jr-hint .jr-hint-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  padding: 4px 0;
+  color: var(--jr-link);
+  background: var(--ew-surface);
+  z-index: 1;
+  font-size: 17px;
+}
+.jr-root .jr-hint h2 {
+  margin: 0;
+  font-size: 16px;
+  color: inherit;
+  outline: none;
+}
+.jr-root .jr-paper .jr-hint button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 8px;
+  color: var(--ew-text-secondary);
+  font-size: 14px;
+  padding: 0 12px;
+}
+.jr-root .jr-hint .jr-hint-head button {
+  margin-left: auto;
+  margin-right: -10px;
+}
+.jr-root .jr-hint p {
+  font-size: 13px;
+  color: var(--ew-text-secondary);
+  margin: 11px 0;
+}
+.jr-root .jr-hint .jr-hint-quote {
+  margin: 0 0 14px;
+  background: var(--ew-surface-muted);
+  color: var(--ew-text);
+  border-radius: 8px;
+  font:
+    18px/1.6 Georgia,
+    "Songti SC",
+    serif;
+  padding: 11px 14px;
+  white-space: pre-wrap;
+}
+.jr-root .jr-hint-quote mark {
+  color: var(--jr-link);
+  background: var(--jr-tint);
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px var(--jr-tint);
+}
+.jr-root .jr-hint-warning {
+  font-size: 13px;
+}
+.jr-root .jr-hint-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+.jr-root .jr-paper .jr-hint .jr-hint-primary {
+  padding-inline: 18px;
+  font-weight: 600;
+  color: #fff;
+  background: #2057d6;
+}
+.jr-root .jr-paper .jr-hint-results button {
+  width: 100%;
+  padding: 12px;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  color: var(--ew-text);
+  margin-bottom: 6px;
+}
+.jr-root .jr-paper .jr-hint-results button:first-child {
+  background: var(--jr-tint);
+}
+.jr-root .jr-hint-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.jr-root .jr-hint-copy b {
+  font:
+    600 21px/1.35 Georgia,
+    serif;
+}
+.jr-root .jr-hint-reason {
+  color: var(--ew-text-secondary);
+  font-size: 13px;
+}
+.jr-root .jr-hint-sample {
+  font:
+    16px/1.5 Georgia,
+    serif;
+  margin-top: 4px;
+  white-space: pre-wrap;
+}
+.jr-root .jr-hint-replace,
+.jr-root .jr-hint-sample strong {
+  font-weight: 600;
+  color: var(--jr-link);
+  flex: none;
+}
+.jr-root .jr-hint small {
+  display: block;
+  border-top: 1px solid var(--ew-border);
+  padding-top: 10px;
+  color: var(--ew-text-secondary);
+  font-size: 12px;
+}
+.jr-root .jr-paper .jr-hint-sheet {
+  padding: 0 16px calc(16px + env(safe-area-inset-bottom));
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -5px 24px #14294d20;
+}
+.jr-root .jr-hint-sheet::backdrop {
+  background: #17284238;
+}
+.jr-root .jr-hint-sheet .jr-hint-quote {
+  font-size: 17px;
+}
+@media (hover: hover) {
+  .jr-root .jr-paper .jr-hint button:hover {
+    box-shadow: inset 0 0 0 1px var(--jr-link);
+  }
+  .jr-root .jr-chinese:hover {
+    background: var(--jr-tint);
+  }
+}

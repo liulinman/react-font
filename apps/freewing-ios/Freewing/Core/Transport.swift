@@ -163,6 +163,22 @@ private final class NoRedirect: NSObject, URLSessionTaskDelegate {
         let (data, response) = try await perform(request(method,path,params))
         return try unwrap(data,response)
     }
+    // Use the same ephemeral, non-redirecting session as the login that opened the diary.
+    func journal(_ method: String, path: String, owner: String, body: [String: Any] = [:]) async throws -> J {
+        guard signedIn, owner == user.id, path.hasPrefix("/writing/journal/") else { throw CancellationError() }
+        try Task.checkCancellation()
+        var r = try request(method, path, body)
+        r.setValue("journal/" + owner, forHTTPHeaderField: "X-Requested-With")
+        r.setValue("no-store", forHTTPHeaderField: "Cache-Control")
+        r.timeoutInterval = 15
+        let (data, response) = try await perform(r)
+        do {
+            return try unwrap(data, response)
+        } catch let error as FWError {
+            if error.code == 4001, signedIn { forget() }
+            throw FWError("日记请求未完成", status: error.status, code: error.code)
+        }
+    }
     func sourceData(_ path: String) async throws -> Data {
         let (data, r) = try await perform(request("GET",path,[:]))
         let supported = ["application/pdf", "image/png", "image/jpeg", "image/webp"]

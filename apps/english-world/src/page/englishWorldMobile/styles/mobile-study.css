@@ -25,9 +25,9 @@
 .mobile-app-shell p {
   margin: 0;
 }
-.mobile-app-shell button:not(.adm-button),
-.mobile-app-shell select,
-.mobile-app-shell input:not([type="checkbox"]) {
+.mobile-app-shell:where(:not(.mobile-app-shell--journal)) button:not(.adm-button),
+.mobile-app-shell:where(:not(.mobile-app-shell--journal)) select,
+.mobile-app-shell:where(:not(.mobile-app-shell--journal)) input:not([type="checkbox"]) {
   border: 1px solid var(--mobile-separator);
   border-radius: 14px;
   padding: 11px 14px;

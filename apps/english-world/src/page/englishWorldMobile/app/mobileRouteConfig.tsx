@@ -1,3 +1,4 @@
+import { mobileJournalPath } from "@/writing/journal/mobileJournalRoute";
 import type { ComponentType } from "react";
 import type { RouteObject } from "react-router-dom";
 import { MOBILE_ROUTE_PATHS } from "../testing/mobileCapabilityManifest";
@@ -112,6 +113,9 @@ export const mobileRouteConfig: RouteObject[] = orderedMobilePaths.map(
           .MobileProgressPage,
       }),
       "/mobile/tools/knowledge-notes/*": async () => ({ Component: (await import("../../englishWorld/knowledgeNotes/KnowledgeNotesPage")).KnowledgeNotesPage }),
+      [mobileJournalPath]: async () => ({
+        Component: (await import("@/writing/journal/JournalPage")).MobileJournalPage,
+      }),
       "/mobile/tools": async () => ({
         Component: (await import("../features/study/MobileToolsPage"))
           .MobileToolsPage,

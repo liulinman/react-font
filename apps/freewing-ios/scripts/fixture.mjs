@@ -276,6 +276,16 @@ function setInbox(scene) {
 }
 const inboxCount = () => inbox.filter(entry => !entry.readAt).length;
 
+let journal, journalRequests = 0;
+function resetJournal(readOnly, leadingWord = false) {
+  journalRequests = 0;
+  const body = leadingWord ? '曲折 roads.' : 'We followed a 曲折 road. We arrived at noon.';
+  const text = {type: 'text', text: body};
+  if (readOnly) text.marks = [{type:'strong'}];
+  journal = {version: 1, exists: true, title: 'Day by the lake', body,
+    format: {type:'doc',content:[{type:'paragraph',content:[text]}]}};
+}
+
 const server = http.createServer(async (request, response) => {
   const chunks = [];
   for await (const chunk of request) chunks.push(chunk);
@@ -290,6 +300,11 @@ const server = http.createServer(async (request, response) => {
   if (pathname === '/__test/inbox' && request.method === 'POST') {
     setInbox(new URL(request.url, 'http://localhost').searchParams.get('scene'));
     return send(200, {});
+  }
+  if (pathname === '/__test/journal') {
+    const params = new URL(request.url,'http://localhost').searchParams;
+    if (request.method === 'POST') resetJournal(params.has('readonly'), params.has('leadingWord'));
+    return send(200,{requests:journalRequests,version:journal?.version});
   }
   if (pathname === '/__test/status') return send(200, counters);
   if (pathname === '/api/user/captcha') {
@@ -308,6 +323,25 @@ const server = http.createServer(async (request, response) => {
     return send(200, null);
   }
   if (!authenticated) return send(401, null, '未登录，请先登录');
+  if (pathname.startsWith('/api/writing/journal/')) {
+    if (request.headers['x-requested-with'] !== 'journal/' + user.id) return send(401, null);
+    if (pathname === '/api/writing/journal/suggestions') {
+      journalRequests++;
+      const input = JSON.parse(body);
+      if (request.method !== 'POST' || Object.keys(input).sort().join() !== 'end,sentence,start' ||
+          input.sentence !== 'We followed a 曲折 road.' || input.start !== 14 || input.end !== 16) return send(400, null);
+      return send(200,{suggestions:[{word:'winding',meaning:'蜿蜒的',reason:'形容道路弯弯曲曲。'}]});
+    }
+    const date = pathname.split('/').at(-1);
+    if (!journal) resetJournal(false);
+    if (request.method === 'PUT') {
+      const input = JSON.parse(body);
+      if (input.version !== journal.version) return send(409,null);
+      if (input.title !== journal.title || input.format?.content?.[0]?.content?.[0]?.text !== input.body) return send(400,null);
+      journal = {...input,version: input.version + 1,exists:true};
+    }
+    return send(200,{date,...journal});
+  }
   if (pathname === '/api/user/getCurrentUser') {
     counters.authenticatedChecks++;
     return send(200, user);

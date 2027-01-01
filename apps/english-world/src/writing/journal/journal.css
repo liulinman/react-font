@@ -56,12 +56,12 @@
 }
 .jr-root .jr-btn.primary {
   color: white;
-  background: var(--ew-accent);
-  border-color: var(--ew-accent);
+  background: var(--jr-action);
+  border-color: var(--jr-action);
 }
 .jr-root .jr-btn.primary:enabled:hover {
   color: white;
-  background: color-mix(in srgb, var(--ew-accent) 88%, black);
+  background: color-mix(in srgb, var(--jr-action) 88%, black);
 }
 .jr-root .jr-btn.danger {
   color: var(--ew-danger);
@@ -73,9 +73,13 @@
 }
 .jr-root {
   container: journal / inline-size;
+  --jr-action: var(--ew-action, var(--ew-accent));
   --jr-tint: color-mix(in srgb, var(--ew-accent) 9%, var(--ew-surface));
   --jr-link: color-mix(in srgb, var(--ew-accent) 82%, var(--ew-text));
   --jr-rule: color-mix(in srgb, var(--ew-border) 76%, var(--ew-surface));
+}
+[data-theme="light"][data-accent="green"] .jr-root {
+  --jr-action: color-mix(in srgb, var(--ew-accent) 78%, black);
 }
 [data-theme="dark"] .jr-root {
   --jr-link: color-mix(in srgb, var(--ew-accent) 43%, var(--ew-text));
@@ -250,6 +254,18 @@
 .jr-history p {
   margin: 4px 10px 14px;
   font-size: 13px;
+}
+.jr-history-retry {
+  margin: 4px 8px 12px;
+  border-left: 3px solid var(--jr-link);
+  padding: 6px 10px;
+  background: var(--jr-tint);
+  border-radius: var(--ew-radius-sm);
+}
+.jr-history-retry p {
+  color: var(--ew-text);
+  margin: 0 0 8px;
+  line-height: 1.6;
 }
 .jr-history-list {
   max-height: max(155px, calc(100dvh - 640px));
@@ -447,4 +463,114 @@
 
 .jr-root .jr-locked {
   padding: 24px;
+}
+
+/* The phone journal is a focused writing surface. The toolbar and save
+   status stay visible while the body scrolls above the software keyboard. */
+.mobile-app-shell--journal {
+  height: var(--jr-visible-height, 100dvh);
+  min-height: 0;
+  background: var(--ew-surface);
+}
+.jr-root.jr-mobile {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 320px;
+  background: var(--ew-surface);
+}
+.jr-root.jr-mobile .jr-heading {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 4px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 3px 10px;
+  border-bottom: 1px solid var(--ew-border);
+}
+.jr-root.jr-mobile .jr-heading h1 {
+  font-size: 17px;
+}
+.jr-mobile .jr-heading :is(.jr-back, .jr-calendar-trigger) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--jr-link);
+  border: 0;
+}
+.jr-mobile .jr-heading .jr-back {
+  justify-self: start;
+}
+.jr-root.jr-mobile .jr-layout {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 0;
+}
+.jr-root.jr-mobile .jr-paper {
+  flex: 1 0 auto;
+  min-height: 0;
+  height: 100%;
+}
+.jr-mobile .jr-panel {
+  border: 0;
+  border-radius: 0;
+}
+.jr-mobile .jr-calendar {
+  border-bottom: 1px solid var(--ew-border);
+}
+.jr-mobile .jr-grid {
+  padding-inline: 4px;
+}
+.jr-mobile .jr-grid button {
+  min-width: 0;
+  min-height: 44px;
+}
+.jr-root.jr-mobile .jr-date {
+  gap: 0;
+  padding: 2px 6px;
+}
+.jr-mobile .jr-date .jr-date-label {
+  gap: 0;
+}
+.jr-mobile .jr-date :is(.add-title, .jump) {
+  gap: 3px;
+  padding-inline: 4px;
+  font-size: 13px;
+}
+.jr-mobile .jr-date .jr-icon-btn,
+.jr-mobile .jr-paper .tool {
+  min-width: 44px;
+  min-height: 44px;
+}
+.jr-mobile .jr-paper .format-bar {
+  padding-block: 2px;
+}
+.jr-mobile .jr-paper .paper-column {
+  padding: 20px 20px 12px;
+}
+.jr-mobile .jr-paper .entry-title {
+  font: bold 23px/1.35 Georgia, "Songti SC", serif;
+  margin-bottom: 10px;
+}
+.jr-mobile .jr-paper .ProseMirror {
+  line-height: 1.8;
+}
+.jr-mobile .jr-paper .jr-readonly {
+  background: var(--jr-tint);
+  padding: 12px 18px;
+  font-size: 14px;
+}
+.jr-mobile .jr-paper .jr-actions {
+  padding: 4px 12px calc(4px + env(safe-area-inset-bottom, 0px));
+}
+@media (max-height: 480px) {
+  .jr-root.jr-mobile .jr-heading {
+    padding-block: 0;
+  }
 }

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>英文日记 · AI 用词体验 | Freewing</title>
+<link rel="icon" href="@brand"><style>@style</style></head>
+<body>
+<svg hidden xmlns="http://www.w3.org/2000/svg"><defs>
+ <symbol id="feather" viewBox="0 0 24 24"><path d="m4 20 12-12M5 19l1-8 7-7a4.95 4.95 0 0 1 7 7l-7 7-8 1ZM16 15h-6"/></symbol>
+ <symbol id="back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+ <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+ <symbol id="undo" viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3"/></symbol>
+ <symbol id="ink" viewBox="0 0 24 24"><path d="M6 3h7a4.5 4.5 0 0 1 0 9H6zM6 12h8a4.5 4.5 0 0 1 0 9H6z" stroke-width="2.6"/></symbol>
+ <symbol id="italic" viewBox="0 0 24 24"><path d="M11 4h8M5 20h8M15 4 9 20" stroke-width="2.2"/></symbol>
+ <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+ <symbol id="phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+ <symbol id="desktop" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol>
+</defs></svg>
+<header class="brand"><div class="mark"><img src="@brand" alt="" width="30" height="30">Freewing</div>
+ <span class="crumb">英文日记</span>
+ <button id="mode"><svg aria-hidden="true"><use href="#phone"/></svg>手机预览</button>
+</header>
+<main id="app">
+ <div class="phonebar">
+  <button id="backBtn"><svg aria-hidden="true"><use href="#back"/></svg>工具</button><h1>英文日记</h1>
+  <button id="resetPhone">重置</button>
+ </div>
+ <section id="tools" hidden><h2>学习工具</h2><p>听读与笔记</p><button id="openJournal"><svg aria-hidden="true"><use href="#feather"/></svg>英文日记<svg aria-hidden="true"><use href="#next"/></svg></button></section>
+ <div id="journal">
+  <div class="heading"><h1>英文日记</h1><span><svg aria-hidden="true"><use href="#lock"/></svg>仅自己可见</span><button id="reset">重置示例</button></div>
+  <article>
+   <div class="date"><time datetime="2027-01-01">2027 年 1 月 1 日</time><span>星期五</span><span id="counter"></span></div>
+   <div class="toolbar" role="group" aria-label="日记工具">
+    <button id="bold" title="加粗" aria-label="加粗"><svg aria-hidden="true"><use href="#ink"/></svg></button>
+    <button id="italicize" title="斜体" aria-label="斜体"><svg aria-hidden="true"><use href="#italic"/></svg></button>
+    <span class="bar"></span>
+    <button id="suggest" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#feather"/></svg>AI 用词</button>
+    <button id="undoBtn" aria-label="撤销" title="撤销"><svg aria-hidden="true"><use href="#undo"/></svg></button>
+    <button id="redoBtn" aria-label="重做" title="重做"><svg class="flip" aria-hidden="true"><use href="#undo"/></svg></button>
+   </div>
+   <div class="paper"><div class="title" lang="en">A trip to the lake</div><div id="editor"></div>
+    <p class="tip" id="tip">点带虚线的中文，或选中英文后点「AI 用词」。</p>
+   </div>
+   <div id="notice" role="status" aria-live="polite"></div>
+   <footer><svg aria-hidden="true"><use href="#lock"/></svg>交互原型 · 示例在本页运行，不保存、不发送</footer>
+  </article>
+ </div>
+ <dialog aria-labelledby="label" id="panel"><div class="panelTitle"><svg aria-hidden="true"><use href="#feather"/></svg><h2 tabindex="-1" id="label">AI 用词</h2><button id="quit" aria-label="关闭"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+  <div id="choices" aria-live="polite"></div>
+ </dialog>
+ <dialog aria-labelledby="resetLabel" id="resetAsk"><h2 id="resetLabel">恢复最初的例句？</h2><p>这会清除本页的试写内容。</p><div class="row"><button id="cancel">继续写</button><button class="solid" id="confirm">恢复示例</button></div></dialog>
+</main>
+<script>@script</script></body></html>

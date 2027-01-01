@@ -1,3 +1,4 @@
+import { isMobileJournal } from "@/writing/journal/mobileJournalRoute";
 import "../styles/mobile-articles.css";
 import { AppOutline, UnorderedListOutline, AppstoreOutline, UserOutline } from "antd-mobile-icons";
 import { TabBar } from "antd-mobile";
@@ -29,8 +30,26 @@ export function MobileAppShell() {
   const location = useLocation();
   const navigate = useNavigate();
   const activeKey = resolveMobileTab(location.pathname);
+  const journal = isMobileJournal(location.pathname);
   const contentRef = useRef<HTMLElement>(null);
   useEffect(()=>{if(contentRef.current)contentRef.current.scrollTop=0;},[location.pathname]);
+  // The iOS keyboard can resize only the visual viewport, leaving 100dvh unchanged.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const shell = contentRef.current?.parentElement;
+    if (!journal || !viewport || !shell) return;
+    const size = () => {
+      if (viewport.scale === 1) {
+        shell.style.setProperty("--jr-visible-height", viewport.height + "px");
+      }
+    };
+    size();
+    viewport.addEventListener("resize", size);
+    return () => {
+      viewport.removeEventListener("resize", size);
+      shell.style.removeProperty("--jr-visible-height");
+    };
+  }, [journal]);
   const tabRefs = useRef<Array<HTMLSpanElement | null>>([]);
 
   const navigateToTab = (
@@ -72,12 +91,12 @@ export function MobileAppShell() {
   };
 
   return (
-    <div className="mobile-app-shell">
+    <div className={journal ? "mobile-app-shell mobile-app-shell--journal" : "mobile-app-shell"}>
       <main className="mobile-app-shell__content" ref={contentRef}>
-        <PwaUpdatePrompt />
+        {!journal && <PwaUpdatePrompt />}
         <Outlet />
       </main>
-      <nav aria-label="主要导航" className="mobile-app-shell__navigation">
+      <nav hidden={journal} aria-label="主要导航" className="mobile-app-shell__navigation">
         <div aria-label="主要导航" aria-orientation="horizontal" role="tablist">
           <TabBar
             activeKey={activeKey}

@@ -33,6 +33,7 @@ function getInitialSidebarCollapsed(): boolean | undefined {
 type EnglishWorldLayoutProps = {
   activeKey: string;
   children: ReactNode;
+  suspended?: boolean;
   onNavClick?: (key: string) => void;
 };
 
@@ -40,6 +41,7 @@ export function EnglishWorldLayout({
   activeKey,
   children,
   onNavClick,
+  suspended = false,
 }: EnglishWorldLayoutProps) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -63,7 +65,7 @@ export function EnglishWorldLayout({
   const { setFocused } = useNotifications();
   const [writingFocus, setWritingFocus] = useState(false);
   const writingExam = (activeKey === "ieltsWriting" || activeKey === "journal") && writingFocus;
-  const focused = readingFocus || listeningFocus || writingExam;
+  const focused = suspended || readingFocus || listeningFocus || writingExam;
   const workspace = writingExam ? "english-world-writing" : listeningFocus ? "english-world-listening" : "english-world";
   useEffect(() => {
     setFocused(focused);
@@ -87,6 +89,7 @@ export function EnglishWorldLayout({
 
   return (
     <div
+      style={suspended ? { display: "none" } : undefined}
       className={`english-world-shell${
         sidebarCollapsed ? " english-world-shell-collapsed" : ""
       }${readingFocus ? " english-world-reading-focus" : ""}`}
@@ -115,7 +118,7 @@ export function EnglishWorldLayout({
           <WritingFocusContext.Provider value={setWritingFocus}>{children}</WritingFocusContext.Provider>
         </main>
       </div>
-      {!writingExam && <PwaUpdatePrompt optionalProvider />}
+      {!suspended && !writingExam && <PwaUpdatePrompt optionalProvider />}
       {openedFromMobile && !listeningFocus && !writingExam ? (
         <button
           type="button"

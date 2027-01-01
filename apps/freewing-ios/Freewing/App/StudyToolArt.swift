@@ -142,6 +142,8 @@ struct StudyToolArt: View {
                     Capsule().frame(width: 13, height: 2.6)
                     Capsule().fill(Color(rgb: 0xFFDF83)).frame(width: 18, height: 4.5)
                 }.rotationEffect(.degrees(-6)).offset(x: -2, y: 1)
+            case .journal:
+                Image(systemName: "square.and.pencil").font(.largeTitle).foregroundStyle(.blue)
             case .notes:
                 box(32, 37, 7, 0xFDC96C, 0xF98438)
                 HStack(spacing: 6) {

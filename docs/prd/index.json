@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-27",
+  "updated": "2027-01-01",
   "purpose": "需求来源索引；不是已实现功能或自动化覆盖承诺",
   "modules": [
     {
@@ -128,7 +128,9 @@
         "daily-journal"
       ],
       "relatedFeatures": [],
-      "designReferences": []
+      "designReferences": [
+        "docs/design/writing/daily-journal/context-hints/design.md"
+      ]
     },
     {
       "id": "notes",

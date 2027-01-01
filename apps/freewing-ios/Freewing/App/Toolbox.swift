@@ -3,7 +3,7 @@ import SwiftUI
 enum StudyTool: String, Hashable, Identifiable {
     case listening, reading, jobs
     case lookup, bulkImport, review, map
-    case scenes, intensive, notes, books
+    case scenes, intensive, notes, books, journal
     case history, overwrites
 
     var id: Self { self }
@@ -20,6 +20,7 @@ enum StudyTool: String, Hashable, Identifiable {
         case .scenes: "场景听力"
         case .intensive: "文章精读"
         case .notes: "知识笔记"
+        case .journal: "英文日记"
         case .books: "复习手册"
         case .history: "默写记录"
         case .overwrites: "覆盖统计"
@@ -38,6 +39,7 @@ enum StudyTool: String, Hashable, Identifiable {
         case .scenes: SceneListeningView()
         case .intensive: IntensiveReadingView()
         case .notes: KnowledgeNotesView()
+        case .journal: JournalPage()
         case .books: WordBooksView()
         case .history: ProgressHistoryView()
         case .overwrites: WordOverwriteStatsView()
@@ -88,6 +90,7 @@ struct Toolbox: View {
                         shortcuts([.lookup, .bulkImport, .review, .map], count: single ? 1 : narrow ? 2 : 4)
                     }
                     section("听读与笔记") {
+                        record(.journal, symbol: "square.and.pencil", tint: .blue)
                         shortcuts([.scenes, .intensive, .notes, .books], count: single ? 1 : narrow ? 2 : 4)
                     }
                     section("记录与统计") {

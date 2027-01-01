@@ -2,6 +2,7 @@ import { CLASSROOM_ENABLED } from "@font/ui/features";
 import { stopListeningAudio } from '@/aiListening/audio';
 import type { ComponentType } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
+import { SessionNotice } from "@/contexts/SessionNotice";
 import { useAuth } from "@/contexts/AuthContext";
 import { MobileAppShell } from "@/page/englishWorldMobile/app/MobileAppShell";
 import { MobileProtectedRoute } from "@/page/englishWorldMobile/app/MobileProtectedRoute";
@@ -15,7 +16,7 @@ function AppEntry() {
 
 type DesktopPageLoader = () => Promise<{ default: ComponentType }>;
 
-function protectedDesktopRoute(loadPage: DesktopPageLoader) {
+function protectedDesktopRoute(loadPage: DesktopPageLoader, writing = false) {
   return async () => {
     const [{ ProtectedRoute }, { default: DesktopPage }] = await Promise.all([
       import("@font/ui"),
@@ -24,16 +25,23 @@ function protectedDesktopRoute(loadPage: DesktopPageLoader) {
 
     function ProtectedDesktopRoute() {
       const auth = useAuth();
+      // Keep only the writing hooks alive while the original account is
+      // locked. The editors remove their private DOM and suspend autosave.
+      const locked = !!auth.accountLock;
+      if (locked && !writing) return <SessionNotice writing={false} />;
       return (
-        <ProtectedRoute
-          auth={{
-            isAuthenticated: auth.isAuthenticated,
-            loading: auth.loading,
-            checkAuth: auth.checkAuth,
-          }}
-        >
-          <DesktopPage />
-        </ProtectedRoute>
+        <>
+          <ProtectedRoute
+            auth={{
+              isAuthenticated: auth.isAuthenticated || locked,
+              loading: auth.loading,
+              checkAuth: auth.checkAuth,
+            }}
+          >
+            <DesktopPage key={auth.user?.id} />
+          </ProtectedRoute>
+          {locked && <SessionNotice writing />}
+        </>
       );
     }
 
@@ -45,6 +53,7 @@ function protectedDesktopLayoutRoute(
   activeKey: string,
   loadChild: DesktopPageLoader,
 ) {
+  const personalWriting = activeKey === "journal";
   return protectedDesktopRoute(async () => {
     const [{ EnglishWorldLayout }, { default: ChildPage }] = await Promise.all([
       import("@/page/englishWorld/layout/EnglishWorldLayout"),
@@ -52,17 +61,16 @@ function protectedDesktopLayoutRoute(
     ]);
 
     function DesktopLayoutPage() {
-      const { user } = useAuth();
-      const personalWriting = activeKey === "ieltsWriting" || activeKey === "journal";
+      const { accountLock } = useAuth();
       return (
-        <EnglishWorldLayout activeKey={activeKey}>
-          <ChildPage key={personalWriting ? user?.id : undefined} />
+        <EnglishWorldLayout activeKey={activeKey} suspended={!!accountLock}>
+          <ChildPage />
         </EnglishWorldLayout>
       );
     }
 
     return { default: DesktopLayoutPage };
-  });
+  }, personalWriting);
 }
 
 const englishWorldRoute = protectedDesktopRoute(

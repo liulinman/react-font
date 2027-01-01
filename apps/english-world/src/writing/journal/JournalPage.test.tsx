@@ -9,12 +9,17 @@ import {
 } from "@testing-library/react";
 import { createMemoryRouter, Link, RouterProvider } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { AccountLock } from "@/contexts/AuthContext";
 import type { Entry } from "./journalApi";
 import JournalPage from "./JournalPage";
 
 const Account = createContext(3);
+const SessionLock = createContext<AccountLock | null>(null);
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { id: useContext(Account) } }),
+  useAuth: () => ({
+    user: { id: useContext(Account) },
+    accountLock: useContext(SessionLock),
+  }),
 }));
 vi.mock("@font/api", () => ({ getApiBaseUrl: () => "/api" }));
 
@@ -164,7 +169,8 @@ it("waits for the most recent edit when switching days during an older save", as
   mount();
   await screen.findByText("输入后自动保存");
   let release!: () => void;
-  server.mockImplementationOnce(async () => {
+  server.mockImplementationOnce(async (_, init) => {
+    const sent = JSON.parse(String(init.body));
     await new Promise<void>((resolve) => {
       release = resolve;
     });
@@ -172,6 +178,7 @@ it("waits for the most recent edit when switching days during an older save", as
       date: day,
       title: "",
       body: "First",
+      format: sent.format,
       version: 1,
       exists: true,
     };
@@ -242,6 +249,91 @@ it("hides text on session expiry and permits the original account to retry", asy
   await waitFor(() => expect(text()).toBe("Private"));
 });
 
+it("keeps a preview identity failure locked across a late day read and visibility changes", async () => {
+  const img = {
+    id: "d60c0a1e-0550-4729-9145-a6e1ab959c93",
+    type: "image/png",
+    name: "image.png",
+    size: 17,
+  };
+  let preview!: (value: Response) => void;
+  let read!: (value: Response) => void;
+  server
+    .mockResolvedValueOnce(
+      reply({
+        date: day,
+        title: "",
+        version: 1,
+        exists: true,
+        body: "Private",
+        format: {
+          type: "doc",
+          content: [
+            { type: "paragraph", content: [{ type: "text", text: "Private" }] },
+            { type: "asset", attrs: { id: img.id, caption: "", bytes: 17 } },
+          ],
+        },
+        assets: [img],
+      }),
+    )
+    .mockResolvedValueOnce(reply({ entries: [] }))
+    .mockImplementationOnce(
+      () => new Promise((resolve) => { preview = resolve; }),
+    );
+  mount();
+  await waitFor(() => expect(preview).toBeDefined());
+  server.mockImplementationOnce(
+    () => new Promise((resolve) => { read = resolve; }),
+  );
+  fireEvent.click(screen.getByLabelText("前一天"));
+  await waitFor(() => expect(read).toBeDefined());
+  await act(async () => preview(new Response(null, { status: 401 })));
+  expect(screen.queryByText("重新验证")).toBeTruthy();
+  await act(async () => {
+    read(reply({
+      date: "2024-02-28",
+      title: "",
+      body: "Older",
+      version: 1,
+      exists: true,
+    }));
+  });
+  expect(screen.queryByText("重新验证")).toBeTruthy();
+  await act(async () => {
+    fireEvent(window, new Event("pagehide"));
+    fireEvent(window, new Event("pageshow"));
+  });
+  expect(screen.queryByText("重新验证")).toBeTruthy();
+  fireEvent.click(screen.getByText("重新验证"));
+  await screen.findByText("输入后自动保存");
+});
+
+it("cancels a day change when the page locks while saving the draft", async () => {
+  mount();
+  await screen.findByText("输入后自动保存");
+  await write("Private draft");
+  let finish!: (value: Response) => void;
+  server.mockImplementationOnce(
+    () => new Promise((resolve) => { finish = resolve; }),
+  );
+  fireEvent.click(screen.getByLabelText("前一天"));
+  await waitFor(() => expect(finish).toBeDefined());
+  fireEvent(window, new Event("pagehide"));
+  const calls = server.mock.calls.length;
+  entries.set(day, {
+    date: day,
+    title: "",
+    body: "Private draft",
+    version: 1,
+    exists: true,
+  });
+  await act(async () => finish(reply(entries.get(day))));
+  expect(server.mock.calls.length).toBe(calls);
+  expect(screen.queryByText("重新验证")).toBeTruthy();
+  fireEvent(window, new Event("pageshow"));
+  await waitFor(() => expect(text()).toBe("Private draft"));
+});
+
 it("allows explicit offline discard without a second read or a lost saved copy", async () => {
   entries.set(day, {
     date: day,
@@ -289,6 +381,35 @@ it("clears the previous account's title, body and pending autosave when the acco
   expect(server.mock.calls.some(([, init]) => init.method === "PUT")).toBe(
     false,
   );
+});
+
+it("waits for the original session before resuming an unsynced draft after a cross-tab lock", async () => {
+  const router = createMemoryRouter([{ path: "/", element: <JournalPage /> }]);
+  const pageFor = (lock: AccountLock | null) => (
+    <SessionLock.Provider value={lock}>
+      <RouterProvider router={router} />
+    </SessionLock.Provider>
+  );
+  const page = render(pageFor(null));
+  await screen.findByText("输入后自动保存");
+  await write("Draft in this tab");
+  const calls = server.mock.calls.length;
+  page.rerender(pageFor("checking"));
+  expect(screen.queryByLabelText("日记正文")).toBeNull();
+  page.rerender(pageFor("changed"));
+  await act(async () => {
+    fireEvent(window, new Event("pagehide"));
+    fireEvent(window, new Event("pageshow"));
+    fireEvent(document, new Event("visibilitychange"));
+  });
+  expect(server.mock.calls.length).toBe(calls);
+  expect(screen.queryByLabelText("日记正文")).toBeNull();
+  page.rerender(pageFor(null));
+  await waitFor(() => expect(text()).toBe("Draft in this tab"));
+  expect(server.mock.calls.slice(calls).map(([, init]) => init.method)).toEqual([
+    "GET",
+    "GET",
+  ]);
 });
 
 it("keeps an unsent draft editable when account verification fails offline and is retried", async () => {
